@@ -1,0 +1,1374 @@
+Hình Nhân — Thoại, câu đố & hệ thống
+ · 
+Cách dùng tài liệu
+Tài liệu này đi kèm Game Bible và bản chơi thử chương 1 làm bằng Godot 4. Nó gom mọi thứ cần để dựng từng chương: lời thoại có mã, lời giải và gợi ý của từng câu đố, cờ trạng thái, âm thanh và trạng thái giao diện.
+Mã thoại có dạng c<chương>.<cảnh>.<số> (chương 1) hoặc c<chương>.<số> (chương 2–10). Mã dùng để nối bản dịch tiếng Anh, lồng tiếng và phụ đề.
+Nguồn sự thật là file dữ liệu trong dự án: data/chapter1.json (chương 1 chạy được, có cả tiếng Anh) và data/chapters2_10.json (thoại và câu đố các chương sau). Sửa thoại thì sửa ở JSON rồi xuất lại tài liệu này.
+Lời dẫn (in nghiêng) là chữ hiện trên màn, không có người nói.
+Mọi ngày âm lịch và can chi đã được tính bằng thuật toán âm lịch Việt Nam (UTC+7) và có kiểm tra tự động trong script sinh dữ liệu.
+Thoại chương 1 (đầy đủ, trong game)
+Lấy thẳng từ data/chapter1.json. Mỗi dòng có mã để nối với lồng tiếng và bản dịch tiếng Anh (bản tiếng Anh nằm cùng file).
+Mở đầu và thư bà
+c1.intro.01 Tháng Bảy năm Mậu Dần, 1998. Bến đò làng Vạn, lúc chạng vạng.
+c1.intro.02 Minh: Tám năm rồi mình mới về. Thư bà tới tay mình đúng ba ngày sau khi bà mất.
+c1.intro.03 Minh: Ba cuộc gọi nhỡ. Mình đã định gọi lại...
+c1.letter.01 Bà: Minh ơi, bà yếu lắm rồi. Cháu về trước Rằm cho bà nhờ một việc.
+c1.letter.02 Bà: Về thì đừng đi qua ao. Thắp cho ông bà ba nén ở bát trước ảnh ông, nhớ là lẻ, đừng chẵn.
+c1.letter.03 Bà: Khóa cổng vẫn như cũ, là ngày giỗ ông. Bà để cuốn lịch cho cháu ở gốc đa.
+c1.letter.04 Bà: Có chuyện gì thì tìm thầy Độ. Bà thương cháu.
+Bến đò
+c1.ferry_boat.01 Ông lái đò: Sang sông hả cậu? Tiền đò ba tờ.
+c1.ferry_boat.02 Minh: Dạ, cháu gửi ông.
+c1.ferry_boat.03 Ông lái đò: Tiền dương tôi không cầm được. Cậu nhặt quanh bến ấy, người ta rải cho người khuất cả đấy.
+c1.coin1.01 Minh: Tiền vàng mã. Ai rải ở đây vậy?
+c1.coin_more.01 Minh: Thêm một tờ nữa.
+c1.effigy_ferry.01 Minh: Một hình nhân giấy đứng giữa rặng tre. Mặc áo chú rể.
+c1.effigy_ferry.02 Minh: Lúc mình xuống đò, nó quay mặt về phía sông. Giờ nó quay về phía mình.
+c1.pond_look.01 Minh: Ao làng. Bà dặn đừng đi qua ao.
+c1.ferry_paid.01 Ông lái đò: Đủ rồi. Lên đi.
+c1.ferry_paid.02 Ông lái đò: Tám năm nay tôi chưa chở ai về nhà bà Nhàn. Cậu là cháu bà hả?
+c1.ferry_paid.03 Minh: Sao ông biết?
+c1.ferry_paid.04 Ông lái đò: Mắt cậu giống thằng Tư. Đừng đi qua ao nhé.
+c1.ferry_paid.05 Đò cập bờ bên kia. Khi Minh quay lại, bến vắng tanh, không còn ai.
+Gốc đa đầu làng
+c1.road_enter.01 Đường vào làng. Gốc đa đầu làng vẫn còn đó, cái miếu nhỏ dưới rễ cây đã cũ hơn.
+c1.grave.01 Minh: Bia ông nội. Phạm Văn Đức, Nhâm Tuất 1922. Mất ngày 24 tháng 4 năm 1985.
+c1.grave.02 Minh: Bia ghi dương lịch. Nhưng làng mình làm giỗ theo âm lịch.
+c1.almanac_take.01 Minh: Một cuốn lịch vạn niên nhét trong hốc cây. Bìa có chữ bà: "Cho thằng Minh".
+c1.bikes.01 Minh: Hai chiếc xe đạp Phượng Hoàng. Không ai để xe ở đây buổi tối cả.
+c1.gate_locked.01 Minh: Cổng nhà bà. Ổ khóa bốn số.
+c1.gate_open.01 Ổ khóa bật. Sân gạch phủ rêu, đèn trong nhà vẫn sáng.
+c1.gate_open.02 Minh: Nhà không ai ở ba ngày nay. Ai thắp đèn?
+Gian thờ
+c1.altar_enter.01 Minh: Gian thờ. Đèn dầu còn ấm.
+c1.tablets_wrong.01 Minh: Bài vị bị xếp lộn xộn. Bà không bao giờ để thế này. Có ai đã vào đây.
+c1.tablets_need_book.01 Minh: Mình không nhớ ai là ai. Chắc phải có gia phả đâu đây.
+c1.chest.01 Minh: Hòm gỗ của ông. Bên trong là cuốn gia phả họ Phạm.
+c1.chest.02 Minh: Một dòng ở đời thứ tư bị cạo sạch, chỉ còn vết dao.
+c1.tablets_done.01 Bài vị cuối cùng vào đúng chỗ. Ngăn kéo bàn thờ bật ra một khe.
+c1.drawer.01 Minh: Một bó hương trầm. Bà để sẵn.
+c1.drawer_empty.01 Minh: Ngăn kéo trống.
+c1.incense_ok.01 Ba nén hương cháy đều. Khói bay thẳng lên.
+c1.incense_ok.02 Minh: Con về rồi, ông bà ạ.
+c1.incense_bad.01 Ngọn đèn dầu tắt phụt. Trong bóng tối có tiếng giấy sột soạt.
+c1.incense_bad.02 Khi đèn sáng lại, hình nhân ở góc phòng đã đứng gần hơn.
+c1.photo.01 Minh: Ảnh thờ ông nội.
+c1.photo_after.01 Minh: Ảnh thờ ông nội...
+c1.photo_after.02 Sau vai ông, có một cô gái tóc ướt đang đứng. Lúc nãy chưa có.
+c1.photo_after.03 Minh: ...Mình nhìn nhầm.
+c1.altar_effigy.01 Minh: Hình nhân bà làm dở. Mặt chưa vẽ mắt.
+c1.altar_effigy2.01 Minh: Nó có mắt rồi.
+c1.altar_locked_wait.01 Minh: Thắp hương cho ông bà trước đã.
+c1.refill.01 Minh lấy thêm hương từ bó trên bàn thờ.
+Xưởng hàng mã
+c1.workshop_enter.01 Minh: Xưởng hàng mã của bà. Cả trăm hình nhân, ngựa giấy, nhà giấy.
+c1.pattern_book.01 Minh: Sổ mẫu của bà. Trang "Hình nhân thế mạng" bị xé mất.
+c1.pattern_book.02 Minh: Trang trước còn ghi cách dựng khung và quy tắc chọn màu giấy.
+c1.wall_colors.01 Minh: Năm tờ giấy mẫu ghim trên vách: đỏ, vàng, chàm, đen, trắng. Dưới là bảng nạp âm bà chép tay.
+c1.frame_done.01 Bốn phần khung khớp vào nhau. Nan tre kêu răng rắc như có ai vừa đứng dậy.
+c1.colors_bad.01 Hình nhân trên bàn từ từ nhếch mép cười.
+c1.colors_bad.02 Minh: Sai rồi. Bóc ra làm lại.
+c1.colors_done.01 Tờ giấy cuối cùng dán xong. Hình nhân áo đỏ ở cuối xưởng đổ sập xuống.
+c1.colors_done.02 Từ ống tay áo nó rơi ra một chiếc chìa khóa đồng.
+c1.key_take.01 Minh: Chìa khóa buồng bà.
+c1.workshop_back.01 Hình nhân áo đỏ cuối xưởng đã tiến lên thêm một bước.
+Buồng bà
+c1.room_locked.01 Minh: Buồng bà khóa trái.
+c1.room_enter.01 Minh: Buồng bà. Màn vẫn buông như bà vừa đi ngủ.
+c1.cassette_take.01 Minh: Một cuộn băng cassette. Nhãn ghi: "Cho Minh. Đoạn 3, số 214".
+c1.radio_empty.01 Minh: Cái đài cassette của bà. Trong khe không có băng.
+c1.radio_done.01 Bà: ...Minh à. Đêm thất tịch năm ấy, cháu ngã xuống ao...
+c1.radio_done.02 Bà: Bố cháu vớt cháu lên. Cả làng biết thế. Nhưng mà...
+c1.radio_done.03 Băng rè. Một đoạn dài chỉ có tiếng nước.
+c1.radio_done.04 Bà: Bà đã hứa với người ta một chú rể. Bà không nỡ. Bà giấu nó đi.
+c1.radio_done.05 Bà: Cháu về rồi đấy à, Minh?
+c1.radio_done.06 Minh: Băng này thu trước khi mình về cơ mà...
+c1.comb.01 Trong túi Minh có thêm một thứ anh chưa từng nhặt.
+c1.comb.02 Minh: Một cái lược sừng. Ướt sũng.
+c1.cabinet_closed.01 Minh: Tủ thuốc mười hai ngăn của ông, mỗi ngăn khắc một con giáp. Ngăn nào cũng kẹt.
+c1.cabinet_closed.02 Minh: Mặt trong cánh tủ dán tờ giấy: "Mở theo tuổi người trong nhà, từ già đến trẻ."
+c1.cabinet_done.01 Ngăn Sửu bật ra. Bên trong là trang giấy bị xé khỏi sổ mẫu.
+c1.cabinet_done.02 Minh: "Chú rể giấy. Phạm Văn Minh, Quý Sửu, mệnh Mộc. Thế mạng."
+c1.cabinet_done.03 Minh: Bên dưới, chữ bà run run: "Nó ở dưới giếng."
+c1.horse_drawer.01 Minh: Ngăn Ngọ. Trong nhà không ai tuổi Ngọ, vậy mà ngăn này đọng nước.
+c1.horse_drawer.02 Minh: Một chiếc khăn tay thêu hoa sen. Góc thêu chữ bị bùn khô che kín.
+c1.lamp_take.01 Minh: Đèn dầu của bà. Mang theo được.
+c1.window.01 Minh: Ngoài cửa sổ là giếng sau nhà. Có ánh đèn le lói trên thành giếng.
+c1.calendar_wall.01 Minh: Tờ lịch treo tường dừng ở ngày bà mất. Rằm tháng Bảy được khoanh đỏ.
+Giếng sau nhà
+c1.yard_locked.01 Minh: Cửa ra sân sau tối om. Mình cần đèn.
+c1.yard_enter.01 Minh: Giếng sau nhà. Bên kia rặng tre là cái ao.
+c1.well_dark.01 Minh: Tối quá, không thấy đáy.
+c1.well_done.01 Dưới mặt nước hiện lên hai chữ viết ngược: GIỜ TÝ.
+c1.well_done.02 Sâu bên dưới, một hình nhân áo đỏ nằm ngửa, ướt sũng nhưng không nát.
+c1.well_done.03 Mặt nước lặng lại. Minh nhìn thấy bóng mình. Trên đầu bóng có chiếc khăn xếp đỏ của chú rể.
+c1.well_done.04 Minh: Mình đâu có đội gì...
+c1.well_done.05 ???: Anh về rồi.
+c1.well_done.06 Có ai đó đứng ngay sau lưng anh. Khi Minh quay lại, chỉ có rặng tre.
+c1.well_pull.01 Minh quay ròng rọc kéo hình nhân lên. Nó nhẹ bẫng, như chưa từng ngấm nước.
+c1.well_pull.02 Minh: Bà muốn mình đốt nó lúc giờ Tý. Ở sân đình.
+c1.jar.01 Minh: Chum nước mưa. Mặt nước gợn như vừa có ai nhúng tay.
+Sân đình
+c1.court_enter.01 Sân đình lúc gần nửa đêm. Không một bóng người.
+c1.petition_intro.01 Minh: Bà đã để sẵn lá sớ trắng, bút lông, cả cái đồng hồ quả lắc.
+c1.urn_wait.01 Minh: Phải viết sớ cho đúng đã.
+c1.burn.01 Minh đặt hình nhân vào lư đồng, đốt lá sớ, châm lửa.
+c1.burn.02 Lửa liếm lên vạt áo giấy. Rồi lụi đi.
+c1.burn.03 Lần thứ hai. Lần thứ ba. Giấy không cháy.
+c1.burn.04 Hình nhân từ từ quay đầu nhìn Minh.
+c1.burn.05 Từ phía ao, tiếng kèn đám cưới vọng lại.
+c1.end.01 Minh: Vì sao không cháy? Bà ơi, bà còn giấu cháu chuyện gì?
+c1.end.02 Còn ba đêm nữa là Rằm.
+Dùng chung
+c1.hidden.01 Một hình nhân giấy bé xíu, gấp bằng giấy điệp. Bà hay gấp những con thế này cho Minh hồi nhỏ.
+c1.nothing.01 Minh: Không có gì.
+Thoại chương 2–10 (các cảnh then chốt)
+Những câu quyết định cốt truyện. Thoại phụ (nhìn đồ vật, bấm sai) viết thêm khi dựng từng chương theo mẫu chương 1.
+Chương 2 · Sớ cũ
+Miếu thầy Độ, nửa đêm
+c2.001 Cửa miếu khép hờ. Trên ban thờ, ba nén hương còn đỏ đầu.
+c2.002 Minh: Thầy Độ ơi? Cháu là Minh, cháu bà Nhàn.
+c2.003 Không ai đáp. Sau tấm màn đỏ là lối vào hậu cung, treo một tấm biển: "Ba quẻ Thánh mới được bước qua."
+Hậu cung
+c2.004 Minh: Sớ năm Kỷ Mùi, 1979. Chữ của thầy Độ.
+c2.005 Minh: Thế mạng cho hai người. Một là Minh, Quý Sửu. Người kia... tên bị đốt mất, chỉ còn hai chữ Giáp Ngọ.
+c2.006 Minh: Nhà mình không ai tuổi Giáp Ngọ cả.
+Nghĩa địa
+c2.007 Minh: Bé Phạm Văn Lực, mất năm 1977, tám tuổi. Con thầy Độ.
+c2.008 Trên mộ có một hình nhân trẻ con. Giấy còn mới, như vừa mới đặt sáng nay.
+Bờ ao
+c2.009 Thầy Độ: Bà cháu nợ hai mạng. Đừng đào chuyện cũ lên.
+c2.010 Minh: Thầy đứng đó từ bao giờ?
+c2.011 Thầy Độ: Cậu đã thấy cái bóng mặc áo cưới rồi phải không?
+c2.012 Minh: Sao thầy biết?
+c2.013 Thầy Độ: Vì năm nào tôi cũng thấy. Mai lên miếu. Đi một mình.
+c2.014 Dưới mặt ao, bóng Minh đã mặc thêm áo cưới đỏ.
+Chương 3 · Đêm thất tịch (1979 · bà Nhàn)
+Sân nhà, mưa
+c3.001 Hùng: Con ngồi đây xem người ta thả đèn nhé. Bố ra đầu ngõ một lát.
+c3.002 Minh (6 tuổi): Bố về nhanh nhé.
+c3.003 Nửa tiếng sau. Ngoài ao chỉ còn một chiếc đèn hoa đăng chòng chành, không thấy thằng bé đâu.
+c3.004 Bà Nhàn: Minh ơi! Minh!
+Bờ ao
+c3.005 Minh nằm trên bờ, ho ra nước. Dưới mặt ao, một người đàn ông đang chìm dần. Mưa và mái tóc ai đó che mất mặt anh.
+c3.006 Bà Nhàn: Hùng? Hùng đấy à?
+c3.007 Không ai đáp. Mười phút sau Hùng mới chạy tới, người nồng mùi rượu.
+c3.008 Hùng: Con tôi! Con tôi đâu?
+c3.009 Thắm: Trả chồng cho tôi.
+Xưởng, gần sáng
+c3.010 Bà Nhàn: Bà xin cô. Lấy cái này thay cho cháu tôi.
+c3.011 Ngòi bút chạm vào chữ "Tư" thì khô mực. Bà Nhàn đặt bút xuống, viết lại: Minh.
+c3.012 Bà Nhàn: Bà xin lỗi... cả cậu nữa.
+Chương 4 · Gia phả bị gạch
+Nhà thờ họ Phạm
+c4.001 Minh: Dòng bị cạo hiện lên dưới lớp than. Phạm Văn Tư, Giáp Ngọ 1954.
+c4.002 Minh: Giáp Ngọ. Người thứ hai trong lá sớ.
+Bưu điện xã
+c4.003 Minh: Bố. Con đang ở làng. Đêm thất tịch năm 1979, bố vớt con lên thật à?
+c4.004 Hùng: Chuyện đó qua rồi.
+c4.005 Minh: Chú Tư là ai hả bố?
+c4.006 Hùng: ...Lo xong đám cho bà thì về.
+c4.007 Đầu dây bên kia im lặng rất lâu rồi mới cúp máy.
+Đường làng, giữa trưa
+c4.008 Cu Tí: Anh là anh Minh à? Mẹ em bảo không được nói chuyện với anh.
+c4.009 Minh: Em là cu Tí? Tháng trước em ngã xuống ao phải không?
+c4.010 Cu Tí: Có cô áo đỏ đẩy em lên. Em nói mà người lớn không ai tin.
+c4.011 Cu Tí: Cô ấy khóc. Cô bảo cô không muốn bắt ai cả.
+Nhà cô Út
+c4.012 Cô Út Lan: Anh Tư vượt biên từ bến sông, đúng đêm thất tịch năm 1979. Từ đấy biệt tăm.
+c4.013 Minh: Đúng cái đêm cháu suýt chết?
+c4.014 Cô Út Lan: Bố cô cấm cả nhà nhắc tên anh ấy. Cô giữ cái ảnh này hai mươi năm.
+c4.015 Cô Út Lan: Ông lái đò Sáu biết nhiều hơn cô. Nhưng ông ấy mất từ năm lụt 1980 rồi.
+c4.016 Minh: Ông Sáu chở cháu sang sông tối qua mà cô.
+Chương 5 · Bến bên kia
+Giữa sông
+c5.001 Ông Sáu: Tôi là bố con Thắm. Cậu đoán ra rồi chứ gì.
+c5.002 Ông Sáu: Ba quan sáu tiền. Bên kia không ai đi đò không.
+Làng ngược, năm 1978
+c5.003 Chữ trên biển hiệu viết ngược. Cột khói bay xuống đất. Chỉ có vũng nước là phản chiếu đúng.
+c5.004 Giọng bà: Minh ơi... về ăn cơm...
+c5.005 Minh: Bà?
+c5.006 Cả chợ hình nhân đồng loạt quay đầu.
+Nhà Thắm
+c5.007 Minh: Tờ lịch dừng ở ngày 20 tháng 6 năm Mậu Ngọ. Áo cưới đã may xong.
+c5.008 Minh: Một đôi yếm trẻ sơ sinh, khâu dở. Cô ấy có mang...
+Đò về
+c5.009 Ông Sáu: Nó chờ thằng Tư. Thằng Tư không đến.
+c5.010 Ông Sáu: Cậu đưa con tôi về nhà chồng nhé.
+Chương 6 · Thắm (1978 · Thắm)
+Cây đa, buổi sáng
+c6.001 Thắm: Anh Tư lại nhét thư vào hốc cây. Lần nào cũng là thơ lục bát, chữ đầu mỗi câu là chỗ hẹn.
+c6.002 Thắm: Hôm nay em phải nói với anh. Mình có con rồi.
+Nhà ông Đức, buổi chiều
+c6.003 Thầy Độ: Mậu Tuất với Giáp Ngọ. Tuổi xung khắc, lấy nhau thì một người chết sớm.
+c6.004 Tư: Thầy nói sai! Bố, con xin bố...
+c6.005 Ông Đức: Đóng cửa buồng lại. Hùng, con giữ chìa.
+Bến đò, giờ Tý
+c6.006 Thắm: Anh Tư ơi, em chờ.
+c6.007 Thắm: Cả hai mẹ con em chờ.
+Chương 7 · Giá đồng
+Nhà cô Út
+c7.001 Cô Út Lan: Lá thư cuối của Thắm. Cô không dám đưa cho ai.
+c7.002 Cô Út Lan: Cô Hảo là người duy nhất trong làng còn dám hầu đồng ở cái đền này.
+Điện thờ
+c7.003 Bà đồng Hảo: Lễ phải sắp cho đúng, giá phải đúng thứ tự. Người khuất không nói với người làm ẩu.
+c7.004 Bà đồng (Thắm nhập): Anh ấy không đến.
+c7.005 Giọng đàn ông: Anh đến rồi mà...
+c7.006 Cô Út Lan: Anh Tư?
+Cửa đền
+c7.007 Thầy Độ: Dừng lại! Chính thằng này mang họa về làng!
+c7.008 Bô lão: Làng vừa mất hai đứa trẻ. Thầy nói phải.
+c7.009 Cu Tí đứng sau đám đông, lắc đầu với Minh. Không ai nhìn thấy nó.
+Chương 8 · Thế mạng thật
+Trong miếu
+c8.001 Thầy Độ: Giờ Tý đốt cậu thay cho xong. Cả làng được yên.
+c8.002 Minh: Thầy biết bà cháu không đốt hình nhân. Thầy biết từ mười chín năm nay.
+Phòng riêng thầy Độ
+c8.003 Minh: "Nhận của ông Đức hai chỉ vàng. Phán tuổi khắc." Ngày 20 tháng 6 năm Mậu Ngọ.
+c8.004 Minh: Thắm Mậu Tuất, Tư Giáp Ngọ. Dần, Ngọ, Tuất là tam hợp. Hai người hợp tuổi.
+c8.005 Minh: "Giá năm ấy có người thế cho con." Thầy... thầy làm vì bé Lực.
+Sân miếu
+c8.006 Minh: Các cụ xem đi. Hai mươi năm nay thầy bán thế mạng cho cả làng.
+c8.007 Bô lão: Có cả tên con tôi...
+Chương 9 · Đáy ao
+Đáy ao
+c9.001 Dưới đáy là làng Vạn năm 1978. Mộ Thắm bị đóng năm cọc tre dán bùa.
+c9.002 Minh: Bên cạnh là một bộ hài cốt khác. Tay nó nắm một chiếc dép nhựa trẻ con.
+c9.003 Minh: Dép của mình.
+Dòng nước sạch
+c9.004 Minh: Bùn tan ra. Góc khăn thêu hai chữ: T & T.
+c9.005 Minh: Tư và Thắm. Không phải bố.
+Ký ức 1979, nhìn từ dưới nước
+c9.006 Một bàn tay đàn ông đẩy cậu bé lên mặt nước. Cổ tay có vết sẹo bỏng.
+c9.007 Minh: Chú Tư về đúng hẹn. Chú cứu cháu, rồi chú ở lại đây.
+c9.008 Thắm: Anh ấy về rồi à?
+c9.009 Minh: Chú ấy đến rồi. Chú ấy ở ngay đây.
+Chương 10 · Đám cưới giấy
+Bến xe, sáng Rằm
+c10.001 Chuyến xe về Hà Nội nổ máy.
+c10.002 Minh: Đi thì xong. Ở lại thì phải làm cho đến nơi.
+Nhà thờ họ
+c10.003 Cô Út Lan: Phạm Văn Tư, sinh năm Giáp Ngọ, mất ngày mùng 7 tháng 7 năm Kỷ Mùi.
+c10.004 Cô Út Lan: Mười chín năm rồi anh mới có lại tên.
+Sân đình, giờ Tý
+c10.005 Thầy Độ: Tôi mất con năm bảy bảy. Tôi tưởng nếu bán được thế mạng thì sẽ không ai phải mất con nữa.
+c10.006 Cu Tí: Cô áo đỏ cứu cháu. Cháu nói thật.
+c10.007 Cô Út Lan: "Anh Tư, nếu anh đọc được thư này thì em vẫn đang chờ ở bến."
+c10.008 Ông Sáu: Lên đò thôi con.
+Kết thật · sáng hôm sau
+c10.009 Hùng: Đêm ấy bố say. Bố bỏ con ngồi một mình bên ao.
+c10.010 Hùng: Chú Tư cứu con. Ông bắt cả nhà im. Bố im suốt mười chín năm.
+c10.011 Minh: Mình thắp hương cho bà đi bố.
+Đặc tả câu đố 10 chương
+Mỗi câu có lời giải, ba mức gợi ý (mỗi mức tốn một nén hương) và cách xử lý khi sai. Không câu nào khóa người chơi: gợi ý thứ ba luôn nói thẳng đáp án. 10 câu của chương 1 đã chạy trong bản Godot và có kiểm thử tự động cả đáp án đúng lẫn sai.
+Chương 1
+Bản 2 sau buổi chơi thử: 12 câu, đáp án không còn ghi trong đề. Luồng chơi, vật phẩm và nỗi sợ ở tài liệu chương 1. Gợi ý mức 1 và 2 chỉ chỉ chỗ có manh mối; mức 3 mới nói đáp án.
+Câu đố
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+1 · Tiền đò
+
+3 tờ vàng mã: đèn lồng, hòn đá, tay áo hình nhân
+
+Người ta rải vàng mã quanh bến · Có tờ mắc trên cầu, có tờ bị đè · Đèn lồng, hòn đá, tay áo hình nhân
+
+Ông lái đò lắc đầu
+
+
+2 · Khóa cổng
+
+0503
+
+Thư bà nói mã là gì · Bia ông ghi ngày dương, làng giỗ theo âm · 24/4/1985 là mùng 5 tháng Ba
+
+Ổ khóa rung
+
+
+3 · Bài vị
+
+Lụa, Gái, Khang, Lộc, Đức
+
+Gia phả ở hòm gỗ · Xem hình vẽ tay của ông ở trang đầu gia phả · Trái sang phải: Lụa, Gái, Khang, Lộc, Đức
+
+Không phạt
+
+
+4 · Thắp hương
+
+3 nén, bát trái (trước ảnh ông bà)
+
+Đọc lại thư · Ảnh ông bà không ở giữa · 3 nén, bát trái
+
+Đèn tắt, hình nhân xích lại gần
+
+
+5 · Dựng khung
+
+Xoay 4 phần khớp bóng trên vách
+
+Trang khung bị xé, cần thứ khác để nhìn hình · Cầm đèn dầu chiếu vào hình nhân mẫu · Phần đúng sáng viền vàng
+
+Không phạt
+
+
+6 · Dán giấy
+
+Mũ đen, áo xanh, đai đỏ
+
+Quy tắc trong sổ mẫu, tuổi Minh trong gia phả · Bảng nạp âm sau hình nhân áo xanh; thẻ trên cuộn giấy ghi hành · Đen, xanh, đỏ
+
+Hình nhân nhếch mép cười
+
+
+7 · Băng cassette
+
+Tua 214
+
+Bìa băng có số đếm hai đoạn đầu · Nghe hết đoạn 2 · 214
+
+Phát nhạc chèo cũ
+
+
+8 · Tủ 12 ngăn
+
+Tuất, Dần, Tý, Thân, Sửu
+
+Năm sinh trong gia phả · Bảng can chi sau bìa lịch vạn niên · Tuất, Dần, Tý, Thân, Sửu
+
+Mọi ngăn sập lại
+
+
+9 · Gương và lược
+
+Dùng lược ướt lên gương soi
+
+Có món trong túi bạn chưa từng nhặt · Người ta chải tóc trước gương · Cầm lược, bấm gương
+
+—
+
+
+10 · Soi giếng
+
+Góc đèn trùng vết khắc (~120°), rắc muối rồi kéo
+
+Thắm chỉ ra cửa sổ · Vết khắc trên bậu cửa, đã vẽ trong sổ · 120°, muối gạo trước khi kéo
+
+Tay kéo ngược dây xuống
+
+
+11 · Viết sớ
+
+Phạm Văn Minh · Quý Sửu · Mộc · Tý · 00:00
+
+Ghép hai nửa trang sổ · Chữ trên gương là giờ · Như lời giải
+
+Mực nhòe
+
+
+12 · Lễ đốt
+
+Hình nhân + sớ + tờ vàng mã thứ tư, châm đèn
+
+Còn thiếu một tờ vàng mã · Bậc thềm đình · Kéo đủ 4 món vào lư
+
+Lửa không bén
+
+
+Chương 2
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Xin quẻ vào hậu cung
+
+Thắp 3 nén, chọn lời khấn, gieo 2 đồng xu 3 lần.
+
+Khấn đúng "Đức Thành hoàng bản cảnh" (bia công đức) thì ra 3 quẻ Thánh (một sấp một ngửa)
+
+Biển ghi: ba quẻ Thánh mới được qua. · Bia công đức ở sân miếu ghi danh hiệu thần. · Khấn Thành hoàng bản cảnh rồi gieo.
+
+Khấn sai: quẻ Âm (hai sấp), đèn lụi, gieo lại.
+
+
+Đọc sớ Hán Nôm
+
+Kéo chữ trong bảng tra của thầy vào bản dịch.
+
+替命 = thế mạng · 明 = Minh · 癸丑 = Quý Sửu · 甲午 = Giáp Ngọ
+
+Bảng tra kẹp trong sách thầy. · So nét: 明 có chữ nhật và chữ nguyệt. · Thế mạng cho Minh (Quý Sửu) và người Giáp Ngọ.
+
+Chữ sai không dính vào ô.
+
+
+Nghĩa địa trong sương
+
+Đi qua 6 ngôi mộ theo thứ tự ngày giỗ (âm) trong năm.
+
+Ông Phạm Văn Đức → Bà Lê Thị Mận → Bé Phạm Văn Lực → Cụ Nguyễn Văn Tảo → Cụ bà Đỗ Thị Nhị → Cụ Trần Văn Cẩn
+
+Đi theo ngày giỗ, không theo ngày ghi trên bia. · Đổi từng ngày trên bia sang âm lịch bằng lịch vạn niên. · Đức 24/4/1985 → 5/3; Mận 8/7/1968 → 13/6; Lực 29/8/1977 → 15/7; Tảo 14/9/1954 → 18/8; Nhị 20/1/1962 → 15/12; Cẩn 3/2/1945 → 21/12
+
+Đi sai: sương dày, quay lại cổng nghĩa địa. Thứ tự theo ngày dương là bẫy.
+
+
+Chương 3
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Tìm Minh trong mưa
+
+Chọn lối ở 4 ngã rẽ theo tiếng khóc và dấu chân.
+
+Sân → bụi chuối → cầu ao bên trái → bờ sen
+
+Tiếng khóc thật thì có tiếng nấc, tiếng vọng từ mặt nước thì không. · Dấu chân trẻ con hướng ra ao. · Bụi chuối, cầu trái, bờ sen.
+
+Đi theo tiếng vọng: về lại sân, mưa to hơn.
+
+
+Dựng hình nhân (4 bước)
+
+Vót nan · buộc khung · dán giấy · viết tên.
+
+Buộc theo thứ tự thân → đầu → tay → chân; giấy đen/xanh/đỏ; tên Minh
+
+Thứ tự buộc ghi trong sổ mẫu (bản 1979). · Màu giấy giống chương 1. · Chọn "Tư" thì bút khô; phải viết Minh.
+
+Buộc sai thứ tự: khung sụp, làm lại bước đó.
+
+
+Giấu hình nhân xuống giếng
+
+Thả dây ròng rọc 7 sải trước gà gáy, dừng khi chó sủa.
+
+7 lần thả, nghỉ đúng 2 lần khi có tiếng chó
+
+Giếng sâu 7 sải. · Chó sủa thì dừng tay, kẹo hàng xóm thức. · Thả, thả, (dừng), thả...
+
+Thả khi chó sủa: đèn nhà bên bật, làm lại.
+
+
+Chương 4
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Chà than gia phả
+
+Kéo chuột chà than lên dòng bị cạo.
+
+Hiện "Phạm Văn Tư — Giáp Ngọ 1954", ghi vào sổ
+
+Than ở bếp nhà thờ họ. · Chà nhẹ đúng dòng đời 4. · Chà kín dòng thứ hai đời 4.
+
+Không phạt.
+
+
+Ghép ảnh xé
+
+Xoay và ghép 3 mảnh ảnh.
+
+Tư (sẹo bỏng cổ tay trái) và Thắm; mặt sau: "Thất tịch 1977, hiệu ảnh Phú Hưng"
+
+Mép rách phải khớp nhau. · Mảnh có chữ quay mặt sau ra ngoài. · Mảnh trái giữ, xoay mảnh giữa 180°.
+
+Không phạt.
+
+
+Rương cô Út
+
+Khóa 4 số.
+
+0707 (ngày nhà kể Tư "đi")
+
+Ngày anh Tư đi, cả nhà không được nhắc. · Cô Út nói: đêm thất tịch. · 07/07.
+
+Rung, không phạt.
+
+
+Thoát khỏi ao
+
+QTE: bấm liên tục khi tóc quấn cổ tay.
+
+12 lần trong 6 giây (giảm hù: 20 giây)
+
+Bấm thật nhanh.
+
+Thua: tối màn, quay lại điểm muối gạo gần nhất.
+
+
+Chương 5
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Tiền đò ba quan sáu tiền
+
+Chọn tờ vàng mã: 2 tờ 1 quan, 3 tờ 5 tiền, 4 tờ 1 tiền (10 tiền = 1 quan).
+
+2 tờ 1 quan + 3 tờ 5 tiền + 1 tờ 1 tiền = 36 tiền (cách duy nhất)
+
+1 quan bằng 10 tiền. · Cần đúng 36 tiền. · 2 quan, 3 tờ 5 tiền, 1 tờ 1 tiền.
+
+Thừa hay thiếu: ông Sáu trả lại.
+
+
+Làng ngược
+
+3 ngã rẽ; màn hình lật trái phải.
+
+Đi theo vũng nước có đèn sáng: trái → thẳng → phải (theo màn hình)
+
+Chỉ vũng nước phản chiếu đúng. · Nhìn vũng nước, không nhìn biển hiệu. · Trái, thẳng, phải.
+
+Sai: quay lại đầu làng.
+
+
+Chợ âm đổi chác
+
+Đổi đồ theo chuỗi.
+
+Muối gạo → nén hương âm (bà hàng hương) → câu đối (ông đồ) → chỉ đường nhà Thắm (bà hàng nước)
+
+Ai cũng muốn thứ người sống mang theo. · Bà hàng hương cần muối gạo. · Muối → hương → câu đối → đường.
+
+Không phạt.
+
+
+Rương hồi môn
+
+Xếp 6 lễ vật vào tráp theo sổ lễ treo ở chợ.
+
+Trầu cau → rượu → chè → bánh cốm → bánh phu thê → mứt sen
+
+Sổ lễ dán ở sạp hàng mã. · Trầu cau luôn mở đầu. · Trầu, rượu, chè, cốm, phu thê, mứt sen.
+
+Sai: nắp rương đóng sập.
+
+
+Tiếng gọi tên
+
+Có giọng bà gọi "Minh ơi": không được bấm trả lời. Lỡ trả lời thì chạy.
+
+Bỏ qua 3 lần gọi. Nếu bị đuổi: rẽ vào ngõ có đèn lồng treo xuôi, tới ngưỡng muối gạo
+
+Luật làng ngược: không đáp lời. · Đèn lồng treo ngược là đường của người chết. · Chọn ngõ đèn xuôi.
+
+Bị bắt: về ngưỡng muối gạo trước.
+
+
+Chương 6
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Mật thư lục bát
+
+Ghép chữ đầu 4 câu thơ (xem bài thơ bên dưới).
+
+"Giờ Tý · Bến Đò"
+
+Đọc chữ đầu mỗi câu. · Bốn câu: Giờ / Tý / Bến / Đò. · Giờ Tý, bến đò.
+
+Không phạt.
+
+
+Qua xóm lúc tối
+
+Đi khi đèn các nhà tắt theo nhịp.
+
+Đi ở nhịp đèn thứ 3 mỗi nhà
+
+Đèn dầu chập chờn theo gió. · Đếm: sáng, sáng, tối. · Đi khi tối.
+
+Bị thấy: về đầu xóm.
+
+
+Gói tay nải
+
+Chọn 3 trong 6 món; đôi yếm luôn có.
+
+Không có đáp án sai; món chọn sẽ nằm dưới đáy ao ở chương 9
+
+Chọn thứ cô ấy thương.
+
+—
+
+
+Cầu khỉ trong bão
+
+Giữ chuột để bám, thả để bước theo nhịp gió.
+
+Qua 3 đợt gió
+
+Bám khi gió thổi. · Gió đến sau tiếng tre kêu. · Bám, bước, bám...
+
+Rơi: làm lại đoạn cầu.
+
+
+Bài thơ Tư giấu trong hốc đa (lục bát 6–8–6–8, vần em/thềm, ai/vai/dài):
+Giờ này anh vẫn nhớ em, Tý tách mưa nhỏ bên thềm đợi ai. Bến sông trăng đã nghiêng vai, Đò ngang chở một mối dài trăm năm.
+Chương 7
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Sắp lễ và khăn áo
+
+Xếp 5 bộ khăn áo theo thứ tự giá, đúng màu phủ.
+
+Quan Lớn → Chầu Bà → Ông Hoàng → Cô → Cậu; màu theo phủ: Thiên phủ đỏ, Thượng ngàn xanh, Thoải phủ trắng, Địa phủ vàng (theo sách của bà đồng)
+
+Đọc sách của bà Hảo. · Hàng Quan trước, hàng Cậu sau cùng. · Quan, Chầu, Ông Hoàng, Cô, Cậu.
+
+Sai: cung văn ngừng đàn. Cần người am hiểu duyệt.
+
+
+Đệm phách chầu văn
+
+Bấm theo nhịp phách 3 câu.
+
+Đúng ≥ 80% nhịp, sai số ±120 ms (giảm khó: ±200 ms)
+
+Nghe trống trước.
+
+Rớt nhịp: làm lại câu đó.
+
+
+Hiểu lời ứng
+
+Ghép 3 lời của người khuất với 3 bằng chứng.
+
+"Em chờ ở cây đa" → thư Thắm · "Áo cưới em may xong rồi" → hoa tai bạc · "Anh hứa ngày Ngưu Lang gặp Chức Nữ" → tờ lịch 7/7
+
+Mỗi lời khớp một kỷ vật. · Ngưu Lang gặp Chức Nữ là thất tịch. · Thư, hoa tai, lịch.
+
+Sai: bà đồng lắc đầu, hỏi lại.
+
+
+Chương 8
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Cắt lạt tre
+
+Kéo mảnh sành chậm qua nút lạt 5 lần.
+
+5 lần kéo chậm, không kêu
+
+Kéo nhanh sẽ kêu. · Giữ chuột, kéo chậm.
+
+Kêu to: bô lão quay lại, trốn 3 giây.
+
+
+Lẩn trong bóng đèn
+
+3 phòng; đi khi bóng người trên vách quay đi.
+
+Đi khi bóng quay lưng; nấp sau cột khi bóng to dần
+
+Bóng to là người đến gần. · Bóng nghiêng là đang quay đi.
+
+Bị bắt: về đầu phòng.
+
+
+Sổ năm 1978
+
+Tra mục lục theo ngày âm.
+
+Trang 20/6 Mậu Ngọ: "Nhận của ông Đức hai chỉ vàng. Phán tuổi khắc. Trấn mộ."
+
+Thắm mất 20/6 Mậu Ngọ. · Mục lục xếp theo tháng âm. · Tháng 6, ngày 20.
+
+Không phạt.
+
+
+Vạch lời can chi
+
+Chọn lập luận trước bô lão.
+
+Thắm Mậu Tuất, Tư Giáp Ngọ; Dần–Ngọ–Tuất tam hợp, không khắc
+
+Tra bảng can chi trong sổ. · Ba con giáp tam hợp. · Chọn "tam hợp".
+
+Sai: bô lão không tin, mất cơ hội vạch mặt ở chương này (vẫn còn ở chương 10).
+
+
+Chương 9
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Bơi theo đèn
+
+Đèn là dưỡng khí; đi giữa các đèn.
+
+4 đèn, mỗi đèn 20 giây
+
+Đèn sắp tắt thì sáng mờ.
+
+Tắt đèn: về điểm muối gạo.
+
+
+Nhổ 5 cọc
+
+Nhổ theo thứ tự.
+
+Mộc (Đông) → Hỏa (Nam) → Thổ (giữa) → Kim (Tây) → Thủy (Bắc)
+
+Sổ thầy Độ ghi phép trấn. · Ngũ hành tương sinh. · Đông, Nam, giữa, Tây, Bắc.
+
+Sai: cọc đã nhổ cắm lại.
+
+
+Giặt khăn tay
+
+Chà khăn trong dòng nước sạch.
+
+Hiện chữ "T & T"
+
+Nước sạch chảy từ cọc vừa nhổ.
+
+—
+
+
+Ghép ký ức
+
+Xếp 6 khung theo thời gian.
+
+Hùng dắt Minh ra ao → Hùng ra quán → Minh trượt chân → bàn tay có sẹo đẩy lên → Tư chìm → bà chạy ra
+
+Bắt đầu từ lúc bố dắt đi. · Bàn tay có sẹo bỏng. · Thứ tự như lời giải.
+
+Sai: khung mờ đi, xếp lại.
+
+
+Chương 10
+Câu đố
+
+Cách chơi
+
+Lời giải
+
+Gợi ý 1 · 2 · 3
+
+Khi sai
+
+
+Ghi tên Tư
+
+Chọn chữ cho gia phả và bài vị.
+
+Phạm Văn Tư · Giáp Ngọ 1954 · mất 7/7 Kỷ Mùi
+
+Dòng hiện lên ở chương 4. · Năm 1979 là Kỷ Mùi. · Phạm Văn Tư, Giáp Ngọ, 7/7 Kỷ Mùi.
+
+Sai: mực không ăn giấy.
+
+
+Hình nhân chú rể và cô dâu
+
+Dán màu như chương 1, cho hai người.
+
+Tư (Giáp Ngọ, Sa Trung Kim): mũ vàng · áo trắng · đai đen. Thắm (Mậu Tuất, Bình Địa Mộc): mũ đen · áo xanh · đai đỏ. Đeo hoa tai bạc cho cô dâu
+
+Quy tắc như sổ mẫu. · Giáp Ngọ là Kim; Thổ sinh Kim, Kim sinh Thủy. · Tư vàng/trắng/đen, Thắm đen/xanh/đỏ.
+
+Sai: hình nhân cười.
+
+
+Hình nhân em bé (không bắt buộc)
+
+Dùng giấy thừa, đặt đôi yếm vào lòng.
+
+Làm xong thì trên đò có ba bóng người
+
+—
+
+—
+
+
+Sớ minh hôn
+
+Điền can chi hai người, giờ, lễ vật.
+
+Tư Giáp Ngọ, Thắm Mậu Tuất; đêm Rằm 15/7 Mậu Dần là ngày Ất Mão, giờ hoàng đạo gồm Tý; lễ trầu cau
+
+Lịch vạn niên có bảng giờ hoàng đạo. · Ngày Ất Mão: Tý, Dần, Mão, Ngọ, Mùi, Dậu. · Chọn giờ Tý.
+
+Sai: sớ không cháy.
+
+
+Đối chất ở sân đình
+
+3 lượt đưa bằng chứng.
+
+Sổ thầy Độ · lời cu Tí · tam hợp can chi
+
+Dùng thứ đã thu ở chương 8. · Cu Tí làm chứng lần hai. · Sổ, cu Tí, can chi.
+
+Thua: thầy Độ thắng, mở kết Đốt tên mình nếu nghe theo.
+
+
+Rước dâu
+
+Đốt theo nhịp kèn.
+
+Sớ → ngựa giấy → chú rể và cô dâu cùng lúc → (em bé) → tiền vàng
+
+Sớ luôn đốt trước. · Hai hình nhân đốt cùng một nhịp. · Sớ, ngựa, đôi vợ chồng, em bé, tiền vàng.
+
+Lệch nhịp: lửa tắt, đốt lại.
+
+
+Hệ thống dữ liệu
+Cờ trạng thái
+Cờ
+
+Nghĩa
+
+Dùng cho
+
+
+keepsake_1 … keepsake_10
+
+Có từng kỷ vật
+
+Kết thật cần đủ 10
+
+
+tu_name_restored
+
+Đã ghi lại tên Tư (chương 10)
+
+Kết thật
+
+
+exposed_do
+
+Đã vạch mặt thầy Độ (chương 8 hoặc 10)
+
+Kết thật
+
+
+forgave_do
+
+Tha thứ thầy Độ
+
+Đổi cảnh cuối: thầy đốt hình nhân thế mạng
+
+
+paper_child
+
+Làm hình nhân em bé
+
+Ba bóng người trên đò
+
+
+left_village
+
+Lên xe ở bến (chương 10)
+
+Kết Bỏ làng
+
+
+burned_own_name
+
+Đốt hình nhân tên Minh theo lời thầy Độ
+
+Kết Đốt tên mình
+
+
+hidden_count
+
+Số hình nhân giấy ẩn (0–30)
+
+Kết bí mật cần 30
+
+
+reflection_stage
+
+0–4: khăn, áo, đai, giày
+
+Bóng dưới nước ở các cảnh có mặt nước
+
+
+Cờ chương 1 (đang chạy)
+
+ferry_paid, gate_open, tablets_done, incense_done, frame_done, colors_done, room_open, radio_done, cabinet_done, well_done, well_pulled, petition_done, chapter_done
+
+data/chapter1.json
+
+
+Điều kiện kết thúc (kiểm tra theo thứ tự)
+Điều kiện
+
+Kết thúc
+
+
+left_village
+
+Bỏ làng
+
+
+burned_own_name
+
+Đốt tên mình
+
+
+đủ 10 kỷ vật, tu_name_restored, exposed_do
+
+Qua sông (kết thật)
+
+
+Qua sông và hidden_count = 30
+
+Thêm Bà về (cảnh sau credit)
+
+
+Còn lại
+
+Hình nhân vẫn chờ: quay lại đầu chương 10, gợi ý thứ còn thiếu
+
+
+Âm thanh
+Loại
+
+Nội dung
+
+Dùng ở
+
+
+Nhạc
+
+Chủ đề chính (đàn bầu, tiếng mõ)
+
+Màn hình chính, kết thật
+
+
+Nhạc
+
+Nền đêm làng (gió, côn trùng, nước)
+
+Các cảnh đêm
+
+
+Nhạc
+
+Chầu văn chậm và méo
+
+Khi Thắm ở gần; chương 7 dùng bản đủ
+
+
+Nhạc
+
+Kèn đám cưới
+
+Chỉ ở cao trào: cuối chương 1, chương 10
+
+
+Nhạc
+
+Nền ban ngày (ve, gà)
+
+Chương 4
+
+
+SFX
+
+Giấy sột soạt, hình nhân đổi chỗ
+
+Mọi chỗ có hình nhân
+
+
+SFX
+
+Bấc đèn dầu, đèn tắt
+
+Thắp hương sai, hù
+
+
+SFX
+
+Mở ngăn kéo, khóa số, ổ khóa bật
+
+Câu đố
+
+
+SFX
+
+Băng cassette: lắp, tua, rè
+
+Chương 1
+
+
+SFX
+
+Nước: giếng, ao, mưa, sóng sông
+
+Nhiều chương
+
+
+SFX
+
+Đồng xu gieo quẻ
+
+Chương 2
+
+
+SFX
+
+Phách, trống, đàn nguyệt
+
+Chương 7
+
+
+Giọng
+
+Bà Nhàn (băng và hồi tưởng), Thắm (thì thầm), thầy Độ
+
+Chỉ thu các câu then chốt
+
+
+Trạng thái giao diện và chuyển cảnh
+Các số đo dưới đây là số đang dùng trong bản Godot chương 1.
+Màn
+
+Thành phần
+
+Chuyển động
+
+
+Màn hình chính
+
+Tiếp tục (nếu có save) / Chơi mới / Cài đặt / Thoát
+
+Mờ dần 0,8 s
+
+
+Thẻ chương
+
+Tên chương, năm, nơi chốn
+
+Hiện 0,8 s, giữ 2,2 s, tắt 0,9 s
+
+
+Khám phá
+
+HUD trên, túi đồ dưới, viền sáng khi rê chuột, nhãn lối đi
+
+Đổi cảnh: tối 0,45 s, sáng 0,5 s
+
+
+Cầm đồ
+
+Viền vàng ở ô, dòng "Đang cầm"; chuột phải để bỏ
+
+Tức thì
+
+
+Thoại
+
+Khung dưới, chữ chạy, bấm hoặc Enter để qua
+
+Hiện 0,15 s
+
+
+Câu đố
+
+Lớp phủ tối, bảng sơn mài giữa màn
+
+Hiện 0,22 s; giải xong chờ 0,7 s
+
+
+Hỏi bà
+
+Mục tiêu hiện tại, 3 mức gợi ý
+
+0,18 s
+
+
+Sổ ghi chép
+
+Manh mối / Gia phả / Can chi / Kỷ vật
+
+0,18 s
+
+
+Kỷ vật
+
+Ảnh lớn, tên, mô tả, nút "Cất vào túi"
+
+0,4 s
+
+
+Tạm dừng
+
+Chơi tiếp / Lưu / Cài đặt / Về màn hình chính
+
+Phím Esc
+
+
+Hết chương
+
+Tiêu đề, thống kê, câu móc sang chương sau
+
+Từng dòng 0,8 s
+
+
+Lưu game
+Một file JSON (user://hinhnhan_save.json) gồm cảnh hiện tại, cờ, túi đồ, kỷ vật, hình nhân ẩn, sổ ghi chép, mức gợi ý và số hương. Game tự lưu sau mỗi hành động và mỗi lần đổi cảnh. Cài đặt (ngôn ngữ, giảm hù, tốc độ chữ) lưu riêng.
+Kiểm tra chéo
+Mọi năm, can chi và ngày âm dưới đây được tính lại bằng thuật toán âm lịch Việt Nam (múi giờ UTC+7), không lấy theo lịch Trung Quốc. Điều này quan trọng vì năm 1985 lịch Việt và lịch Trung lệch nhau một tháng (Tết Việt 21/1, Tết Trung 20/2). Mã khóa 0503 vẫn đúng theo cả hai vì từ tháng 3 hai lịch đã trùng lại.
+Nhân vật / mốc
+
+Trong kịch bản
+
+Tính lại
+
+Ghi chú
+
+
+Ông Đức
+
+Nhâm Tuất 1922
+
+Nhâm Tuất
+
+mất 24/4/1985 = 5/3 âm
+
+
+Bà Nhàn
+
+Bính Dần 1926
+
+Bính Dần
+
+mất 3 ngày trước khi Minh về
+
+
+Hùng
+
+Mậu Tý 1948
+
+Mậu Tý
+
+bỏ làng 1980, về lại sau 18 năm
+
+
+Tư
+
+Giáp Ngọ 1954
+
+Giáp Ngọ
+
+mất 7/7 Kỷ Mùi = 29/8/1979
+
+
+Lan (cô Út)
+
+Bính Thân 1956
+
+Bính Thân
+
+
+
+Thắm
+
+Mậu Tuất 1958
+
+Mậu Tuất
+
+mất 20/6 Mậu Ngọ = 24/7/1978
+
+
+Minh
+
+Quý Sửu 1973
+
+Quý Sửu
+
+Tang Đố Mộc; 25 tuổi năm 1998
+
+
+Bé Lực
+
+1969–1977
+
+
+mất 29/8/1977 = Rằm tháng Bảy âm
+
+
+Game bắt đầu
+
+12/7 Mậu Dần
+
+
+= 2/9/1998, còn ba đêm tới Rằm
+
+
+Đêm Rằm 1998
+
+15/7 Mậu Dần
+
+
+= 5/9/1998, ngày Ất Mão
+
+
+Lịch trong game (khớp bảng cấu trúc ở Game Bible): đêm 12 là chương 1 và 2 (bóng đội khăn, rồi thêm áo); ngày 13 là chương 4 (thêm đai); đêm 13 là chương 5; ngày 14 là chương 7 (thêm giày); đêm 14 là chương 8; rạng sáng 15 là chương 9; đêm Rằm 15 là chương 10. Chương 3 và 6 là hồi tưởng.
+Những điểm nên nhờ người am hiểu nghi lễ duyệt: thứ tự giá hầu và màu khăn áo (chương 7), lời khấn và quẻ âm dương (chương 2), cách tính giờ Tý đêm Rằm thuộc ngày nào khi viết sớ (chương 10), và quy ước "nam tả nữ hữu" trên bàn thờ (chương 1).
+Lồng tiếng & âm thanh — model đề xuất
+Hạng mục
+
+Model
+
+Ghi chú
+
+
+Lồng tiếng toàn bộ thoại
+
+VieNeu-TTS (self-host, có GGUF chạy CPU)
+
+Clone giọng từ mẫu 3–8 giây; có sẵn giọng Bắc/Nam, nam/nữ. Mỗi nhân vật giữ một file giọng mẫu cố định
+
+
+TTS dự phòng / sinh hàng loạt
+
+VietTTS (Docker, API kiểu OpenAI)
+
+Gọi từ script đọc file thoại JSON
+
+
+Nhạc nền, nhạc lễ, hầu đồng
+
+ACE-Step 1.5 (ComfyUI native)
+
+Ch.VII đệm phách: sinh nhạc chầu văn không lời rồi đánh dấu nhịp thủ công
+
+
+Tiếng động
+
+Stable Audio Open 1.0 (ComfyUI native)
+
+Thư viện SFX dùng chung 10 chương
+
+
+Âm thanh khớp cutscene
+
+HunyuanVideo-Foley / MMAudio
+
+Cho các clip hồi tưởng và jumpscare
+
+
+Gán giọng: Minh (nam trẻ, Bắc) · Bà (nữ già, Bắc, qua băng cassette) · Thắm (nữ trẻ, Bắc) · Tư (nam trẻ) · thầy Độ (nam già, giọng khàn) · ông lái đò Sáu (nam già, trầm) · bà đồng Hảo (nữ trung niên, giọng hát).
+Chương 1 — thoại bổ sung (1/12)
+c1.radio_nobattery.01 Minh: Đài im lìm. Hết pin rồi.
+c1.radio_nobattery.02 Minh: Xưởng của bà chắc có đèn pin.
+c1.toolbox.01 Minh: Hộp đồ nghề của bà. Kéo, hồ dán, mấy cuộn chỉ… cả cái đèn pin.
+c1.toolbox.02 Minh: Bóng đèn cháy rồi, nhưng pin còn tốt. Lắp vào đài là nghe được.
+c1.altar_vong.01 Minh: Ảnh bà còn viền ruy băng đen. Chưa đủ trăm ngày nên bà chưa có bài vị.
+c1.altar_vong.02 Minh: Bát cơm quả trứng, đôi đũa cắm thẳng. Hương tàn từ bao giờ, chẳng ai thắp lại.
+c1.altar_vong.after_mirror Minh: Đôi đũa… đổ rồi. Đầu đũa chỉ về phía buồng bà.
+c1.petition_read Minh: Tín chủ Phạm Văn Minh, sinh năm Quý Sửu, mệnh Mộc. Ngày mười hai tháng Bảy, giờ Tý, xin đốt hình nhân thế mạng…
+Gợi ý mới (hương):
+Bước
+
+Mức 1
+
+Mức 2
+
+Mức 3
+
+
+Đài hết pin
+
+Đài chạy bằng gì?
+
+Trong xưởng có thứ gì dùng pin không?
+
+Lấy pin trong đèn pin ở hộp đồ nghề đầu bàn dán, lắp vào đài.
+
+
+Ngày âm trên sớ
+
+Hôm nay là ngày bao nhiêu âm lịch?
+
+Lịch treo tường có số nhỏ dưới mỗi ô; hoặc nhớ câu “còn ba đêm nữa là Rằm”.
+
+12 tháng Bảy.
+
+
+Hai nơi cần đồ của nhau
+
+Xưởng và buồng bà, mỗi nơi giữ một thứ nơi kia cần.
+
+Khung cần đèn dầu ở buồng; đài cần pin ở xưởng.
+
+Mang đèn dầu sang xưởng, mang pin sang buồng.
+
+

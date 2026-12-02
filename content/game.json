@@ -1,0 +1,525 @@
+{
+  "version": "0.2.0",
+  "locales": [
+    "vi",
+    "en"
+  ],
+  "defaultLocale": "vi",
+  "titleKey": "game.title",
+  "taglineKey": "game.tagline",
+  "hint": {
+    "incenseStart": 4,
+    "perSolve": 1,
+    "cap": 6
+  },
+  "chapters": [
+    {
+      "id": "c1",
+      "numeral": "I",
+      "order": 1,
+      "titleKey": "ch.c1.title",
+      "subtitleKey": "ch.c1.sub",
+      "file": "chapters/c1.json",
+      "startScene": "letter",
+      "unlockedByDefault": true,
+      "puzzleCount": 12,
+      "playable": true
+    },
+    {
+      "id": "c2",
+      "numeral": "II",
+      "order": 2,
+      "titleKey": "ch.c2.title",
+      "subtitleKey": "ch.c2.sub",
+      "file": "chapters/c2.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 6,
+      "playable": false
+    },
+    {
+      "id": "c3",
+      "numeral": "III",
+      "order": 3,
+      "titleKey": "ch.c3.title",
+      "subtitleKey": "ch.c3.sub",
+      "file": "chapters/c3.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 5,
+      "playable": false
+    },
+    {
+      "id": "c4",
+      "numeral": "IV",
+      "order": 4,
+      "titleKey": "ch.c4.title",
+      "subtitleKey": "ch.c4.sub",
+      "file": "chapters/c4.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 5,
+      "playable": false
+    },
+    {
+      "id": "c5",
+      "numeral": "V",
+      "order": 5,
+      "titleKey": "ch.c5.title",
+      "subtitleKey": "ch.c5.sub",
+      "file": "chapters/c5.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 6,
+      "playable": false
+    },
+    {
+      "id": "c6",
+      "numeral": "VI",
+      "order": 6,
+      "titleKey": "ch.c6.title",
+      "subtitleKey": "ch.c6.sub",
+      "file": "chapters/c6.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 5,
+      "playable": false
+    },
+    {
+      "id": "c7",
+      "numeral": "VII",
+      "order": 7,
+      "titleKey": "ch.c7.title",
+      "subtitleKey": "ch.c7.sub",
+      "file": "chapters/c7.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 5,
+      "playable": false
+    },
+    {
+      "id": "c8",
+      "numeral": "VIII",
+      "order": 8,
+      "titleKey": "ch.c8.title",
+      "subtitleKey": "ch.c8.sub",
+      "file": "chapters/c8.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 4,
+      "playable": false
+    },
+    {
+      "id": "c9",
+      "numeral": "IX",
+      "order": 9,
+      "titleKey": "ch.c9.title",
+      "subtitleKey": "ch.c9.sub",
+      "file": "chapters/c9.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 4,
+      "playable": false
+    },
+    {
+      "id": "c10",
+      "numeral": "X",
+      "order": 10,
+      "titleKey": "ch.c10.title",
+      "subtitleKey": "ch.c10.sub",
+      "file": "chapters/c10.json",
+      "startScene": "intro",
+      "unlockedByDefault": false,
+      "puzzleCount": 4,
+      "playable": false
+    }
+  ],
+  "items": {
+    "letter": {
+      "nameKey": "item.letter.name",
+      "descKey": "item.letter.desc",
+      "icon": "items/letter.png"
+    },
+    "votive_money": {
+      "nameKey": "item.votive_money.name",
+      "descKey": "item.votive_money.desc",
+      "icon": "items/votive_money.png"
+    },
+    "calendar": {
+      "nameKey": "item.calendar.name",
+      "descKey": "item.calendar.desc",
+      "icon": "items/calendar.png"
+    },
+    "incense": {
+      "nameKey": "item.incense.name",
+      "descKey": "item.incense.desc",
+      "icon": "items/incense.png"
+    },
+    "key": {
+      "nameKey": "item.key.name",
+      "descKey": "item.key.desc",
+      "icon": "items/key.png"
+    },
+    "lamp": {
+      "nameKey": "item.lamp.name",
+      "descKey": "item.lamp.desc",
+      "icon": "items/lamp.png"
+    },
+    "cassette": {
+      "nameKey": "item.cassette.name",
+      "descKey": "item.cassette.desc",
+      "icon": "items/cassette.png"
+    },
+    "comb": {
+      "nameKey": "item.comb.name",
+      "descKey": "item.comb.desc",
+      "icon": "items/comb.png",
+      "keepsake": "I"
+    },
+    "pattern_book": {
+      "nameKey": "item.pattern_book.name",
+      "descKey": "item.pattern_book.desc",
+      "icon": "items/pattern_book.png"
+    },
+    "page_top": {
+      "nameKey": "item.page_top.name",
+      "descKey": "item.page_top.desc",
+      "icon": "items/torn_page.png"
+    },
+    "page_bottom": {
+      "nameKey": "item.page_bottom.name",
+      "descKey": "item.page_bottom.desc",
+      "icon": "items/torn_page.png"
+    },
+    "page_full": {
+      "nameKey": "item.page_full.name",
+      "descKey": "item.page_full.desc",
+      "icon": "items/torn_page.png"
+    },
+    "salt": {
+      "nameKey": "item.salt.name",
+      "descKey": "item.salt.desc",
+      "icon": "items/salt.png"
+    },
+    "wet_effigy": {
+      "nameKey": "item.wet_effigy.name",
+      "descKey": "item.wet_effigy.desc",
+      "icon": "items/wet_effigy.png"
+    },
+    "petition": {
+      "nameKey": "item.petition.name",
+      "descKey": "item.petition.desc",
+      "icon": "items/petition.png"
+    },
+    "batteries": {
+      "nameKey": "item.batteries.name",
+      "descKey": "item.batteries.desc",
+      "icon": "items/batteries.png"
+    }
+  },
+  "collection": [
+    {
+      "id": "kv01",
+      "chapter": "c1",
+      "kind": "keepsake",
+      "nameKey": "col.kv01.name",
+      "descKey": "col.kv01.desc",
+      "icon": "items/comb.png"
+    },
+    {
+      "id": "kv02",
+      "chapter": "c2",
+      "kind": "keepsake",
+      "nameKey": "col.kv02.name",
+      "descKey": "col.kv02.desc"
+    },
+    {
+      "id": "kv03",
+      "chapter": "c3",
+      "kind": "keepsake",
+      "nameKey": "col.kv03.name",
+      "descKey": "col.kv03.desc"
+    },
+    {
+      "id": "kv04",
+      "chapter": "c4",
+      "kind": "keepsake",
+      "nameKey": "col.kv04.name",
+      "descKey": "col.kv04.desc"
+    },
+    {
+      "id": "kv05",
+      "chapter": "c5",
+      "kind": "keepsake",
+      "nameKey": "col.kv05.name",
+      "descKey": "col.kv05.desc"
+    },
+    {
+      "id": "kv06",
+      "chapter": "c6",
+      "kind": "keepsake",
+      "nameKey": "col.kv06.name",
+      "descKey": "col.kv06.desc"
+    },
+    {
+      "id": "kv07",
+      "chapter": "c7",
+      "kind": "keepsake",
+      "nameKey": "col.kv07.name",
+      "descKey": "col.kv07.desc"
+    },
+    {
+      "id": "kv08",
+      "chapter": "c8",
+      "kind": "keepsake",
+      "nameKey": "col.kv08.name",
+      "descKey": "col.kv08.desc"
+    },
+    {
+      "id": "kv09",
+      "chapter": "c9",
+      "kind": "keepsake",
+      "nameKey": "col.kv09.name",
+      "descKey": "col.kv09.desc"
+    },
+    {
+      "id": "kv10",
+      "chapter": "c10",
+      "kind": "keepsake",
+      "nameKey": "col.kv10.name",
+      "descKey": "col.kv10.desc"
+    },
+    {
+      "id": "paper_c1_1",
+      "chapter": "c1",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c1_2",
+      "chapter": "c1",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c1_3",
+      "chapter": "c1",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c2_1",
+      "chapter": "c2",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c2_2",
+      "chapter": "c2",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c2_3",
+      "chapter": "c2",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c3_1",
+      "chapter": "c3",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c3_2",
+      "chapter": "c3",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c3_3",
+      "chapter": "c3",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c4_1",
+      "chapter": "c4",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c4_2",
+      "chapter": "c4",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c4_3",
+      "chapter": "c4",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c5_1",
+      "chapter": "c5",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c5_2",
+      "chapter": "c5",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c5_3",
+      "chapter": "c5",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c6_1",
+      "chapter": "c6",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c6_2",
+      "chapter": "c6",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c6_3",
+      "chapter": "c6",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c7_1",
+      "chapter": "c7",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c7_2",
+      "chapter": "c7",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c7_3",
+      "chapter": "c7",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c8_1",
+      "chapter": "c8",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c8_2",
+      "chapter": "c8",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c8_3",
+      "chapter": "c8",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c9_1",
+      "chapter": "c9",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c9_2",
+      "chapter": "c9",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c9_3",
+      "chapter": "c9",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c10_1",
+      "chapter": "c10",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c10_2",
+      "chapter": "c10",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    },
+    {
+      "id": "paper_c10_3",
+      "chapter": "c10",
+      "kind": "paper",
+      "nameKey": "c1.hidden.01",
+      "descKey": "c1.hidden.01"
+    }
+  ],
+  "endings": [
+    {
+      "id": "true",
+      "nameKey": "ending.true.name",
+      "descKey": "ending.true.desc"
+    },
+    {
+      "id": "burned",
+      "nameKey": "ending.burned.name",
+      "descKey": "ending.burned.desc"
+    },
+    {
+      "id": "left",
+      "nameKey": "ending.left.name",
+      "descKey": "ending.left.desc"
+    },
+    {
+      "id": "grandma",
+      "nameKey": "ending.grandma.name",
+      "descKey": "ending.grandma.desc"
+    }
+  ]
+}

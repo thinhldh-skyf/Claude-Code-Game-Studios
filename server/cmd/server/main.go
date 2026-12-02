@@ -1,0 +1,56 @@
+// Command server is the single Hình Nhân binary: it serves the bilingual landing
+// page, the game SPA, and the JSON API on one port, backed by Postgres + Redis.
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/hinhnhan/server/internal/cache"
+	"github.com/hinhnhan/server/internal/config"
+	"github.com/hinhnhan/server/internal/httpserver"
+	"github.com/hinhnhan/server/internal/store"
+)
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
+
+	cfg := config.Load()
+	ctx := context.Background()
+
+	st := store.Open(ctx, cfg.DatabaseURL, cfg.AutoMigrate)
+	defer st.Close()
+	ca := cache.New(ctx, cfg.RedisAddr, cfg.RedisPass, cfg.RedisDB)
+	defer ca.Close()
+
+	srv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           httpserver.New(cfg, st, ca).Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	go func() {
+		slog.Info("hình nhân server listening",
+			"addr", cfg.Addr, "env", cfg.Env,
+			"postgres", st.Healthy(), "redis", ca.Healthy(),
+			"web", cfg.WebDist, "content", cfg.ContentDir)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			slog.Error("listen failed", "err", err)
+			os.Exit(1)
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	<-stop
+	slog.Info("shutting down")
+	shctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(shctx)
+}

@@ -1,0 +1,434 @@
+// Content model for the data-driven engine. Every piece of game content — scenes,
+// hotspots, dialogue, puzzles, chapters — is described by these types and lives in
+// JSON under /content. Code never hardcodes story, text, numbers or layout.
+
+export type Locale = "vi" | "en";
+export type TextKey = string; // key into the i18n string tables
+export type JsonValue = string | number | boolean | null;
+
+export interface GameConfig {
+  version: string;
+  locales: Locale[];
+  defaultLocale: Locale;
+  titleKey: TextKey;
+  taglineKey: TextKey;
+  chapters: ChapterInfo[];
+  items: Record<string, ItemDef>;
+  collection: CollectibleDef[];
+  endings: EndingDef[];
+  /** perSolve: incense earned for each solved puzzle, never above cap. */
+  hint: { incenseStart: number; perSolve?: number; cap?: number };
+}
+
+export interface ChapterInfo {
+  id: string;
+  numeral: string;
+  titleKey: TextKey;
+  subtitleKey?: TextKey;
+  order: number;
+  file: string;
+  startScene: string;
+  unlockedByDefault: boolean;
+  puzzleCount: number;
+  playable: boolean; // false = data stub (navigable preview, not fully built yet)
+}
+
+export interface ItemDef {
+  nameKey: TextKey;
+  descKey?: TextKey;
+  icon?: string;
+  keepsake?: string; // keepsake numeral ("I".."X") when the item is a chapter keepsake
+}
+export interface CollectibleDef {
+  id: string;
+  nameKey: TextKey;
+  descKey?: TextKey;
+  icon?: string;
+  chapter: string;
+  kind?: "keepsake" | "paper"; // paper = hidden paper figure (counted, not listed)
+}
+export interface EndingDef {
+  id: string;
+  nameKey: TextKey;
+  descKey?: TextKey;
+}
+
+export interface ChapterData {
+  id: string;
+  scenes: Record<string, Scene>;
+  /** Puzzles reachable from anywhere in the chapter (e.g. from an inventory item). */
+  puzzles?: Record<string, AnyPuzzle>;
+  /** Hint ladders by puzzle/hint id; a scene's own `hints` take precedence. */
+  hints?: Record<string, HintLadder>;
+  /** What "Xem" (inspect) does for an item in this chapter. Default: say its description. */
+  itemActions?: Record<string, Action[]>;
+  /** Close-ups by id, opened by the `closeup` action and re-opened from the journal. */
+  closeups?: Record<string, CloseupDef>;
+  /** Chapter pages for the journal's family-tree tab. */
+  journal?: { family?: { requires?: Cond; titleKey: TextKey; bodyKeys: TextKey[] } };
+}
+
+// ---- condition DSL ----
+export type Cond =
+  | { flag: string; eq?: JsonValue; ne?: JsonValue; gte?: number; lte?: number }
+  | { has: string }
+  | { lacks: string }
+  | { seen: string }
+  | { solved: string }
+  | { all: Cond[] }
+  | { any: Cond[] }
+  | { not: Cond }
+  | { held: string } // the item currently held in hand
+  | { env: string } // runtime switch, e.g. "reduceScare" (from settings)
+  | { incense: { lt?: number; gte?: number; belowCap?: boolean } }; // the hint-incense count (belowCap: under game.json hint.cap)
+
+// ---- action DSL ----
+export type Action =
+  | { op: "goto"; scene: string; transition?: "cut" | "fade" | "slow" }
+  | { op: "setFlag"; flag: string; value?: JsonValue }
+  | { op: "incFlag"; flag: string; by?: number }
+  | { op: "give"; item: string }
+  | { op: "take"; item: string }
+  | { op: "say"; speaker?: TextKey; text: TextKey }
+  | { op: "dialogue"; id?: string; lines: DialogueLine[] }
+  | { op: "sound"; sound: string }
+  | { op: "music"; track: string | null }
+  | { op: "ambient"; track: string | null }
+  | { op: "puzzle"; puzzle: string }
+  | { op: "unlockCollectible"; id: string }
+  | { op: "unlockChapter"; id: string }
+  | { op: "unlockEnding"; id: string }
+  | { op: "ending"; id: string }
+  | { op: "note"; text: TextKey }
+  | { op: "if"; cond: Cond; then: Action[]; else?: Action[] }
+  | { op: "shake" }
+  | { op: "flicker" }
+  | { op: "wait"; ms: number }
+  | { op: "save" }
+  | { op: "vision"; img?: string; text?: TextKey; speaker?: TextKey; soft?: boolean; ghost?: "face" }
+  | { op: "document"; doc: DocumentDef }
+  | { op: "inspect"; item: string }
+  | { op: "incense"; set?: number; add?: number } // set the hint-incense count, or add to it
+  | { op: "drop" }
+  | { op: "closeup"; id: string }; // open the chapter's close-up `id` and wait for it
+
+// ---- close-ups (cận cảnh) ----
+/** One picture on the close-up stage. */
+export interface CloseupVisual {
+  img: string;
+  w?: number; // card size in px (default 300×375)
+  h?: number;
+  pos?: string; // CSS object-position
+  captionKey?: TextKey;
+  altKey?: TextKey; // what the picture shows, for screen readers (no visible caption)
+  icon?: string; // a small item picture pinned on the card (e.g. the votive note under the lantern)
+  ghost?: "girl" | "eyes" | "facing"; // a state drawn over the picture
+  dim?: boolean; // greyed (an earlier state shown for comparison)
+  hand?: boolean; // the caption is handwriting copied off the thing, not a label
+}
+/** A readable surface: a letter, an inscription, a register page. */
+export interface CloseupPaper {
+  style?: "paper" | "stone" | "letter";
+  titleKey?: TextKey;
+  lineKeys: TextKey[];
+  /** Indices into lineKeys drawn scraped out (knife marks over the text). */
+  scraped?: number[];
+  /** Indices drawn as the heading of a group. */
+  heads?: number[];
+  columns?: number; // long lists (the register) flow into columns to fit the stage
+  signatureKey?: TextKey;
+}
+export interface CloseupCalendar {
+  year: number;
+  month: number; // solar
+  crossUntil?: number; // days 1..n struck through by hand
+  circle?: number[]; // days ringed in red
+  noteKey?: TextKey; // handwriting under the grid
+  subtitleKey?: TextKey;
+}
+export interface CloseupFace {
+  visuals?: CloseupVisual[];
+  paper?: CloseupPaper;
+  calendar?: CloseupCalendar;
+  zodiac?: boolean; // the almanac's back cover: the 12-animal table
+  angle?: number; // a knife cut drawn at this angle from the edge (degrees), copied by hand
+  notesKeys?: TextKey[]; // "Minh để ý thấy"
+  sayKey?: TextKey; // the line Minh says looking at it
+  speaker?: TextKey; // defaults to Minh
+  flipKey?: TextKey; // label of the Lật button that leads AWAY from this face
+}
+export interface CloseupDef {
+  kind: "look" | "take";
+  titleKey: TextKey;
+  placeKey?: TextKey; // "Gốc đa đầu làng · 19:22"
+  bg?: string; // blurred backdrop; defaults to the current scene's
+  faces: CloseupFace[];
+  /** The primary button (Nhặt, Thò tay vào tay áo…). Its actions run after the close-up closes. */
+  action?: {
+    labelKey: TextKey; actions: Action[]; requires?: Cond;
+    /** Sound when pressed (default "pickup"; e.g. "bell" for lighting incense). */
+    sound?: string;
+  };
+  /** Written to the journal the first time the close-up is opened ("✎ Đã ghi vào sổ · …"). */
+  logKey?: TextKey;
+}
+
+export interface DocumentDef {
+  style?: "letter" | "book" | "page";
+  titleKey?: TextKey;
+  bodyKeys: TextKey[];
+  signatureKey?: TextKey;
+  accentKeys?: TextKey[]; // paragraphs drawn in red ink
+}
+
+export interface HintLadder { levels: TextKey[]; free?: boolean } // free: where-to-go signposts cost nothing
+
+export interface DialogueChoice {
+  text: TextKey;
+  actions: Action[];
+  requires?: Cond;
+}
+export interface DialogueLine {
+  speaker?: TextKey;
+  text: TextKey;
+  portrait?: string;
+  fx?: "shake" | "flicker";
+  choices?: DialogueChoice[];
+  /** With choices: the player has this long to pick; otherwise timeoutActions run. */
+  timeoutMs?: number;
+  timeoutActions?: Action[];
+}
+
+export interface Hotspot {
+  id: string;
+  x: number;
+  y: number;
+  labelKey: TextKey;
+  hintKey?: TextKey;
+  actions: Action[];
+  /** Item-use handlers: what happens when the player clicks here holding that item. */
+  use?: Record<string, Action[]>;
+  requires?: Cond;
+  once?: boolean;
+  nav?: boolean; // an exit: ignores the held item and draws as a doorway
+  subtle?: boolean; // hidden collectible: small, unlabeled until hovered
+  /** What a click does, shown as a coloured tag: XEM / NHẶT / DÙNG ĐỒ (nav = ĐI). */
+  kind?: "look" | "take" | "use";
+  /** Later hover hints: the first whose `when` holds replaces hintKey ("Kẹt chặt" → "Đã bật ra"). */
+  hintAlt?: { when: Cond; key: TextKey }[];
+  /** The thing changed (the effigy has eyes now): while this holds and the player
+   *  hasn't clicked it since, the ring lights up again and pulses once. */
+  changedWhen?: Cond;
+}
+
+export interface SceneTimer {
+  id: string;
+  afterMs: number;
+  requires?: Cond;
+  actions: Action[];
+}
+
+export interface Scene {
+  id: string;
+  type?: "scene" | "letter" | "intertitle" | "inspect" | "flashback";
+  bg?: string;
+  bgBlur?: number;
+  bgFilter?: string; // CSS filter for the background (e.g. dusk art graded to night)
+  dim?: number;
+  titleKey?: TextKey;
+  chapterNumeral?: string;
+  chapterLabelKey?: TextKey;
+  clockKey?: TextKey;
+  /** Later readings of the clock: the first whose `when` holds replaces clockKey. */
+  clockAlt?: { when: Cond; key: TextKey }[];
+  ambientFx?: AmbientFx;
+  onEnter?: Action[];
+  hotspots?: Hotspot[];
+  puzzles?: Record<string, AnyPuzzle>;
+  hints?: Record<string, HintLadder>;
+  /** Which hint the HUD incense button talks about: first entry whose `when` holds
+   *  and whose `until` does not. Falls back to the first unsolved visible puzzle. */
+  hintPlan?: { id: string; when?: Cond; until: Cond }[];
+  timers?: SceneTimer[];
+  // letter / intertitle / flashback bodies:
+  bodyKey?: TextKey;
+  bodyKeys?: TextKey[];
+  signatureKey?: TextKey;
+  continueScene?: string;
+}
+
+export interface AmbientFx {
+  lamp?: { x: number; y: number; radius?: number; color?: string };
+  fog?: number; // 0..1 density
+  dust?: number; // particle count
+  vignette?: number; // 0..1
+  tint?: string;
+}
+
+// ---- puzzles ----
+export interface PuzzleBase {
+  id: string;
+  kind: string;
+  titleKey: TextKey;
+  promptKey?: TextKey;
+  onSolve: Action[];
+  onFail?: Action[];
+  onWrong?: Action[]; // runs (without waiting) on each wrong attempt
+  wrongKey?: TextKey; // feedback line for a wrong attempt
+  backdrop?: string; // image behind the puzzle panel
+}
+
+export interface CodeLockPuzzle extends PuzzleBase {
+  kind: "codelock";
+  digits: number;
+  groups?: { labelKey: TextKey; size: number }[]; // e.g. [{ngày,2},{tháng,2}]
+  solution: string; // e.g. "0512"
+  clues?: { titleKey: TextKey; bodyKey: TextKey; img?: string }[];
+  /** Full-stage lock: the backdrop fills the stage and each wheel sits at x,y (1280×720)
+   *  in the lock's own windows. Without it the lock is drawn in a panel. */
+  stage?: { wheels: { x: number; y: number }[]; noteTitleKey?: TextKey; noteKey?: TextKey; warnKey?: TextKey };
+}
+
+export interface SequencePuzzle extends PuzzleBase {
+  kind: "sequence";
+  tiles: { id: string; labelKey: TextKey; img?: string; glyph?: string; carveKey?: TextKey }[];
+  solution: string[]; // tile ids in correct order
+  /** Said instead of wrongKey when the order is exactly the solution reversed (the
+   *  tablets: right generations, sides swapped). */
+  mirrorKey?: TextKey;
+  /** Picked-order puzzles: said when the right tiles were chosen in the wrong order. */
+  orderKey?: TextKey;
+  /** Picked-order puzzles: a line for picking a tile that is a trap (the cabinet's 午). */
+  trapKeys?: Record<string, TextKey>;
+  slotsLabelKey?: TextKey;
+  glyphOnly?: boolean; // draw only each tile's glyph (label is for screen readers)
+  /** "swap": the tiles stand in a row in their current order; click two to swap them
+   *  (tablets on an altar). Default "pick": click tiles in order into numbered slots. */
+  layout?: "swap" | "pick";
+  slotLabelKey?: TextKey; // swap layout: caption under each place, e.g. "Vị trí {n}"
+}
+
+export interface ChoosePuzzle extends PuzzleBase {
+  kind: "choose";
+  options: { id: string; labelKey: TextKey; img?: string }[];
+  answer: string; // option id
+}
+
+export interface MatchPuzzle extends PuzzleBase {
+  kind: "match";
+  left: { id: string; labelKey: TextKey }[];
+  right: { id: string; labelKey: TextKey; swatch?: string }[];
+  solution: Record<string, string>; // leftId -> rightId
+}
+
+export interface TuningPuzzle extends PuzzleBase {
+  kind: "tuning";
+  target: number; // 0..100
+  tolerance: number;
+  dialLabelKey?: TextKey;
+}
+
+export interface RevealPuzzle extends PuzzleBase {
+  kind: "reveal";
+  angleTarget: number; // 0..max
+  tolerance: number;
+  revealKey: TextKey; // text revealed at correct angle
+  max?: number; // slider range (default 100); with unit "deg" a dial is drawn
+  unit?: "deg";
+  /** Commit mode: nothing sharpens as you get close and no degrees are shown; the
+   *  player sets the dial and presses the button. A miss is a wrong attempt. */
+  commit?: boolean;
+  /** Minh's copied sketch of this angle, shown beside the dial to match by eye. */
+  refAngle?: number;
+  refCaptionKey?: TextKey;
+  confirmKey?: TextKey;
+  /** Full-stage version: the scene picture fills the stage, the player tilts the lamp
+   *  drawn in it (a separate layer turning about the hand) and its beam is matched to
+   *  the copied angle laid over the picture. Coordinates are stage px (1280×720). */
+  stage?: RevealStage;
+}
+export interface RevealStage {
+  bg: string; // the picture without the lamp (a clean plate under it)
+  lamp: string; // the hand-and-lamp layer
+  lampBox: [number, number, number, number]; // x, y, w, h of the layer on the stage
+  pivot: [number, number]; // where the hand holds it: the layer turns about this point
+  flame: [number, number]; // the flame, untilted: the beam starts here
+  water?: [number, number, number, number]; // cx, cy, rx, ry: veiled until the lamp is right
+  min: number; max: number; start: number; // the angle range (beam to the rim, degrees)
+  /** On-screen direction of the rim line at the flame, degrees clockwise from rightward.
+   *  The beam lies `angle` degrees anticlockwise from it. */
+  rimDir: number;
+  /** Lamp tilt (degrees, clockwise) at `min` and at `max`. */
+  tilt: [number, number];
+  howKey?: TextKey;
+}
+
+export interface IncensePuzzle extends PuzzleBase {
+  kind: "incense";
+  bowls: { id: string; labelKey: TextKey }[];
+  maxSticks: number;
+  answer: { bowl: string; count: number };
+}
+
+export interface CounterPuzzle extends PuzzleBase {
+  kind: "counter";
+  digits: number;
+  solution: number;
+  coverKey?: TextKey; // what is written on the tape cover
+  stops: { value: number; lineKeys: TextKey[] }[]; // other positions that play something
+}
+
+export interface WheelsPuzzle extends PuzzleBase {
+  kind: "wheels";
+  columns: { labelKey: TextKey; options: TextKey[]; start?: number }[];
+  solution: number[];
+}
+
+export interface RotatePuzzle extends PuzzleBase {
+  kind: "rotate";
+  pieces: { id: string; shape?: "head" | "body" | "arms" | "legs"; textKeys?: TextKey[]; start: number }[];
+  solution: number[]; // quarter turns per piece
+  showTarget?: boolean; // draw the target silhouette (the shadow on the wall), as one standing figure
+  markCorrect?: boolean; // gold edge on pieces already right
+}
+
+export interface AlmanacPuzzle extends PuzzleBase {
+  kind: "almanac"; // a lookup tool, never "solved"
+  yearMin: number;
+  yearMax: number;
+  startYear?: number; // the page it opens on
+  startMonth?: number;
+}
+
+export interface FormField {
+  id: string;
+  labelKey: TextKey;
+  answer: string;
+  accept?: string[]; // other spellings that also count (e.g. "Giờ Tý", "Rat")
+  placeholderKey?: TextKey;
+}
+export interface FormPuzzle extends PuzzleBase {
+  kind: "form";
+  fields: FormField[];
+}
+
+export interface AssemblePuzzle extends PuzzleBase {
+  kind: "assemble";
+  pieces: { id: string; labelKey: TextKey }[];
+  solution: string[]; // order of connection
+}
+
+export type AnyPuzzle =
+  | CodeLockPuzzle
+  | SequencePuzzle
+  | ChoosePuzzle
+  | MatchPuzzle
+  | TuningPuzzle
+  | RevealPuzzle
+  | FormPuzzle
+  | AssemblePuzzle
+  | IncensePuzzle
+  | CounterPuzzle
+  | WheelsPuzzle
+  | RotatePuzzle
+  | AlmanacPuzzle;

@@ -7,6 +7,36 @@ framework:
   version: 1.3.0
   last_upgraded: 2026-11-09
 
+# --- Project: Hình Nhân (web point-and-click horror puzzle adventure) ---
+project:
+  name: hinh-nhan
+  title: "Hình Nhân"
+  pitch: "A Vietnamese folk horror point-and-click puzzle adventure."
+
+engine:
+  name: Web
+  language: typescript
+  # Web game code root (adapted from the default src/ — this is a web+Go fullstack).
+  code_root: web
+  test_root: tests
+  renderer: pixi        # WebGL scene layer for performance/low-latency; DOM for menus
+  bundler: vite
+  backend: go           # single Go binary serves landing + game SPA + API on one port
+
+platform:
+  primary: web
+  targets: [web]        # PC browser first; mobile-web responsive
+
+i18n:
+  default: vi
+  locales: [vi, en]     # bilingual from the demo; all strings in string tables
+
+content:
+  # All game content is data-driven. New chapters = new data files, no code change.
+  root: content
+  chapters: 10
+  playable_now: [c1]    # chapter 1 fully playable; c2–c10 are navigable data stubs
+
 # NOTE: this template ships with no `modes:` block, and the six knobs below must
 # never be added to one.
 #

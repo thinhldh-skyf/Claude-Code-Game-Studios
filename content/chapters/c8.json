@@ -1,0 +1,12 @@
+{
+  "id": "c8",
+  "scenes": {
+    "intro": {
+      "id": "intro",
+      "type": "intertitle",
+      "titleKey": "ch.c8.title",
+      "bodyKeys": ["ch.c8.sub", "stub.body"],
+      "continueScene": "@chapters"
+    }
+  }
+}

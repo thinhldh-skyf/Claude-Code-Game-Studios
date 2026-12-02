@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hình Nhân — Vietnamese folk-horror puzzle adventure</title>
+  <meta name="description" content="A Vietnamese folk-horror point-and-click puzzle adventure. Hình nhân thế mạng, ma da, and a promise the dead still remember." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/landing/landing.css" />
+</head>
+<body>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-bg" style="background-image:url('/content/assets/bg/menu.jpg')"></div>
+    <div class="wrap hero-inner">
+      <span class="kicker" data-i18n="kicker"></span>
+      <h1 class="title">Hình Nhân <span class="seal">人</span></h1>
+      <p class="tag" data-i18n="tagline"></p>
+      <div class="cta">
+        <a class="btn" href="/play" data-i18n="play"></a>
+        <a class="btn ghost" href="#about" data-i18n="learn"></a>
+      </div>
+      <div class="chips">
+        <span class="chip" data-i18n="chip.lang"></span>
+        <span class="chip" data-i18n="chip.chapters"></span>
+        <span class="chip" data-i18n="chip.web"></span>
+        <span class="chip" data-i18n="chip.a11y"></span>
+      </div>
+    </div>
+  </header>
+
+  <section id="about" class="wrap">
+    <span class="eyebrow" data-i18n="about.eyebrow"></span>
+    <h2 data-i18n="about.title"></h2>
+    <p class="lead" data-i18n="about.body"></p>
+  </section>
+
+  <section class="wrap">
+    <span class="eyebrow" data-i18n="feat.eyebrow"></span>
+    <h2 data-i18n="feat.title"></h2>
+    <div class="grid">
+      <div class="card"><h3 data-i18n="feat.1.h"></h3><p data-i18n="feat.1.p"></p></div>
+      <div class="card"><h3 data-i18n="feat.2.h"></h3><p data-i18n="feat.2.p"></p></div>
+      <div class="card"><h3 data-i18n="feat.3.h"></h3><p data-i18n="feat.3.p"></p></div>
+      <div class="card"><h3 data-i18n="feat.4.h"></h3><p data-i18n="feat.4.p"></p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <span class="eyebrow" data-i18n="art.eyebrow"></span>
+    <h2 data-i18n="art.title"></h2>
+    <div class="gallery">
+      <figure class="big"><img src="/content/assets/bg/altar.jpg" alt="The family altar" /></figure>
+      <figure><img src="/content/assets/bg/menu.jpg" alt="The village at dusk" /></figure>
+      <figure><div class="items">
+        <img src="/content/assets/items/letter.png" alt="Letter" />
+        <img src="/content/assets/items/lamp.png" alt="Oil lamp" />
+        <img src="/content/assets/items/incense.png" alt="Incense" />
+        <img src="/content/assets/items/calendar.png" alt="Calendar" />
+        <img src="/content/assets/items/key.png" alt="Key" />
+        <img src="/content/assets/items/letter.png" alt="Letter" />
+      </div></figure>
+    </div>
+  </section>
+
+  <section class="wrap" style="text-align:center">
+    <h2 data-i18n="cta.title"></h2>
+    <p class="lead" style="margin:0 auto 28px" data-i18n="cta.body"></p>
+    <a class="btn" href="/play" data-i18n="play" style="margin:0 auto"></a>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>Hình Nhân — <span data-i18n="footer.demo"></span></p>
+      <p style="opacity:.7" data-i18n="footer.note"></p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/landing/landing.ts"></script>
+</body>
+</html>

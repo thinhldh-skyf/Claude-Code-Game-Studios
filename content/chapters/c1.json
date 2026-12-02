@@ -1,0 +1,6910 @@
+{
+ "id": "c1",
+ "scenes": {
+  "letter": {
+   "id": "letter",
+   "type": "letter",
+   "bg": "bg/altar.jpg",
+   "bgBlur": 14,
+   "bodyKeys": [
+    "c1.letter.p1",
+    "c1.letter.p2",
+    "c1.letter.p3",
+    "c1.letter.p4",
+    "c1.letter.p5",
+    "c1.letter.p6"
+   ],
+   "signatureKey": "c1.letter.sig",
+   "continueScene": "ferry",
+   "accentKeys": [
+    "c1.letter.p3"
+   ]
+  },
+  "ferry": {
+   "id": "ferry",
+   "type": "scene",
+   "bg": "bg/menu.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.ferry.title",
+   "clockKey": "c1.ferry.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 1210,
+     "y": 170,
+     "radius": 260,
+     "color": "rgba(220,80,50,.35)"
+    },
+    "dust": 30,
+    "vignette": 0.55,
+    "fog": 0.18
+   },
+   "onEnter": [
+    {
+     "op": "ambient",
+     "track": "pond_night"
+    },
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "ferry_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "ferry_intro",
+       "value": true
+      },
+      {
+       "op": "give",
+       "item": "letter"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.intro.01"
+        },
+        {
+         "text": "c1.intro.02",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.intro.03",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.ferry_boat.01",
+         "speaker": "sp.ferryman"
+        },
+        {
+         "text": "c1.ferry_boat.02",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.ferry_boat.03",
+         "speaker": "sp.ferryman"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "lantern",
+     "x": 1150,
+     "y": 150,
+     "labelKey": "c1.ferry.hs.lantern",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "ferry_lantern"
+      }
+     ],
+     "hintKey": "c1.ferry.hs.lantern.hint",
+     "kind": "take",
+     "requires": {
+      "not": {
+       "flag": "lantern_taken"
+      }
+     }
+    },
+    {
+     "id": "stone",
+     "x": 430,
+     "y": 540,
+     "labelKey": "c1.ferry.hs.stone",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "ferry_stone"
+      }
+     ],
+     "hintKey": "c1.ferry.hs.stone.hint",
+     "kind": "take",
+     "requires": {
+      "not": {
+       "flag": "stone_taken"
+      }
+     }
+    },
+    {
+     "id": "effigy",
+     "x": 1040,
+     "y": 360,
+     "labelKey": "c1.ferry.hs.effigy",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "sleeve_taken"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "ferry_effigy_3"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "effigy_looked"
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "ferry_effigy_2"
+          }
+         ],
+         "else": [
+          {
+           "op": "setFlag",
+           "flag": "effigy_looked",
+           "value": true
+          },
+          {
+           "op": "closeup",
+           "id": "ferry_effigy_1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.ferry.hs.effigy.hint",
+     "kind": "take",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "sleeve_taken"
+       },
+       "key": "c1.ferry.hs.effigy.hint3"
+      }
+     ]
+    },
+    {
+     "id": "pond",
+     "x": 660,
+     "y": 370,
+     "labelKey": "c1.ferry.hs.pond",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "ferry_pond"
+      }
+     ],
+     "kind": "look",
+     "hintKey": "c1.ferry.hs.pond.hint"
+    },
+    {
+     "id": "boat",
+     "x": 780,
+     "y": 470,
+     "labelKey": "c1.ferry.hs.boat",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "coins",
+        "gte": 3
+       },
+       "then": [
+        {
+         "op": "take",
+         "item": "votive_money"
+        },
+        {
+         "op": "setFlag",
+         "flag": "ferry_paid",
+         "value": true
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.ferry_paid.01",
+           "speaker": "sp.ferryman"
+          },
+          {
+           "text": "c1.ferry_paid.02",
+           "speaker": "sp.ferryman"
+          },
+          {
+           "text": "c1.ferry_paid.03",
+           "speaker": "sp.minh"
+          },
+          {
+           "text": "c1.ferry_paid.04",
+           "speaker": "sp.ferryman"
+          },
+          {
+           "text": "c1.ferry_paid.05"
+          },
+          {
+           "text": "c1.scare1.01",
+           "fx": "flicker"
+          }
+         ]
+        },
+        {
+         "op": "goto",
+         "scene": "banyan"
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.ferry.need"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.ferry.hs.boat.hint",
+     "use": {
+      "votive_money": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "coins",
+         "gte": 3
+        },
+        "then": [
+         {
+          "op": "take",
+          "item": "votive_money"
+         },
+         {
+          "op": "setFlag",
+          "flag": "ferry_paid",
+          "value": true
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.ferry_paid.01",
+            "speaker": "sp.ferryman"
+           },
+           {
+            "text": "c1.ferry_paid.02",
+            "speaker": "sp.ferryman"
+           },
+           {
+            "text": "c1.ferry_paid.03",
+            "speaker": "sp.minh"
+           },
+           {
+            "text": "c1.ferry_paid.04",
+            "speaker": "sp.ferryman"
+           },
+           {
+            "text": "c1.ferry_paid.05"
+           },
+           {
+            "text": "c1.scare1.01",
+            "fx": "flicker"
+           }
+          ]
+         },
+         {
+          "op": "goto",
+          "scene": "banyan"
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.ferry.need"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use"
+    },
+    {
+     "id": "paper1",
+     "x": 90,
+     "y": 470,
+     "labelKey": "c1.ferry.hs.paper1",
+     "actions": [
+      {
+       "op": "incFlag",
+       "flag": "hidden_c1"
+      },
+      {
+       "op": "unlockCollectible",
+       "id": "paper_c1_1"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "flag": "hidden_c1",
+        "eq": 1
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.hidden.01"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "hidden_c1",
+          "eq": 2
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.02"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.03"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "once": true,
+     "subtle": true
+    }
+   ],
+   "hintPlan": [
+    {
+     "id": "ferry_fare",
+     "until": {
+      "flag": "ferry_paid"
+     }
+    }
+   ]
+  },
+  "banyan": {
+   "id": "banyan",
+   "type": "scene",
+   "bg": "bg/banyan.jpg",
+   "bgFilter": "brightness(.48) saturate(.55) hue-rotate(195deg) contrast(1.05)",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.banyan.title",
+   "clockKey": "c1.banyan.clock",
+   "ambientFx": {
+    "dust": 30,
+    "vignette": 0.55,
+    "fog": 0.12,
+    "tint": "rgba(20,30,60,.35)"
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "banyan_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "banyan_intro",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.road_enter.01"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "grave",
+     "x": 740,
+     "y": 520,
+     "labelKey": "c1.banyan.hs.grave",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "grave"
+      }
+     ],
+     "hintKey": "c1.banyan.hs.grave.hint",
+     "kind": "look"
+    },
+    {
+     "id": "hollow",
+     "x": 960,
+     "y": 250,
+     "labelKey": "c1.banyan.hs.hollow",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "hollow"
+      }
+     ],
+     "hintKey": "c1.banyan.hs.hollow.hint",
+     "kind": "take",
+     "requires": {
+      "lacks": "calendar"
+     },
+     "hintAlt": []
+    },
+    {
+     "id": "bikes",
+     "x": 1060,
+     "y": 520,
+     "labelKey": "c1.banyan.hs.bikes",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "bikes"
+      }
+     ],
+     "kind": "look",
+     "hintKey": "c1.banyan.hs.bikes.hint"
+    },
+    {
+     "id": "road",
+     "x": 150,
+     "y": 290,
+     "labelKey": "c1.banyan.hs.road",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "gate"
+      }
+     ],
+     "nav": true,
+     "hintKey": "c1.banyan.hs.road.hint"
+    }
+   ],
+   "hintPlan": [
+    {
+     "id": "banyan_look",
+     "until": {
+      "all": [
+       {
+        "has": "calendar"
+       },
+       {
+        "flag": "note:c1.note.grave"
+       }
+      ]
+     }
+    },
+    {
+     "id": "to_gate",
+     "until": {
+      "flag": "gate_open"
+     }
+    }
+   ]
+  },
+  "gate": {
+   "id": "gate",
+   "type": "scene",
+   "bg": "bg/gate_lock.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.gate.title",
+   "clockKey": "c1.gate.clock",
+   "ambientFx": {
+    "dust": 20,
+    "vignette": 0.5
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "gate_seen"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "gate_seen",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.gate_locked.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "lock",
+     "x": 617,
+     "y": 397,
+     "labelKey": "c1.gate.hs.lock",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "solved": "gate_lock"
+       },
+       "then": [
+        {
+         "op": "goto",
+         "scene": "altar"
+        }
+       ],
+       "else": [
+        {
+         "op": "puzzle",
+         "puzzle": "gate_lock"
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.gate.hs.lock.hint",
+     "kind": "use",
+     "use": {
+      "calendar": [
+       {
+        "op": "puzzle",
+        "puzzle": "almanac"
+       }
+      ]
+     }
+    },
+    {
+     "id": "carving",
+     "x": 560,
+     "y": 520,
+     "labelKey": "c1.gate.hs.carving",
+     "actions": [
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.gate.carving",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ],
+     "kind": "look"
+    },
+    {
+     "id": "back",
+     "x": 60,
+     "y": 540,
+     "labelKey": "c1.gate.hs.back",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "banyan"
+      }
+     ],
+     "nav": true
+    }
+   ],
+   "puzzles": {
+    "gate_lock": {
+     "id": "gate_lock",
+     "kind": "codelock",
+     "digits": 4,
+     "groups": [
+      {
+       "labelKey": "c1.gate.lock.day",
+       "size": 2
+      },
+      {
+       "labelKey": "c1.gate.lock.month",
+       "size": 2
+      }
+     ],
+     "titleKey": "c1.gate.lock.title",
+     "promptKey": "c1.gate.lock.prompt",
+     "solution": "0503",
+     "wrongKey": "c1.gate.lock.wrong",
+     "onSolve": [
+      {
+       "op": "setFlag",
+       "flag": "gate_open",
+       "value": true
+      },
+      {
+       "op": "sound",
+       "sound": "unlock"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.gate_open.01"
+        },
+        {
+         "text": "c1.gate_open.02",
+         "speaker": "sp.minh"
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "has": "calendar"
+        }
+       },
+       "then": [
+        {
+         "op": "give",
+         "item": "calendar"
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.gate.almanac_found",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "goto",
+       "scene": "altar"
+      }
+     ],
+     "backdrop": "bg/gate_lock.jpg",
+     "stage": {
+      "wheels": [
+       {
+        "x": 478,
+        "y": 338
+       },
+       {
+        "x": 558,
+        "y": 338
+       },
+       {
+        "x": 668,
+        "y": 338
+       },
+       {
+        "x": 748,
+        "y": 338
+       }
+      ],
+      "noteTitleKey": "hud.journal",
+      "noteKey": "c1.lock.note"
+     }
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "gate_lock",
+     "until": {
+      "solved": "gate_lock"
+     }
+    }
+   ]
+  },
+  "altar": {
+   "id": "altar",
+   "type": "scene",
+   "bg": "bg/altar.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.altar.title",
+   "clockKey": "c1.altar.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 390,
+     "y": 400,
+     "radius": 340
+    },
+    "dust": 50,
+    "vignette": 0.55
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "altar_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "altar_intro",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.altar_enter.01",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.tablets_wrong.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "mourning",
+     "x": 220,
+     "y": 380,
+     "labelKey": "c1.altar.hs.mourning",
+     "kind": "look",
+     "hintKey": "c1.altar.hs.mourning.hint",
+     "changedWhen": {
+      "any": [
+       {
+        "flag": "mirror_done"
+       },
+       {
+        "all": [
+         {
+          "flag": "incense_done"
+         },
+         {
+          "not": {
+           "flag": "lit_ba"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "mirror_done"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "mourning_after"
+        }
+       ],
+       "else": [
+        {
+         "op": "closeup",
+         "id": "mourning"
+        }
+       ]
+      }
+     ],
+     "use": {
+      "incense": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.altar_vong.wait",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "tablets",
+     "x": 500,
+     "y": 120,
+     "labelKey": "c1.altar.hs.tablets",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "solved": "tablets"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar.tablets.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "genealogy"
+         },
+         "then": [
+          {
+           "op": "puzzle",
+           "puzzle": "tablets"
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.tablets_need_book.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          },
+          {
+           "op": "puzzle",
+           "puzzle": "tablets"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.altar.hs.tablets.hint",
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "solved": "tablets"
+       },
+       "key": "c1.altar.hs.tablets.hint2"
+      }
+     ]
+    },
+    {
+     "id": "chest",
+     "x": 1110,
+     "y": 470,
+     "labelKey": "c1.altar.hs.chest",
+     "actions": [
+      {
+       "op": "setFlag",
+       "flag": "genealogy",
+       "value": true
+      },
+      {
+       "op": "closeup",
+       "id": "register"
+      }
+     ],
+     "hintKey": "c1.altar.hs.chest.hint",
+     "kind": "look"
+    },
+    {
+     "id": "photo",
+     "x": 722,
+     "y": 200,
+     "labelKey": "c1.altar.hs.photo",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "all": [
+         {
+          "flag": "incense_done"
+         },
+         {
+          "not": {
+           "flag": "scare2"
+          }
+         }
+        ]
+       },
+       "then": [
+        {
+         "op": "setFlag",
+         "flag": "scare2",
+         "value": true
+        },
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "env": "reduceScare"
+          }
+         },
+         "then": [
+          {
+           "op": "flicker"
+          },
+          {
+           "op": "sound",
+           "sound": "sting"
+          }
+         ]
+        },
+        {
+         "op": "closeup",
+         "id": "photo_ghost"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "scare2"
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "photo_after"
+          }
+         ],
+         "else": [
+          {
+           "op": "closeup",
+           "id": "photo"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "kind": "look",
+     "changedWhen": {
+      "flag": "incense_done"
+     },
+     "hintKey": "c1.altar.hs.photo.hint",
+     "use": {
+      "incense": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.photo.incense",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "bowls",
+     "x": 585,
+     "y": 250,
+     "labelKey": "c1.altar.hs.bowls",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "incense_done"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar.bowls.done"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar.bowls.look",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "use": {
+      "incense": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "incense_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.altar.bowls.done"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "puzzle",
+          "puzzle": "incense"
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use",
+     "hintKey": "c1.altar.hs.bowls.hint",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "incense_done"
+       },
+       "key": "c1.altar.hs.bowls.hint2"
+      }
+     ]
+    },
+    {
+     "id": "drawer",
+     "x": 600,
+     "y": 420,
+     "labelKey": "c1.altar.hs.drawer",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "solved": "tablets"
+        }
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "drawer_stuck"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "incense_taken"
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.drawer_empty.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "closeup",
+           "id": "drawer"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "kind": "take",
+     "hintKey": "c1.altar.hs.drawer.hint",
+     "changedWhen": {
+      "solved": "tablets"
+     },
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "incense_taken"
+       },
+       "key": "c1.altar.hs.drawer.hint3"
+      },
+      {
+       "when": {
+        "solved": "tablets"
+       },
+       "key": "c1.altar.hs.drawer.hint2"
+      }
+     ]
+    },
+    {
+     "id": "effigy",
+     "x": 1100,
+     "y": 230,
+     "labelKey": "c1.altar.hs.effigy",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "incense_done"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "altar_effigy_eyes"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "incense_bad",
+          "gte": 1
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "altar_effigy_closer"
+          }
+         ],
+         "else": [
+          {
+           "op": "closeup",
+           "id": "altar_effigy"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "kind": "look",
+     "changedWhen": {
+      "flag": "incense_done"
+     },
+     "hintKey": "c1.altar.hs.effigy.hint",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "incense_done"
+       },
+       "key": "c1.altar.hs.effigy.hint2"
+      }
+     ]
+    },
+    {
+     "id": "refill",
+     "x": 250,
+     "y": 200,
+     "labelKey": "c1.altar.hs.refill",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "refilled"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar.refill.none",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "setFlag",
+         "flag": "refilled",
+         "value": true
+        },
+        {
+         "op": "incense",
+         "add": 3
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.refill.01"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "requires": {
+      "all": [
+       {
+        "flag": "incense_done"
+       },
+       {
+        "not": {
+         "flag": "refilled"
+        }
+       },
+       {
+        "incense": {
+         "belowCap": true
+        }
+       }
+      ]
+     },
+     "kind": "take"
+    },
+    {
+     "id": "to_room",
+     "x": 60,
+     "y": 260,
+     "labelKey": "c1.altar.hs.to_room",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "flag": "incense_done"
+        }
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar_locked_wait.01",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "any": [
+           {
+            "flag": "room_open"
+           },
+           {
+            "has": "key"
+           }
+          ]
+         },
+         "then": [
+          {
+           "op": "if",
+           "cond": {
+            "not": {
+             "flag": "room_open"
+            }
+           },
+           "then": [
+            {
+             "op": "setFlag",
+             "flag": "room_open",
+             "value": true
+            },
+            {
+             "op": "take",
+             "item": "key"
+            },
+            {
+             "op": "sound",
+             "sound": "unlock"
+            }
+           ]
+          },
+          {
+           "op": "goto",
+           "scene": "room"
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.room_locked.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "nav": true
+    },
+    {
+     "id": "to_workshop",
+     "x": 1180,
+     "y": 160,
+     "labelKey": "c1.altar.hs.to_workshop",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "incense_done"
+       },
+       "then": [
+        {
+         "op": "goto",
+         "scene": "workshop"
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar_locked_wait.01",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "nav": true,
+     "hintKey": "c1.altar.hs.to_workshop.hint"
+    },
+    {
+     "id": "to_yard",
+     "x": 60,
+     "y": 540,
+     "labelKey": "c1.altar.hs.to_yard",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "flag": "incense_done"
+        }
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.altar_locked_wait.01",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "has": "lamp"
+          }
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.yard_locked.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "flag": "page_joined"
+           },
+           "then": [
+            {
+             "op": "goto",
+             "scene": "yard"
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "all": [
+               {
+                "has": "page_top"
+               },
+               {
+                "has": "page_bottom"
+               }
+              ]
+             },
+             "then": [
+              {
+               "op": "dialogue",
+               "lines": [
+                {
+                 "text": "c1.yard.notyet",
+                 "speaker": "sp.minh"
+                }
+               ]
+              }
+             ],
+             "else": [
+              {
+               "op": "dialogue",
+               "lines": [
+                {
+                 "text": "c1.yard.notyet0",
+                 "speaker": "sp.minh"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "nav": true
+    },
+    {
+     "id": "paper2",
+     "x": 880,
+     "y": 548,
+     "labelKey": "c1.altar.hs.paper2",
+     "actions": [
+      {
+       "op": "incFlag",
+       "flag": "hidden_c1"
+      },
+      {
+       "op": "unlockCollectible",
+       "id": "paper_c1_2"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "flag": "hidden_c1",
+        "eq": 1
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.hidden.01"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "hidden_c1",
+          "eq": 2
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.02"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.03"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "once": true,
+     "subtle": true
+    }
+   ],
+   "puzzles": {
+    "tablets": {
+     "id": "tablets",
+     "kind": "sequence",
+     "titleKey": "c1.tablets.title",
+     "promptKey": "c1.tablets.prompt",
+     "tiles": [
+      {
+       "id": "duc",
+       "labelKey": "c1.tab.duc",
+       "img": "bg/tablet_a.jpg",
+       "carveKey": "c1.tab.duc"
+      },
+      {
+       "id": "khang",
+       "labelKey": "c1.tab.khang",
+       "img": "bg/tablet_b.jpg",
+       "carveKey": "c1.tab.khang"
+      },
+      {
+       "id": "lua",
+       "labelKey": "c1.tab.lua",
+       "img": "bg/tablet_a.jpg",
+       "carveKey": "c1.tab.lua"
+      },
+      {
+       "id": "gai",
+       "labelKey": "c1.tab.gai",
+       "img": "bg/tablet_b.jpg",
+       "carveKey": "c1.tab.gai"
+      },
+      {
+       "id": "loc",
+       "labelKey": "c1.tab.loc",
+       "img": "bg/tablet_a.jpg",
+       "carveKey": "c1.tab.loc"
+      }
+     ],
+     "solution": [
+      "lua",
+      "gai",
+      "khang",
+      "loc",
+      "duc"
+     ],
+     "onSolve": [
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.tablets_done.01"
+        }
+       ]
+      },
+      {
+       "op": "sound",
+       "sound": "drawer"
+      }
+     ],
+     "backdrop": "bg/altar_tablets.jpg",
+     "layout": "swap",
+     "slotLabelKey": "puzzle.swap.place",
+     "wrongKey": "c1.tablets.wrong",
+     "mirrorKey": "c1.tablets.mirror"
+    },
+    "incense": {
+     "id": "incense",
+     "kind": "incense",
+     "backdrop": "bg/altar_tablets.jpg",
+     "titleKey": "c1.incense.title",
+     "promptKey": "c1.incense.prompt",
+     "bowls": [
+      {
+       "id": "left",
+       "labelKey": "c1.incense.left"
+      },
+      {
+       "id": "middle",
+       "labelKey": "c1.incense.middle"
+      },
+      {
+       "id": "right",
+       "labelKey": "c1.incense.right"
+      }
+     ],
+     "maxSticks": 6,
+     "answer": {
+      "bowl": "right",
+      "count": 3
+     },
+     "wrongKey": "c1.incense_bad.01",
+     "onWrong": [
+      {
+       "op": "flicker"
+      },
+      {
+       "op": "incFlag",
+       "flag": "incense_bad"
+      },
+      {
+       "op": "sound",
+       "sound": "rustle"
+      }
+     ],
+     "onSolve": [
+      {
+       "op": "take",
+       "item": "incense"
+      },
+      {
+       "op": "setFlag",
+       "flag": "incense_done",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.incense_ok.01"
+        },
+        {
+         "text": "c1.incense_ok.02",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.incense_key.01"
+        },
+        {
+         "text": "c1.key_take.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      },
+      {
+       "op": "give",
+       "item": "key"
+      }
+     ]
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "tablets",
+     "until": {
+      "solved": "tablets"
+     }
+    },
+    {
+     "id": "incense",
+     "until": {
+      "flag": "incense_done"
+     }
+    },
+    {
+     "id": "page_join",
+     "when": {
+      "all": [
+       {
+        "has": "page_top"
+       },
+       {
+        "has": "page_bottom"
+       }
+      ]
+     },
+     "until": {
+      "flag": "page_joined"
+     }
+    },
+    {
+     "id": "split",
+     "until": {
+      "all": [
+       {
+        "flag": "page_joined"
+       },
+       {
+        "has": "lamp"
+       }
+      ]
+     }
+    },
+    {
+     "id": "to_yard",
+     "until": {
+      "flag": "well_pulled"
+     }
+    },
+    {
+     "id": "to_court",
+     "when": {
+      "flag": "well_pulled"
+     },
+     "until": {
+      "flag": "chapter_done"
+     }
+    }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "page_joined"
+     },
+     "key": "c1.house.clock.5"
+    },
+    {
+     "when": {
+      "flag": "mirror_done"
+     },
+     "key": "c1.house.clock.4"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "flag": "radio_done"
+       },
+       {
+        "flag": "colors_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.3"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "solved": "cabinet"
+       },
+       {
+        "flag": "frame_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.2"
+    },
+    {
+     "when": {
+      "flag": "incense_done"
+     },
+     "key": "c1.house.clock.1"
+    }
+   ]
+  },
+  "workshop": {
+   "id": "workshop",
+   "type": "scene",
+   "bg": "bg/workshop.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.workshop.title",
+   "clockKey": "c1.workshop.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 270,
+     "y": 360,
+     "radius": 300
+    },
+    "dust": 70,
+    "vignette": 0.6
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "env": "restoring"
+      }
+     },
+     "then": [
+      {
+       "op": "incFlag",
+       "flag": "workshop_visits"
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "env": "restoring"
+      }
+     },
+     "then": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "workshop_visits",
+        "eq": 1
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.workshop_enter.01",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "all": [
+           {
+            "not": {
+             "flag": "workshop_salted"
+            }
+           },
+           {
+            "not": {
+             "flag": "colors_done"
+            }
+           }
+          ]
+         },
+         "then": [
+          {
+           "op": "if",
+           "cond": {
+            "flag": "workshop_visits",
+            "gte": 4
+           },
+           "then": [
+            {
+             "op": "if",
+             "cond": {
+              "not": {
+               "env": "reduceScare"
+              }
+             },
+             "then": [
+              {
+               "op": "shake"
+              }
+             ]
+            },
+            {
+             "op": "sound",
+             "sound": "rustle"
+            },
+            {
+             "op": "dialogue",
+             "lines": [
+              {
+               "text": "c1.workshop_back.03"
+              }
+             ]
+            }
+           ],
+           "else": [
+            {
+             "op": "flicker"
+            },
+            {
+             "op": "dialogue",
+             "lines": [
+              {
+               "text": "c1.workshop_back.01"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "book",
+     "x": 450,
+     "y": 510,
+     "labelKey": "c1.workshop.hs.book",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "pattern_book"
+      }
+     ],
+     "hintKey": "c1.workshop.hs.book.hint",
+     "kind": "take",
+     "requires": {
+      "lacks": "pattern_book"
+     }
+    },
+    {
+     "id": "rolls",
+     "x": 210,
+     "y": 420,
+     "labelKey": "c1.workshop.hs.rolls",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "rolls"
+      }
+     ],
+     "hintKey": "c1.workshop.hs.rolls.hint",
+     "kind": "look"
+    },
+    {
+     "id": "green",
+     "x": 60,
+     "y": 250,
+     "labelKey": "c1.workshop.hs.green",
+     "actions": [
+      {
+       "op": "setFlag",
+       "flag": "napam_found",
+       "value": true
+      },
+      {
+       "op": "sound",
+       "sound": "rustle"
+      },
+      {
+       "op": "closeup",
+       "id": "napam"
+      }
+     ],
+     "hintKey": "c1.workshop.hs.green.hint",
+     "kind": "look"
+    },
+    {
+     "id": "red",
+     "x": 690,
+     "y": 300,
+     "labelKey": "c1.workshop.hs.red",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "colors_done"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "red_fallen"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "workshop_salted"
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "red_still"
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "flag": "workshop_visits",
+            "gte": 4
+           },
+           "then": [
+            {
+             "op": "closeup",
+             "id": "red_3"
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "flag": "workshop_visits",
+              "gte": 2
+             },
+             "then": [
+              {
+               "op": "closeup",
+               "id": "red_2"
+              }
+             ],
+             "else": [
+              {
+               "op": "closeup",
+               "id": "red_1"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "use": {
+      "salt": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "colors_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.workshop.red.fallen",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "setFlag",
+          "flag": "workshop_salted",
+          "value": true
+         },
+         {
+          "op": "sound",
+          "sound": "salt"
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.workshop.salted"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "look"
+    },
+    {
+     "id": "frame",
+     "x": 470,
+     "y": 230,
+     "labelKey": "c1.workshop.hs.frame",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "frame_done"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.workshop.frame.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.workshop.frame.look",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.workshop.hs.frame.hint",
+     "use": {
+      "lamp": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "frame_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.workshop.frame.done",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "puzzle",
+          "puzzle": "frame"
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "frame_done"
+       },
+       "key": "c1.workshop.hs.frame.hint2"
+      }
+     ]
+    },
+    {
+     "id": "bench",
+     "x": 200,
+     "y": 540,
+     "labelKey": "c1.workshop.hs.bench",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "colors_done"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.workshop.bench.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "flag": "frame_done"
+          }
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.workshop.bench.need",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "all": [
+             {
+              "flag": "workshop_visits",
+              "gte": 4
+             },
+             {
+              "not": {
+               "flag": "workshop_salted"
+              }
+             }
+            ]
+           },
+           "then": [
+            {
+             "op": "if",
+             "cond": {
+              "not": {
+               "env": "reduceScare"
+              }
+             },
+             "then": [
+              {
+               "op": "flicker"
+              }
+             ]
+            },
+            {
+             "op": "dialogue",
+             "lines": [
+              {
+               "text": "c1.workshop.bench.blocked",
+               "speaker": "sp.minh"
+              }
+             ]
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "any": [
+               {
+                "has": "page_bottom"
+               },
+               {
+                "flag": "page_joined"
+               }
+              ]
+             },
+             "then": [
+              {
+               "op": "puzzle",
+               "puzzle": "paper"
+              }
+             ],
+             "else": [
+              {
+               "op": "dialogue",
+               "lines": [
+                {
+                 "text": "c1.workshop.bench.who",
+                 "speaker": "sp.minh"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.workshop.hs.bench.hint",
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "colors_done"
+       },
+       "key": "c1.workshop.hs.bench.hint3"
+      },
+      {
+       "when": {
+        "flag": "frame_done"
+       },
+       "key": "c1.workshop.hs.bench.hint2"
+      }
+     ]
+    },
+    {
+     "id": "toolbox",
+     "x": 70,
+     "y": 450,
+     "labelKey": "c1.workshop.hs.toolbox",
+     "kind": "take",
+     "hintKey": "c1.workshop.hs.toolbox.hint",
+     "requires": {
+      "all": [
+       {
+        "lacks": "batteries"
+       },
+       {
+        "not": {
+         "flag": "radio_powered"
+        }
+       }
+      ]
+     },
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "toolbox"
+      }
+     ],
+     "changedWhen": {
+      "flag": "seen_radio_dead"
+     }
+    },
+    {
+     "id": "back",
+     "x": 1180,
+     "y": 540,
+     "labelKey": "c1.workshop.hs.back",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "altar"
+      }
+     ],
+     "nav": true
+    }
+   ],
+   "puzzles": {
+    "frame": {
+     "id": "frame",
+     "kind": "rotate",
+     "backdrop": "bg/frame.jpg",
+     "showTarget": true,
+     "markCorrect": false,
+     "titleKey": "c1.frame.title",
+     "promptKey": "c1.frame.prompt",
+     "pieces": [
+      {
+       "id": "arms",
+       "shape": "arms",
+       "start": 3
+      },
+      {
+       "id": "legs",
+       "shape": "legs",
+       "start": 2
+      },
+      {
+       "id": "head",
+       "shape": "head",
+       "start": 2
+      },
+      {
+       "id": "body",
+       "shape": "body",
+       "start": 1
+      }
+     ],
+     "solution": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "onSolve": [
+      {
+       "op": "setFlag",
+       "flag": "frame_done",
+       "value": true
+      },
+      {
+       "op": "sound",
+       "sound": "bamboo"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.frame_done.01"
+        }
+       ]
+      }
+     ]
+    },
+    "paper": {
+     "id": "paper",
+     "kind": "match",
+     "titleKey": "c1.paper.title",
+     "promptKey": "c1.paper.prompt",
+     "left": [
+      {
+       "id": "hat",
+       "labelKey": "c1.paper.hat"
+      },
+      {
+       "id": "robe",
+       "labelKey": "c1.paper.robe"
+      },
+      {
+       "id": "sash",
+       "labelKey": "c1.paper.sash"
+      }
+     ],
+     "right": [
+      {
+       "id": "green",
+       "labelKey": "c1.roll.moc",
+       "swatch": "#2f6b45"
+      },
+      {
+       "id": "red",
+       "labelKey": "c1.roll.hoa",
+       "swatch": "#b5321f"
+      },
+      {
+       "id": "yellow",
+       "labelKey": "c1.roll.tho",
+       "swatch": "#d9b23a"
+      },
+      {
+       "id": "white",
+       "labelKey": "c1.roll.kim",
+       "swatch": "#ece6d8"
+      },
+      {
+       "id": "black",
+       "labelKey": "c1.roll.thuy",
+       "swatch": "#141010"
+      }
+     ],
+     "solution": {
+      "hat": "black",
+      "robe": "green",
+      "sash": "red"
+     },
+     "wrongKey": "c1.colors_bad.01",
+     "onWrong": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "env": "reduceScare"
+        }
+       },
+       "then": [
+        {
+         "op": "flicker"
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "flag": "workshop_salted"
+        }
+       },
+       "then": [
+        {
+         "op": "incFlag",
+         "flag": "workshop_visits"
+        }
+       ]
+      }
+     ],
+     "onSolve": [
+      {
+       "op": "setFlag",
+       "flag": "colors_done",
+       "value": true
+      },
+      {
+       "op": "give",
+       "item": "page_top"
+      },
+      {
+       "op": "sound",
+       "sound": "rustle"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.colors_done.01"
+        },
+        {
+         "text": "c1.colors_done.02"
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "has": "page_bottom"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.page.both",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "red_effigy",
+     "when": {
+      "all": [
+       {
+        "flag": "workshop_visits",
+        "gte": 4
+       },
+       {
+        "not": {
+         "flag": "workshop_salted"
+        }
+       },
+       {
+        "not": {
+         "flag": "colors_done"
+        }
+       }
+      ]
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "workshop_salted"
+       },
+       {
+        "flag": "colors_done"
+       }
+      ]
+     }
+    },
+    {
+     "id": "frame",
+     "until": {
+      "flag": "frame_done"
+     }
+    },
+    {
+     "id": "paper",
+     "until": {
+      "flag": "colors_done"
+     }
+    },
+    {
+     "id": "page_join",
+     "when": {
+      "all": [
+       {
+        "has": "page_top"
+       },
+       {
+        "has": "page_bottom"
+       }
+      ]
+     },
+     "until": {
+      "flag": "page_joined"
+     }
+    },
+    {
+     "id": "battery",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "has": "batteries"
+        }
+       },
+       {
+        "flag": "seen_radio_dead"
+       }
+      ]
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "radio_powered"
+       },
+       {
+        "flag": "radio_done"
+       }
+      ]
+     }
+    }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "page_joined"
+     },
+     "key": "c1.house.clock.5"
+    },
+    {
+     "when": {
+      "flag": "mirror_done"
+     },
+     "key": "c1.house.clock.4"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "flag": "radio_done"
+       },
+       {
+        "flag": "colors_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.3"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "solved": "cabinet"
+       },
+       {
+        "flag": "frame_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.2"
+    },
+    {
+     "when": {
+      "flag": "incense_done"
+     },
+     "key": "c1.house.clock.1"
+    }
+   ]
+  },
+  "room": {
+   "id": "room",
+   "type": "scene",
+   "bg": "bg/room.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.room.title",
+   "clockKey": "c1.room.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 490,
+     "y": 330,
+     "radius": 300
+    },
+    "dust": 30,
+    "vignette": 0.6,
+    "tint": "rgba(40,60,110,.12)"
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "room_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "room_intro",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.room_enter.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "timers": [
+    {
+     "id": "scare6",
+     "afterMs": 180000,
+     "requires": {
+      "all": [
+       {
+        "has": "comb"
+       },
+       {
+        "not": {
+         "flag": "scare6"
+        }
+       }
+      ]
+     },
+     "actions": [
+      {
+       "op": "setFlag",
+       "flag": "scare6",
+       "value": true
+      },
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "env": "reduceScare"
+        }
+       },
+       "then": [
+        {
+         "op": "flicker"
+        },
+        {
+         "op": "sound",
+         "sound": "rustle"
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.scare6.01",
+           "fx": "flicker"
+          },
+          {
+           "text": "c1.scare6.02",
+           "choices": [
+            {
+             "text": "c1.scare6.relight",
+             "actions": [
+              {
+               "op": "dialogue",
+               "lines": [
+                {
+                 "text": "c1.scare6.03"
+                }
+               ]
+              }
+             ]
+            }
+           ],
+           "timeoutMs": 4500,
+           "timeoutActions": [
+            {
+             "op": "dialogue",
+             "lines": [
+              {
+               "text": "c1.scare6.slow",
+               "fx": "shake"
+              },
+              {
+               "text": "c1.scare6.03"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.scare6.01"
+          },
+          {
+           "text": "c1.scare6.02",
+           "choices": [
+            {
+             "text": "c1.scare6.relight",
+             "actions": [
+              {
+               "op": "dialogue",
+               "lines": [
+                {
+                 "text": "c1.scare6.03"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "lamp",
+     "x": 477,
+     "y": 305,
+     "labelKey": "c1.room.hs.lamp",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "lamp"
+      }
+     ],
+     "kind": "take",
+     "requires": {
+      "lacks": "lamp"
+     },
+     "hintKey": "c1.room.hs.lamp.hint"
+    },
+    {
+     "id": "radio",
+     "x": 390,
+     "y": 330,
+     "labelKey": "c1.room.hs.radio",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "radio_done"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.room.radio.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "radio_powered"
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.radio_empty.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "setFlag",
+           "flag": "seen_radio_dead",
+           "value": true
+          },
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.radio_nobattery.01",
+             "speaker": "sp.minh"
+            },
+            {
+             "text": "c1.radio_nobattery.02",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "use": {
+      "cassette": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "radio_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.room.radio.done",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "if",
+          "cond": {
+           "flag": "radio_powered"
+          },
+          "then": [
+           {
+            "op": "puzzle",
+            "puzzle": "cassette"
+           }
+          ],
+          "else": [
+           {
+            "op": "setFlag",
+            "flag": "seen_radio_dead",
+            "value": true
+           },
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.radio_nopower.02"
+             },
+             {
+              "text": "c1.radio_nobattery.02",
+              "speaker": "sp.minh"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "batteries": [
+       {
+        "op": "take",
+        "item": "batteries"
+       },
+       {
+        "op": "setFlag",
+        "flag": "radio_powered",
+        "value": true
+       },
+       {
+        "op": "sound",
+        "sound": "click"
+       },
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.radio_power.01"
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use",
+     "hintKey": "c1.room.hs.radio.hint",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "radio_done"
+       },
+       "key": "c1.room.hs.radio.hint2"
+      },
+      {
+       "when": {
+        "not": {
+         "flag": "radio_powered"
+        }
+       },
+       "key": "c1.room.hs.radio.hint0"
+      }
+     ]
+    },
+    {
+     "id": "pillow",
+     "x": 820,
+     "y": 360,
+     "labelKey": "c1.room.hs.pillow",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "cassette"
+      }
+     ],
+     "kind": "take",
+     "requires": {
+      "all": [
+       {
+        "lacks": "cassette"
+       },
+       {
+        "not": {
+         "flag": "radio_done"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "cabinet",
+     "x": 40,
+     "y": 250,
+     "labelKey": "c1.room.hs.cabinet",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "solved": "cabinet"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.room.cabinet.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "flag": "cabinet_seen"
+          }
+         },
+         "then": [
+          {
+           "op": "setFlag",
+           "flag": "cabinet_seen",
+           "value": true
+          },
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.cabinet_closed.01",
+             "speaker": "sp.minh"
+            },
+            {
+             "text": "c1.cabinet_closed.02",
+             "speaker": "sp.minh"
+            }
+           ]
+          },
+          {
+           "op": "note",
+           "text": "c1.note.cabinet"
+          }
+         ]
+        },
+        {
+         "op": "puzzle",
+         "puzzle": "cabinet"
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.room.hs.cabinet.hint",
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "solved": "cabinet"
+       },
+       "key": "c1.room.hs.cabinet.hint2"
+      }
+     ]
+    },
+    {
+     "id": "horse",
+     "x": 90,
+     "y": 500,
+     "labelKey": "c1.room.hs.horse",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "env": "reduceScare"
+        }
+       },
+       "then": [
+        {
+         "op": "flicker"
+        }
+       ]
+      },
+      {
+       "op": "sound",
+       "sound": "drawer"
+      },
+      {
+       "op": "closeup",
+       "id": "ngo"
+      }
+     ],
+     "requires": {
+      "flag": "cabinet_seen"
+     },
+     "once": true,
+     "kind": "look",
+     "hintKey": "c1.room.hs.horse.hint"
+    },
+    {
+     "id": "salt",
+     "x": 760,
+     "y": 540,
+     "labelKey": "c1.room.hs.salt",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "salt"
+      }
+     ],
+     "kind": "take",
+     "requires": {
+      "all": [
+       {
+        "lacks": "salt"
+       },
+       {
+        "not": {
+         "flag": "salt_taken"
+        }
+       }
+      ]
+     },
+     "hintKey": "c1.room.hs.salt.hint"
+    },
+    {
+     "id": "mirror",
+     "x": 1160,
+     "y": 400,
+     "labelKey": "c1.room.hs.mirror",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "mirror_done"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.room.mirror.after",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.room.mirror.look",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "use": {
+      "comb": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "mirror_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.room.mirror.after",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.mirror.comb"
+           }
+          ]
+         },
+         {
+          "op": "if",
+          "cond": {
+           "env": "reduceScare"
+          },
+          "then": [
+           {
+            "op": "vision",
+            "img": "bg/mirror_b.jpg",
+            "soft": true,
+            "text": "c1.mirror.soft",
+            "ghost": "face"
+           }
+          ],
+          "else": [
+           {
+            "op": "sound",
+            "sound": "sting"
+           },
+           {
+            "op": "shake"
+           },
+           {
+            "op": "vision",
+            "img": "bg/mirror_b.jpg",
+            "text": "c1.mirror.hard",
+            "ghost": "face"
+           }
+          ]
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.mirror.01"
+           },
+           {
+            "text": "c1.mirror.02",
+            "speaker": "sp.minh"
+           },
+           {
+            "text": "c1.mirror.03"
+           }
+          ]
+         },
+         {
+          "op": "setFlag",
+          "flag": "mirror_done",
+          "value": true
+         },
+         {
+          "op": "note",
+          "text": "c1.note.mirror"
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use"
+    },
+    {
+     "id": "sill",
+     "x": 1080,
+     "y": 170,
+     "labelKey": "c1.room.hs.sill",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "mirror_done"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "sill"
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.window.01",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "kind": "look",
+     "changedWhen": {
+      "flag": "mirror_done"
+     },
+     "hintKey": "c1.room.hs.sill.hint"
+    },
+    {
+     "id": "calendar",
+     "x": 560,
+     "y": 120,
+     "labelKey": "c1.room.hs.calendar",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "wall_calendar"
+      }
+     ],
+     "kind": "look",
+     "hintKey": "c1.room.hs.calendar.hint"
+    },
+    {
+     "id": "back",
+     "x": 1180,
+     "y": 540,
+     "labelKey": "c1.room.hs.back",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "altar"
+      }
+     ],
+     "nav": true
+    }
+   ],
+   "puzzles": {
+    "cassette": {
+     "id": "cassette",
+     "kind": "counter",
+     "digits": 3,
+     "solution": 214,
+     "coverKey": "c1.tape.cover",
+     "titleKey": "c1.cassette.title",
+     "promptKey": "c1.cassette.prompt",
+     "stops": [
+      {
+       "value": 0,
+       "lineKeys": [
+        "c1.tape.s1.1",
+        "c1.tape.s1.2"
+       ]
+      },
+      {
+       "value": 107,
+       "lineKeys": [
+        "c1.tape.s2.1",
+        "c1.tape.s2.2",
+        "c1.tape.s2.3"
+       ]
+      }
+     ],
+     "wrongKey": "c1.tape.static",
+     "onSolve": [
+      {
+       "op": "setFlag",
+       "flag": "radio_done",
+       "value": true
+      },
+      {
+       "op": "take",
+       "item": "cassette"
+      },
+      {
+       "op": "sound",
+       "sound": "tape"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.radio_done.01",
+         "speaker": "sp.ba"
+        },
+        {
+         "text": "c1.radio_done.02",
+         "speaker": "sp.ba"
+        },
+        {
+         "text": "c1.radio_done.03"
+        },
+        {
+         "text": "c1.radio_done.04",
+         "speaker": "sp.ba"
+        },
+        {
+         "text": "c1.radio_done.05",
+         "speaker": "sp.ba",
+         "fx": "flicker"
+        },
+        {
+         "text": "c1.radio_done.06",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.comb.01"
+        },
+        {
+         "text": "c1.comb.02",
+         "speaker": "sp.minh"
+        }
+       ]
+      },
+      {
+       "op": "give",
+       "item": "comb"
+      },
+      {
+       "op": "inspect",
+       "item": "comb"
+      },
+      {
+       "op": "unlockCollectible",
+       "id": "kv01"
+      },
+      {
+       "op": "note",
+       "text": "c1.note.tape"
+      }
+     ]
+    },
+    "cabinet": {
+     "id": "cabinet",
+     "kind": "sequence",
+     "titleKey": "c1.cabinet.title",
+     "promptKey": "c1.cabinet.prompt",
+     "tiles": [
+      {
+       "id": "ty",
+       "labelKey": "c1.animal.ty",
+       "glyph": "子"
+      },
+      {
+       "id": "suu",
+       "labelKey": "c1.animal.suu",
+       "glyph": "丑"
+      },
+      {
+       "id": "dan",
+       "labelKey": "c1.animal.dan",
+       "glyph": "寅"
+      },
+      {
+       "id": "mao",
+       "labelKey": "c1.animal.mao",
+       "glyph": "卯"
+      },
+      {
+       "id": "thin",
+       "labelKey": "c1.animal.thin",
+       "glyph": "辰"
+      },
+      {
+       "id": "ti",
+       "labelKey": "c1.animal.ti",
+       "glyph": "巳"
+      },
+      {
+       "id": "ngo",
+       "labelKey": "c1.animal.ngo",
+       "glyph": "午"
+      },
+      {
+       "id": "mui",
+       "labelKey": "c1.animal.mui",
+       "glyph": "未"
+      },
+      {
+       "id": "than",
+       "labelKey": "c1.animal.than",
+       "glyph": "申"
+      },
+      {
+       "id": "dau",
+       "labelKey": "c1.animal.dau",
+       "glyph": "酉"
+      },
+      {
+       "id": "tuat",
+       "labelKey": "c1.animal.tuat",
+       "glyph": "戌"
+      },
+      {
+       "id": "hoi",
+       "labelKey": "c1.animal.hoi",
+       "glyph": "亥"
+      }
+     ],
+     "solution": [
+      "tuat",
+      "dan",
+      "ty",
+      "than",
+      "suu"
+     ],
+     "wrongKey": "c1.cabinet.wrong",
+     "onSolve": [
+      {
+       "op": "give",
+       "item": "page_bottom"
+      },
+      {
+       "op": "sound",
+       "sound": "drawer"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.cabinet_done.01"
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "has": "page_top"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.page.both",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "glyphOnly": true,
+     "onWrong": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "env": "reduceScare"
+        }
+       },
+       "then": [
+        {
+         "op": "flicker"
+        },
+        {
+         "op": "sound",
+         "sound": "rustle"
+        }
+       ]
+      }
+     ],
+     "orderKey": "c1.cabinet.order",
+     "trapKeys": {
+      "ngo": "c1.cabinet.ngo"
+     }
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "room_items",
+     "until": {
+      "all": [
+       {
+        "any": [
+         {
+          "has": "lamp"
+         },
+         {
+          "flag": "frame_done"
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "has": "cassette"
+         },
+         {
+          "flag": "radio_done"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "battery",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "has": "batteries"
+        }
+       },
+       {
+        "flag": "seen_radio_dead"
+       }
+      ]
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "radio_powered"
+       },
+       {
+        "flag": "radio_done"
+       }
+      ]
+     }
+    },
+    {
+     "id": "battery_use",
+     "when": {
+      "has": "batteries"
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "radio_powered"
+       },
+       {
+        "flag": "radio_done"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cassette",
+     "until": {
+      "flag": "radio_done"
+     }
+    },
+    {
+     "id": "cabinet",
+     "until": {
+      "solved": "cabinet"
+     }
+    },
+    {
+     "id": "mirror",
+     "when": {
+      "has": "comb"
+     },
+     "until": {
+      "flag": "mirror_done"
+     }
+    },
+    {
+     "id": "sill",
+     "when": {
+      "flag": "mirror_done"
+     },
+     "until": {
+      "flag": "note:c1.note.sill"
+     }
+    },
+    {
+     "id": "page_join",
+     "when": {
+      "all": [
+       {
+        "has": "page_top"
+       },
+       {
+        "has": "page_bottom"
+       }
+      ]
+     },
+     "until": {
+      "flag": "page_joined"
+     }
+    }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "page_joined"
+     },
+     "key": "c1.house.clock.5"
+    },
+    {
+     "when": {
+      "flag": "mirror_done"
+     },
+     "key": "c1.house.clock.4"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "flag": "radio_done"
+       },
+       {
+        "flag": "colors_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.3"
+    },
+    {
+     "when": {
+      "any": [
+       {
+        "solved": "cabinet"
+       },
+       {
+        "flag": "frame_done"
+       }
+      ]
+     },
+     "key": "c1.house.clock.2"
+    },
+    {
+     "when": {
+      "flag": "incense_done"
+     },
+     "key": "c1.house.clock.1"
+    }
+   ]
+  },
+  "yard": {
+   "id": "yard",
+   "type": "scene",
+   "bg": "bg/well.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.yard.title",
+   "clockKey": "c1.yard.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 640,
+     "y": 380,
+     "radius": 200
+    },
+    "fog": 0.25,
+    "dust": 20,
+    "vignette": 0.6,
+    "tint": "rgba(20,40,80,.16)"
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "yard_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "yard_intro",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.yard_enter.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "well",
+     "x": 560,
+     "y": 420,
+     "labelKey": "c1.yard.hs.well",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "well_pulled"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.yard.well.empty",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "well_done"
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.yard.well.see",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.well_dark.01",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.yard.hs.well.hint",
+     "use": {
+      "lamp": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "well_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.yard.well.see",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "if",
+          "cond": {
+           "flag": "note:c1.note.sill"
+          },
+          "then": [
+           {
+            "op": "puzzle",
+            "puzzle": "well_angle"
+           }
+          ],
+          "else": [
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.well.noangle",
+              "speaker": "sp.minh"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "salt": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "well_salted"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.yard.salt.again",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "setFlag",
+          "flag": "well_salted",
+          "value": true
+         },
+         {
+          "op": "sound",
+          "sound": "salt"
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.yard.salt"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "well_pulled"
+       },
+       "key": "c1.yard.hs.well.hint3"
+      },
+      {
+       "when": {
+        "flag": "well_done"
+       },
+       "key": "c1.yard.hs.well.hint2"
+      }
+     ]
+    },
+    {
+     "id": "rope",
+     "x": 380,
+     "y": 180,
+     "labelKey": "c1.yard.hs.rope",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "well_salted"
+       },
+       "then": [
+        {
+         "op": "setFlag",
+         "flag": "well_pulled",
+         "value": true
+        },
+        {
+         "op": "give",
+         "item": "wet_effigy"
+        },
+        {
+         "op": "sound",
+         "sound": "winch"
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.well_pull.01"
+          },
+          {
+           "text": "c1.well_pull.02",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "env": "reduceScare"
+          }
+         },
+         "then": [
+          {
+           "op": "shake"
+          }
+         ]
+        },
+        {
+         "op": "sound",
+         "sound": "winch"
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.well.yank.01",
+           "fx": "shake"
+          },
+          {
+           "text": "c1.well.yank.02"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "requires": {
+      "all": [
+       {
+        "flag": "well_done"
+       },
+       {
+        "not": {
+         "flag": "well_pulled"
+        }
+       }
+      ]
+     },
+     "kind": "use"
+    },
+    {
+     "id": "jar",
+     "x": 1180,
+     "y": 330,
+     "labelKey": "c1.yard.hs.jar",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "jar"
+      }
+     ],
+     "kind": "look",
+     "hintKey": "c1.yard.hs.jar.hint"
+    },
+    {
+     "id": "to_court",
+     "x": 1160,
+     "y": 540,
+     "labelKey": "c1.yard.hs.to_court",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "courtyard"
+      }
+     ],
+     "requires": {
+      "flag": "well_pulled"
+     },
+     "nav": true
+    },
+    {
+     "id": "back",
+     "x": 60,
+     "y": 540,
+     "labelKey": "c1.yard.hs.back",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "altar"
+      }
+     ],
+     "nav": true
+    },
+    {
+     "id": "paper3",
+     "x": 940,
+     "y": 330,
+     "labelKey": "c1.yard.hs.paper3",
+     "actions": [
+      {
+       "op": "incFlag",
+       "flag": "hidden_c1"
+      },
+      {
+       "op": "unlockCollectible",
+       "id": "paper_c1_3"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "flag": "hidden_c1",
+        "eq": 1
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.hidden.01"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "hidden_c1",
+          "eq": 2
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.02"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.hidden.03"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "once": true,
+     "subtle": true
+    }
+   ],
+   "puzzles": {
+    "well_angle": {
+     "id": "well_angle",
+     "kind": "reveal",
+     "max": 180,
+     "unit": "deg",
+     "angleTarget": 120,
+     "tolerance": 8,
+     "titleKey": "c1.well.title",
+     "promptKey": "c1.well.prompt",
+     "revealKey": "c1.well.reveal",
+     "onSolve": [
+      {
+       "op": "if",
+       "cond": {
+        "env": "reduceScare"
+       },
+       "then": [],
+       "else": [
+        {
+         "op": "sound",
+         "sound": "sting"
+        },
+        {
+         "op": "shake"
+        }
+       ]
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.well_done.02"
+        },
+        {
+         "text": "c1.well_done.03"
+        },
+        {
+         "text": "c1.well_done.04",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.well_done.05",
+         "speaker": "sp.unknown",
+         "fx": "flicker"
+        },
+        {
+         "text": "c1.well_done.06"
+        }
+       ]
+      },
+      {
+       "op": "setFlag",
+       "flag": "well_done",
+       "value": true
+      },
+      {
+       "op": "note",
+       "text": "c1.note.well"
+      }
+     ],
+     "commit": true,
+     "refAngle": 120,
+     "refCaptionKey": "c1.well.ref",
+     "confirmKey": "c1.well.shine",
+     "wrongKey": "c1.well.miss",
+     "onWrong": [
+      {
+       "op": "if",
+       "cond": {
+        "not": {
+         "env": "reduceScare"
+        }
+       },
+       "then": [
+        {
+         "op": "flicker"
+        }
+       ]
+      },
+      {
+       "op": "incFlag",
+       "flag": "well_misses"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "all": [
+         {
+          "flag": "well_misses",
+          "eq": 3
+         }
+        ]
+       },
+       "then": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "env": "reduceScare"
+          }
+         },
+         "then": [
+          {
+           "op": "sound",
+           "sound": "winch"
+          },
+          {
+           "op": "shake"
+          }
+         ]
+        },
+        {
+         "op": "if",
+         "cond": {
+          "env": "reduceScare"
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.well.miss3soft"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.well.miss3",
+             "fx": "flicker"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "stage": {
+      "bg": "bg/well_view.jpg",
+      "lamp": "bg/well_view_lamp.png",
+      "lampBox": [
+       0,
+       208.3,
+       466.7,
+       511.7
+      ],
+      "pivot": [
+       191.7,
+       366.7
+      ],
+      "flame": [
+       343.3,
+       370.8
+      ],
+      "water": [
+       654,
+       533,
+       187,
+       142
+      ],
+      "min": 90,
+      "max": 175,
+      "start": 168,
+      "rimDir": 141.5,
+      "tilt": [
+       20,
+       -10
+      ],
+      "howKey": "puzzle.well.how"
+     }
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "battery",
+     "when": {
+      "all": [
+       {
+        "lacks": "comb"
+       },
+       {
+        "not": {
+         "flag": "mirror_done"
+        }
+       },
+       {
+        "flag": "seen_radio_dead"
+       },
+       {
+        "not": {
+         "has": "batteries"
+        }
+       }
+      ]
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "radio_powered"
+       },
+       {
+        "flag": "radio_done"
+       }
+      ]
+     }
+    },
+    {
+     "id": "battery_use",
+     "when": {
+      "all": [
+       {
+        "lacks": "comb"
+       },
+       {
+        "not": {
+         "flag": "mirror_done"
+        }
+       },
+       {
+        "has": "batteries"
+       }
+      ]
+     },
+     "until": {
+      "any": [
+       {
+        "flag": "radio_powered"
+       },
+       {
+        "flag": "radio_done"
+       }
+      ]
+     }
+    },
+    {
+     "id": "tape_first",
+     "when": {
+      "all": [
+       {
+        "lacks": "comb"
+       },
+       {
+        "not": {
+         "flag": "mirror_done"
+        }
+       }
+      ]
+     },
+     "until": {
+      "flag": "radio_done"
+     }
+    },
+    {
+     "id": "mirror",
+     "until": {
+      "flag": "mirror_done"
+     },
+     "when": {
+      "has": "comb"
+     }
+    },
+    {
+     "id": "well_angle",
+     "until": {
+      "flag": "well_done"
+     }
+    },
+    {
+     "id": "well_pull",
+     "until": {
+      "flag": "well_pulled"
+     }
+    },
+    {
+     "id": "to_court",
+     "when": {
+      "flag": "well_pulled"
+     },
+     "until": {
+      "flag": "chapter_done"
+     }
+    }
+   ]
+  },
+  "courtyard": {
+   "id": "courtyard",
+   "type": "scene",
+   "bg": "bg/courtyard.jpg",
+   "chapterNumeral": "I",
+   "chapterLabelKey": "c1.label",
+   "titleKey": "c1.court.title",
+   "clockKey": "c1.court.clock",
+   "ambientFx": {
+    "lamp": {
+     "x": 880,
+     "y": 520,
+     "radius": 220
+    },
+    "fog": 0.3,
+    "dust": 25,
+    "vignette": 0.6
+   },
+   "onEnter": [
+    {
+     "op": "if",
+     "cond": {
+      "not": {
+       "flag": "court_intro"
+      }
+     },
+     "then": [
+      {
+       "op": "setFlag",
+       "flag": "court_intro",
+       "value": true
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.court_enter.01"
+        },
+        {
+         "text": "c1.petition_intro.01",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "table",
+     "x": 860,
+     "y": 540,
+     "labelKey": "c1.court.hs.table",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "solved": "petition"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.court.table.done",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "puzzle",
+         "puzzle": "petition"
+        }
+       ]
+      }
+     ],
+     "hintKey": "c1.court.hs.table.hint",
+     "kind": "use"
+    },
+    {
+     "id": "steps",
+     "x": 260,
+     "y": 460,
+     "labelKey": "c1.court.hs.steps",
+     "actions": [
+      {
+       "op": "closeup",
+       "id": "steps"
+      }
+     ],
+     "kind": "take",
+     "requires": {
+      "not": {
+       "flag": "steps_taken"
+      }
+     },
+     "hintKey": "c1.court.steps.hint"
+    },
+    {
+     "id": "urn",
+     "x": 580,
+     "y": 520,
+     "labelKey": "c1.court.hs.urn",
+     "actions": [
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.court.urn.look",
+         "speaker": "sp.minh"
+        }
+       ]
+      }
+     ],
+     "use": {
+      "wet_effigy": [
+       {
+        "op": "take",
+        "item": "wet_effigy"
+       },
+       {
+        "op": "setFlag",
+        "flag": "urn_effigy",
+        "value": true
+       },
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.urn.effigy"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "flag": "urn_effigy"
+          },
+          {
+           "flag": "urn_petition"
+          },
+          {
+           "flag": "urn_money"
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.urn.ready",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "petition": [
+       {
+        "op": "take",
+        "item": "petition"
+       },
+       {
+        "op": "setFlag",
+        "flag": "urn_petition",
+        "value": true
+       },
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.urn.petition"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "flag": "urn_effigy"
+          },
+          {
+           "flag": "urn_petition"
+          },
+          {
+           "flag": "urn_money"
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.urn.ready",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "votive_money": [
+       {
+        "op": "take",
+        "item": "votive_money"
+       },
+       {
+        "op": "setFlag",
+        "flag": "urn_money",
+        "value": true
+       },
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.urn.money"
+         }
+        ]
+       },
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "flag": "urn_effigy"
+          },
+          {
+           "flag": "urn_petition"
+          },
+          {
+           "flag": "urn_money"
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.urn.ready",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "lamp": [
+       {
+        "op": "if",
+        "cond": {
+         "all": [
+          {
+           "flag": "urn_effigy"
+          },
+          {
+           "flag": "urn_petition"
+          },
+          {
+           "flag": "urn_money"
+          }
+         ]
+        },
+        "then": [
+         {
+          "op": "setFlag",
+          "flag": "chapter_done",
+          "value": true
+         },
+         {
+          "op": "if",
+          "cond": {
+           "flag": "lit_ba"
+          },
+          "then": [
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.burn.ba"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.burn.01"
+           },
+           {
+            "text": "c1.burn.02"
+           },
+           {
+            "text": "c1.burn.03"
+           }
+          ]
+         },
+         {
+          "op": "if",
+          "cond": {
+           "env": "reduceScare"
+          },
+          "then": [],
+          "else": [
+           {
+            "op": "sound",
+            "sound": "trumpet"
+           }
+          ]
+         },
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.burn.04",
+            "fx": "flicker"
+           },
+           {
+            "text": "c1.burn.05"
+           },
+           {
+            "text": "c1.end.01",
+            "speaker": "sp.minh"
+           }
+          ]
+         },
+         {
+          "op": "unlockChapter",
+          "id": "c2"
+         },
+         {
+          "op": "goto",
+          "scene": "end"
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.urn.missing",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "use"
+    },
+    {
+     "id": "clock",
+     "x": 960,
+     "y": 470,
+     "labelKey": "c1.court.hs.clock",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "solved": "petition"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "clock_zero"
+        }
+       ],
+       "else": [
+        {
+         "op": "closeup",
+         "id": "clock"
+        }
+       ]
+      }
+     ],
+     "kind": "look"
+    },
+    {
+     "id": "back",
+     "x": 70,
+     "y": 540,
+     "labelKey": "c1.court.hs.back",
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "yard"
+      }
+     ],
+     "nav": true
+    }
+   ],
+   "puzzles": {
+    "petition": {
+     "id": "petition",
+     "kind": "wheels",
+     "backdrop": "bg/petition_table.jpg",
+     "titleKey": "c1.petition.title",
+     "promptKey": "c1.petition.prompt",
+     "columns": [
+      {
+       "labelKey": "c1.pet.col.name",
+       "start": 0,
+       "options": [
+        "c1.pet.name.hung",
+        "c1.pet.name.minh",
+        "c1.pet.name.lan",
+        "c1.pet.name.duc"
+       ]
+      },
+      {
+       "labelKey": "c1.pet.col.can",
+       "start": 0,
+       "options": [
+        "cal.can.0",
+        "cal.can.1",
+        "cal.can.2",
+        "cal.can.3",
+        "cal.can.4",
+        "cal.can.5",
+        "cal.can.6",
+        "cal.can.7",
+        "cal.can.8",
+        "cal.can.9"
+       ]
+      },
+      {
+       "labelKey": "c1.pet.col.chi",
+       "start": 6,
+       "options": [
+        "cal.chi.0",
+        "cal.chi.1",
+        "cal.chi.2",
+        "cal.chi.3",
+        "cal.chi.4",
+        "cal.chi.5",
+        "cal.chi.6",
+        "cal.chi.7",
+        "cal.chi.8",
+        "cal.chi.9",
+        "cal.chi.10",
+        "cal.chi.11"
+       ]
+      },
+      {
+       "labelKey": "c1.pet.col.menh",
+       "start": 0,
+       "options": [
+        "c1.el.thuy",
+        "c1.el.moc",
+        "c1.el.hoa",
+        "c1.el.kim",
+        "c1.el.tho"
+       ]
+      },
+      {
+       "labelKey": "c1.pet.col.date",
+       "start": 0,
+       "options": [
+        "c1.pet.day.1",
+        "c1.pet.day.2",
+        "c1.pet.day.3",
+        "c1.pet.day.4",
+        "c1.pet.day.5",
+        "c1.pet.day.6",
+        "c1.pet.day.7",
+        "c1.pet.day.8",
+        "c1.pet.day.9",
+        "c1.pet.day.10",
+        "c1.pet.day.11",
+        "c1.pet.day.12",
+        "c1.pet.day.13",
+        "c1.pet.day.14",
+        "c1.pet.day.15",
+        "c1.pet.day.16",
+        "c1.pet.day.17",
+        "c1.pet.day.18",
+        "c1.pet.day.19",
+        "c1.pet.day.20",
+        "c1.pet.day.21",
+        "c1.pet.day.22",
+        "c1.pet.day.23",
+        "c1.pet.day.24",
+        "c1.pet.day.25",
+        "c1.pet.day.26",
+        "c1.pet.day.27",
+        "c1.pet.day.28",
+        "c1.pet.day.29",
+        "c1.pet.day.30"
+       ]
+      },
+      {
+       "labelKey": "c1.pet.col.hour",
+       "start": 11,
+       "options": [
+        "c1.hour.glyph.0",
+        "c1.hour.glyph.1",
+        "c1.hour.glyph.2",
+        "c1.hour.glyph.3",
+        "c1.hour.glyph.4",
+        "c1.hour.glyph.5",
+        "c1.hour.glyph.6",
+        "c1.hour.glyph.7",
+        "c1.hour.glyph.8",
+        "c1.hour.glyph.9",
+        "c1.hour.glyph.10",
+        "c1.hour.glyph.11"
+       ]
+      }
+     ],
+     "solution": [
+      1,
+      9,
+      1,
+      1,
+      11,
+      0
+     ],
+     "wrongKey": "c1.petition.wrong",
+     "onSolve": [
+      {
+       "op": "give",
+       "item": "petition"
+      },
+      {
+       "op": "dialogue",
+       "lines": [
+        {
+         "text": "c1.petition_read",
+         "speaker": "sp.minh"
+        },
+        {
+         "text": "c1.petition.ink"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "hintPlan": [
+    {
+     "id": "petition",
+     "until": {
+      "solved": "petition"
+     }
+    },
+    {
+     "id": "burn",
+     "until": {
+      "flag": "chapter_done"
+     }
+    }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "solved": "petition"
+     },
+     "key": "c1.court.clock.hud0"
+    }
+   ]
+  },
+  "end": {
+   "id": "end",
+   "type": "intertitle",
+   "bg": "bg/courtyard.jpg",
+   "bgBlur": 6,
+   "titleKey": "c1.end.title",
+   "bodyKeys": [
+    "c1.end.02",
+    "c1.end.03",
+    "c1.end.04"
+   ],
+   "continueScene": "@chapters"
+  }
+ },
+ "puzzles": {
+  "almanac": {
+   "id": "almanac",
+   "kind": "almanac",
+   "yearMin": 1900,
+   "yearMax": 2000,
+   "titleKey": "c1.almanac.title",
+   "onSolve": [],
+   "startYear": 1998,
+   "startMonth": 9
+  },
+  "page_join": {
+   "id": "page_join",
+   "kind": "rotate",
+   "titleKey": "c1.page.title",
+   "promptKey": "c1.page.prompt",
+   "pieces": [
+    {
+     "id": "top",
+     "textKeys": [
+      "c1.page.top.2"
+     ],
+     "start": 1
+    },
+    {
+     "id": "bottom",
+     "textKeys": [
+      "c1.page.bot.1",
+      "c1.page.bot.3"
+     ],
+     "start": 2
+    }
+   ],
+   "solution": [
+    0,
+    0
+   ],
+   "onSolve": [
+    {
+     "op": "take",
+     "item": "page_top"
+    },
+    {
+     "op": "take",
+     "item": "page_bottom"
+    },
+    {
+     "op": "give",
+     "item": "page_full"
+    },
+    {
+     "op": "setFlag",
+     "flag": "page_joined",
+     "value": true
+    },
+    {
+     "op": "sound",
+     "sound": "paper"
+    },
+    {
+     "op": "dialogue",
+     "lines": [
+      {
+       "text": "c1.cabinet_done.02",
+       "speaker": "sp.minh"
+      },
+      {
+       "text": "c1.cabinet_done.03",
+       "speaker": "sp.minh"
+      }
+     ]
+    },
+    {
+     "op": "note",
+     "text": "c1.note.page"
+    }
+   ]
+  }
+ },
+ "itemActions": {
+  "letter": [
+   {
+    "op": "closeup",
+    "id": "letter"
+   }
+  ],
+  "calendar": [
+   {
+    "op": "puzzle",
+    "puzzle": "almanac"
+   }
+  ],
+  "pattern_book": [
+   {
+    "op": "closeup",
+    "id": "pattern_book"
+   }
+  ],
+  "page_top": [
+   {
+    "op": "if",
+    "cond": {
+     "has": "page_bottom"
+    },
+    "then": [
+     {
+      "op": "if",
+      "cond": {
+       "all": [
+        {
+         "has": "page_top"
+        },
+        {
+         "has": "page_bottom"
+        }
+       ]
+      },
+      "then": [
+       {
+        "op": "puzzle",
+        "puzzle": "page_join"
+       }
+      ]
+     }
+    ],
+    "else": [
+     {
+      "op": "document",
+      "doc": {
+       "style": "page",
+       "bodyKeys": [
+        "c1.page.top.1",
+        "c1.page.top.2"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "page_bottom": [
+   {
+    "op": "if",
+    "cond": {
+     "has": "page_top"
+    },
+    "then": [
+     {
+      "op": "if",
+      "cond": {
+       "all": [
+        {
+         "has": "page_top"
+        },
+        {
+         "has": "page_bottom"
+        }
+       ]
+      },
+      "then": [
+       {
+        "op": "puzzle",
+        "puzzle": "page_join"
+       }
+      ]
+     }
+    ],
+    "else": [
+     {
+      "op": "document",
+      "doc": {
+       "style": "page",
+       "bodyKeys": [
+        "c1.page.bot.1",
+        "c1.page.bot.2"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "page_full": [
+   {
+    "op": "document",
+    "doc": {
+     "style": "page",
+     "bodyKeys": [
+      "c1.page.top.1",
+      "c1.page.top.2",
+      "c1.page.bot.1",
+      "c1.page.bot.2",
+      "c1.page.bot.3"
+     ]
+    }
+   }
+  ],
+  "comb": [
+   {
+    "op": "inspect",
+    "item": "comb"
+   }
+  ],
+  "cassette": [
+   {
+    "op": "closeup",
+    "id": "cassette"
+   }
+  ]
+ },
+ "journal": {
+  "family": {
+   "requires": {
+    "flag": "genealogy"
+   },
+   "titleKey": "c1.family.title",
+   "bodyKeys": [
+    "c1.family.sketch",
+    "c1.family.g1",
+    "c1.family.g2",
+    "c1.family.g3",
+    "c1.family.g4",
+    "c1.family.g5"
+   ]
+  }
+ },
+ "hints": {
+  "ferry_fare": {
+   "levels": [
+    "c1.hint.ferry_fare.1",
+    "c1.hint.ferry_fare.2",
+    "c1.hint.ferry_fare.3"
+   ],
+   "free": true
+  },
+  "banyan_look": {
+   "levels": [
+    "c1.hint.banyan_look.1",
+    "c1.hint.banyan_look.2",
+    "c1.hint.banyan_look.3"
+   ],
+   "free": true
+  },
+  "gate_lock": {
+   "levels": [
+    "c1.hint.gate_lock.1",
+    "c1.hint.gate_lock.2",
+    "c1.hint.gate_lock.3"
+   ]
+  },
+  "tablets": {
+   "levels": [
+    "c1.hint.tablets.1",
+    "c1.hint.tablets.2",
+    "c1.hint.tablets.3"
+   ]
+  },
+  "incense": {
+   "levels": [
+    "c1.hint.incense.1",
+    "c1.hint.incense.2",
+    "c1.hint.incense.3"
+   ]
+  },
+  "split": {
+   "levels": [
+    "c1.hint.split.1",
+    "c1.hint.split.2",
+    "c1.hint.split.3"
+   ],
+   "free": true
+  },
+  "to_yard": {
+   "levels": [
+    "c1.hint.to_yard.1",
+    "c1.hint.to_yard.2",
+    "c1.hint.to_yard.3"
+   ],
+   "free": true
+  },
+  "frame": {
+   "levels": [
+    "c1.hint.frame.1",
+    "c1.hint.frame.2",
+    "c1.hint.frame.3"
+   ]
+  },
+  "paper": {
+   "levels": [
+    "c1.hint.paper.1",
+    "c1.hint.paper.2",
+    "c1.hint.paper.3"
+   ]
+  },
+  "red_effigy": {
+   "levels": [
+    "c1.hint.red_effigy.1",
+    "c1.hint.red_effigy.2",
+    "c1.hint.red_effigy.3"
+   ]
+  },
+  "room_items": {
+   "levels": [
+    "c1.hint.room_items.1",
+    "c1.hint.room_items.2",
+    "c1.hint.room_items.3"
+   ],
+   "free": true
+  },
+  "cassette": {
+   "levels": [
+    "c1.hint.cassette.1",
+    "c1.hint.cassette.2",
+    "c1.hint.cassette.3"
+   ]
+  },
+  "cabinet": {
+   "levels": [
+    "c1.hint.cabinet.1",
+    "c1.hint.cabinet.2",
+    "c1.hint.cabinet.3"
+   ]
+  },
+  "mirror": {
+   "levels": [
+    "c1.hint.mirror.1",
+    "c1.hint.mirror.2",
+    "c1.hint.mirror.3"
+   ]
+  },
+  "page_join": {
+   "levels": [
+    "c1.hint.page_join.1",
+    "c1.hint.page_join.2",
+    "c1.hint.page_join.3"
+   ],
+   "free": true
+  },
+  "well_angle": {
+   "levels": [
+    "c1.hint.well_angle.1",
+    "c1.hint.well_angle.2",
+    "c1.hint.well_angle.3"
+   ]
+  },
+  "well_pull": {
+   "levels": [
+    "c1.hint.well_pull.1",
+    "c1.hint.well_pull.2",
+    "c1.hint.well_pull.3"
+   ]
+  },
+  "petition": {
+   "levels": [
+    "c1.hint.petition.1",
+    "c1.hint.petition.2",
+    "c1.hint.petition.3"
+   ]
+  },
+  "burn": {
+   "levels": [
+    "c1.hint.burn.1",
+    "c1.hint.burn.2",
+    "c1.hint.burn.3"
+   ],
+   "free": true
+  },
+  "to_gate": {
+   "levels": [
+    "c1.hint.to_gate.1",
+    "c1.hint.to_gate.2",
+    "c1.hint.to_gate.3"
+   ],
+   "free": true
+  },
+  "to_court": {
+   "levels": [
+    "c1.hint.to_court.1",
+    "c1.hint.to_court.2",
+    "c1.hint.to_court.3"
+   ],
+   "free": true
+  },
+  "almanac": {
+   "levels": [
+    "c1.hint.almanac.1",
+    "c1.hint.almanac.2",
+    "c1.hint.almanac.3"
+   ]
+  },
+  "tape_first": {
+   "levels": [
+    "c1.hint.tape_first.1",
+    "c1.hint.tape_first.2",
+    "c1.hint.tape_first.3"
+   ],
+   "free": true
+  },
+  "sill": {
+   "free": true,
+   "levels": [
+    "c1.hint.sill.1",
+    "c1.hint.sill.2",
+    "c1.hint.sill.3"
+   ]
+  },
+  "battery": {
+   "levels": [
+    "c1.hint.battery.1",
+    "c1.hint.battery.2",
+    "c1.hint.battery.3"
+   ]
+  },
+  "battery_use": {
+   "levels": [
+    "c1.hint.battery_use.1"
+   ],
+   "free": true
+  }
+ },
+ "closeups": {
+  "letter": {
+   "kind": "look",
+   "titleKey": "c1.cc.letter.title",
+   "placeKey": "c1.cc.letter.place",
+   "faces": [
+    {
+     "paper": {
+      "style": "letter",
+      "lineKeys": [
+       "c1.letter.p1",
+       "c1.letter.p2",
+       "c1.letter.p3",
+       "c1.letter.p4",
+       "c1.letter.p5",
+       "c1.letter.p6"
+      ],
+      "signatureKey": "c1.letter.sig"
+     },
+     "notesKeys": [
+      "c1.cc.letter.n1",
+      "c1.cc.letter.n2",
+      "c1.cc.letter.n3"
+     ],
+     "sayKey": "c1.cc.letter.say",
+     "flipKey": "c1.cc.letter.flip"
+    },
+    {
+     "paper": {
+      "style": "paper",
+      "titleKey": "c1.cc.letter.backTitle",
+      "lineKeys": [
+       "c1.cc.letter.b1",
+       "c1.cc.letter.b2",
+       "c1.cc.letter.b3"
+      ]
+     },
+     "sayKey": "c1.cc.letter.backSay",
+     "flipKey": "c1.cc.letter.flipBack"
+    }
+   ],
+   "logKey": "c1.note.letter"
+  },
+  "ferry_lantern": {
+   "kind": "take",
+   "titleKey": "c1.cc.lantern.title",
+   "placeKey": "c1.cc.lantern.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/lantern.jpg",
+       "w": 300,
+       "h": 352,
+       "icon": "items/votive_money.png",
+       "captionKey": "c1.cc.lantern.cap"
+      }
+     ],
+     "sayKey": "c1.cc.lantern.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "give",
+      "item": "votive_money"
+     },
+     {
+      "op": "incFlag",
+      "flag": "coins"
+     },
+     {
+      "op": "setFlag",
+      "flag": "lantern_taken",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "flag": "coins",
+       "eq": 1
+      },
+      "then": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.coins.1",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "coins",
+         "eq": 2
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.2",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.3",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ferry_stone": {
+   "kind": "take",
+   "titleKey": "c1.cc.stone.title",
+   "placeKey": "c1.cc.stone.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "bg/menu.jpg",
+       "w": 460,
+       "h": 300,
+       "pos": "34% 92%",
+       "icon": "items/votive_money.png"
+      }
+     ],
+     "sayKey": "c1.cc.stone.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "give",
+      "item": "votive_money"
+     },
+     {
+      "op": "incFlag",
+      "flag": "coins"
+     },
+     {
+      "op": "setFlag",
+      "flag": "stone_taken",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "flag": "coins",
+       "eq": 1
+      },
+      "then": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.coins.1",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "coins",
+         "eq": 2
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.2",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.3",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ferry_effigy_1": {
+   "kind": "look",
+   "titleKey": "c1.cc.feff.title",
+   "placeKey": "c1.cc.feff.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/ferry_effigy.jpg",
+       "w": 230,
+       "h": 470
+      }
+     ],
+     "sayKey": "c1.effigy_ferry.01",
+     "notesKeys": [
+      "c1.effigy_ferry.03"
+     ]
+    }
+   ]
+  },
+  "ferry_effigy_2": {
+   "kind": "take",
+   "titleKey": "c1.cc.feff.title",
+   "placeKey": "c1.cc.feff.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/ferry_effigy.jpg",
+       "w": 230,
+       "h": 470,
+       "ghost": "facing",
+       "pos": "50% 40%"
+      }
+     ],
+     "sayKey": "c1.cc.feff.say2"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.feff.reach",
+    "actions": [
+     {
+      "op": "give",
+      "item": "votive_money"
+     },
+     {
+      "op": "incFlag",
+      "flag": "coins"
+     },
+     {
+      "op": "setFlag",
+      "flag": "sleeve_taken",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "flag": "coins",
+       "eq": 1
+      },
+      "then": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.coins.1",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "coins",
+         "eq": 2
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.2",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.coins.3",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ferry_effigy_3": {
+   "kind": "look",
+   "titleKey": "c1.cc.feff.title",
+   "placeKey": "c1.cc.feff.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/ferry_effigy.jpg",
+       "w": 230,
+       "h": 470,
+       "ghost": "facing",
+       "pos": "50% 40%"
+      }
+     ],
+     "sayKey": "c1.cc.feff.say3"
+    }
+   ]
+  },
+  "ferry_pond": {
+   "kind": "look",
+   "titleKey": "c1.cc.pond.title",
+   "placeKey": "c1.cc.pond.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/pond.jpg",
+       "w": 560,
+       "h": 330
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.pond.n1"
+     ],
+     "sayKey": "c1.cc.pond.say"
+    }
+   ]
+  },
+  "grave": {
+   "kind": "look",
+   "titleKey": "c1.cc.grave.title",
+   "placeKey": "c1.cc.grave.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/grave_stone.jpg",
+       "w": 560,
+       "h": 360
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.grave.n1",
+      "c1.cc.grave.n2"
+     ],
+     "sayKey": "c1.grave.02"
+    }
+   ],
+   "logKey": "c1.note.grave"
+  },
+  "hollow": {
+   "kind": "take",
+   "titleKey": "c1.cc.hollow.title",
+   "placeKey": "c1.cc.hollow.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/hollow.jpg",
+       "w": 344,
+       "h": 300
+      }
+     ],
+     "paper": {
+      "titleKey": "c1.cc.hollow.t",
+      "lineKeys": [
+       "c1.cc.hollow.l1",
+       "c1.cc.hollow.l2"
+      ]
+     },
+     "notesKeys": [
+      "c1.cc.hollow.n1",
+      "c1.cc.hollow.n2"
+     ],
+     "sayKey": "c1.cc.hollow.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "give",
+      "item": "calendar"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.almanac_take.02"
+       }
+      ]
+     }
+    ]
+   },
+   "logKey": "c1.note.almanac"
+  },
+  "bikes": {
+   "kind": "look",
+   "titleKey": "c1.cc.bikes.title",
+   "placeKey": "c1.cc.bikes.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/bikes.jpg",
+       "w": 460,
+       "h": 300
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.bikes.n1"
+     ],
+     "sayKey": "c1.cc.bikes.say"
+    }
+   ]
+  },
+  "register": {
+   "kind": "look",
+   "titleKey": "c1.cc.reg.title",
+   "placeKey": "c1.cc.reg.place",
+   "faces": [
+    {
+     "paper": {
+      "titleKey": "c1.cc.reg.t1",
+      "lineKeys": [
+       "c1.reg.r1",
+       "c1.reg.r2",
+       "c1.reg.r3",
+       "c1.reg.r4"
+      ]
+     },
+     "notesKeys": [
+      "c1.cc.reg.n1",
+      "c1.cc.reg.n2"
+     ],
+     "sayKey": "c1.cc.reg.say",
+     "flipKey": "c1.cc.reg.flip"
+    },
+    {
+     "paper": {
+      "titleKey": "c1.cc.reg.t2",
+      "lineKeys": [
+       "c1.reg.g1",
+       "c1.reg.khang",
+       "c1.reg.g2",
+       "c1.reg.loc",
+       "c1.reg.gai",
+       "c1.reg.g3",
+       "c1.reg.duc",
+       "c1.reg.nhan",
+       "c1.reg.lua",
+       "c1.reg.g4",
+       "c1.reg.hung",
+       "c1.reg.tu",
+       "c1.reg.lan",
+       "c1.reg.g5",
+       "c1.reg.minh"
+      ],
+      "heads": [
+       0,
+       2,
+       5,
+       9,
+       13
+      ],
+      "scraped": [
+       11
+      ],
+      "columns": 2
+     },
+     "notesKeys": [
+      "c1.cc.reg.n1",
+      "c1.cc.reg.n2"
+     ],
+     "sayKey": "c1.cc.reg.say",
+     "flipKey": "c1.cc.reg.flipBack"
+    }
+   ],
+   "logKey": "c1.note.family"
+  },
+  "drawer_stuck": {
+   "kind": "look",
+   "titleKey": "c1.cc.drawer.title",
+   "placeKey": "c1.cc.drawer.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/drawer.jpg",
+       "w": 560,
+       "h": 240
+      }
+     ],
+     "sayKey": "c1.cc.drawer.stuck"
+    }
+   ]
+  },
+  "drawer": {
+   "kind": "take",
+   "titleKey": "c1.cc.drawer.title",
+   "placeKey": "c1.cc.drawer.place2",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/drawer.jpg",
+       "w": 560,
+       "h": 240,
+       "icon": "items/incense.png"
+      }
+     ],
+     "sayKey": "c1.cc.drawer.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "incense_taken",
+      "value": true
+     },
+     {
+      "op": "give",
+      "item": "incense"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     }
+    ]
+   }
+  },
+  "photo": {
+   "kind": "look",
+   "titleKey": "c1.cc.photo.title",
+   "placeKey": "c1.cc.photo.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/photo_frame.jpg",
+       "w": 330,
+       "h": 404,
+       "altKey": "c1.cc.photo.alt1"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.photo.n1"
+     ],
+     "sayKey": "c1.photo.01"
+    }
+   ]
+  },
+  "photo_ghost": {
+   "kind": "look",
+   "titleKey": "c1.cc.photo.title",
+   "placeKey": "c1.cc.photo.place2",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/photo_frame.jpg",
+       "w": 300,
+       "h": 367,
+       "captionKey": "c1.cc.photo.cap1",
+       "altKey": "c1.cc.photo.alt1"
+      },
+      {
+       "img": "cc/photo_ghost.jpg",
+       "w": 300,
+       "h": 367,
+       "captionKey": "c1.cc.photo.cap2",
+       "altKey": "c1.cc.photo.alt2"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.photo.n2"
+     ],
+     "sayKey": "c1.cc.photo.ghost"
+    }
+   ]
+  },
+  "photo_after": {
+   "kind": "look",
+   "titleKey": "c1.cc.photo.title",
+   "placeKey": "c1.cc.photo.place2",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/photo_frame.jpg",
+       "w": 330,
+       "h": 404,
+       "altKey": "c1.cc.photo.alt1"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.photo.n1"
+     ],
+     "sayKey": "c1.cc.photo.after"
+    }
+   ]
+  },
+  "altar_effigy": {
+   "kind": "look",
+   "titleKey": "c1.cc.aeff.title",
+   "placeKey": "c1.cc.aeff.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/altar_effigy_face.jpg",
+       "w": 330,
+       "h": 405,
+       "altKey": "c1.cc.aeff.alt1"
+      }
+     ],
+     "sayKey": "c1.altar_effigy.01"
+    }
+   ]
+  },
+  "altar_effigy_closer": {
+   "kind": "look",
+   "titleKey": "c1.cc.aeff.title",
+   "placeKey": "c1.cc.aeff.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/altar_effigy_face.jpg",
+       "w": 370,
+       "h": 454,
+       "altKey": "c1.cc.aeff.alt1"
+      }
+     ],
+     "sayKey": "c1.altar.effigy.closer"
+    }
+   ]
+  },
+  "altar_effigy_eyes": {
+   "kind": "look",
+   "titleKey": "c1.cc.aeff.title",
+   "placeKey": "c1.cc.aeff.place2",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/altar_effigy_face.jpg",
+       "w": 300,
+       "h": 368,
+       "captionKey": "c1.cc.aeff.cap1",
+       "dim": true,
+       "altKey": "c1.cc.aeff.alt1"
+      },
+      {
+       "img": "cc/altar_effigy_eyes.jpg",
+       "w": 300,
+       "h": 368,
+       "captionKey": "c1.cc.aeff.cap2",
+       "altKey": "c1.cc.aeff.alt2"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.aeff.n1",
+      "c1.cc.aeff.n2"
+     ],
+     "sayKey": "c1.altar_effigy2.01"
+    }
+   ]
+  },
+  "pattern_book": {
+   "kind": "take",
+   "titleKey": "c1.cc.pb.title",
+   "placeKey": "c1.cc.pb.place",
+   "faces": [
+    {
+     "paper": {
+      "titleKey": "c1.cc.pb.t1",
+      "lineKeys": [
+       "c1.cc.pb.p11a",
+       "c1.cc.pb.p11b"
+      ]
+     },
+     "flipKey": "c1.cc.reg.flip",
+     "notesKeys": [
+      "c1.cc.pb.n1",
+      "c1.cc.pb.n2"
+     ],
+     "sayKey": "c1.cc.pb.say"
+    },
+    {
+     "paper": {
+      "titleKey": "c1.cc.pb.t2",
+      "lineKeys": [
+       "c1.cc.pb.p12a",
+       "c1.cc.pb.p12b",
+       "c1.cc.pb.p12c",
+       "c1.cc.pb.p12d",
+       "c1.cc.pb.p12e"
+      ],
+      "heads": [
+       3
+      ]
+     },
+     "flipKey": "c1.cc.reg.flip",
+     "notesKeys": [
+      "c1.cc.pb.n1",
+      "c1.cc.pb.n2"
+     ],
+     "sayKey": "c1.cc.pb.say"
+    },
+    {
+     "paper": {
+      "titleKey": "c1.cc.pb.t3",
+      "lineKeys": [
+       "c1.cc.pb.p13"
+      ]
+     },
+     "flipKey": "c1.cc.pb.flipFirst",
+     "notesKeys": [
+      "c1.cc.pb.n1",
+      "c1.cc.pb.n2"
+     ],
+     "sayKey": "c1.cc.pb.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "requires": {
+     "lacks": "pattern_book"
+    },
+    "actions": [
+     {
+      "op": "give",
+      "item": "pattern_book"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     }
+    ]
+   },
+   "logKey": "c1.note.pb"
+  },
+  "rolls": {
+   "kind": "look",
+   "titleKey": "c1.cc.rolls.title",
+   "placeKey": "c1.cc.rolls.place",
+   "faces": [
+    {
+     "paper": {
+      "titleKey": "c1.cc.rolls.t",
+      "lineKeys": [
+       "c1.cc.rolls.1",
+       "c1.cc.rolls.2",
+       "c1.cc.rolls.3",
+       "c1.cc.rolls.4",
+       "c1.cc.rolls.5"
+      ]
+     },
+     "sayKey": "c1.cc.rolls.say"
+    }
+   ],
+   "logKey": "c1.note.rolls"
+  },
+  "napam": {
+   "kind": "look",
+   "titleKey": "c1.cc.napam.title",
+   "placeKey": "c1.cc.napam.place",
+   "faces": [
+    {
+     "paper": {
+      "titleKey": "c1.cc.napam.t",
+      "lineKeys": [
+       "c1.napam.l1",
+       "c1.napam.l2",
+       "c1.napam.l3",
+       "c1.napam.l4",
+       "c1.napam.l5",
+       "c1.napam.l6"
+      ]
+     },
+     "notesKeys": [
+      "c1.cc.napam.n1",
+      "c1.cc.napam.n2"
+     ],
+     "sayKey": "c1.cc.napam.say"
+    }
+   ],
+   "logKey": "c1.note.napam"
+  },
+  "red_1": {
+   "kind": "look",
+   "titleKey": "c1.cc.red.title",
+   "placeKey": "c1.cc.red.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/red_effigy.jpg",
+       "w": 170,
+       "h": 300,
+       "pos": "50% 30%"
+      }
+     ],
+     "sayKey": "c1.cc.red.first"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.red.salt",
+    "requires": {
+     "has": "salt"
+    },
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "workshop_salted",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "salt"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.workshop.salted"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "red_2": {
+   "kind": "look",
+   "titleKey": "c1.cc.red.title",
+   "placeKey": "c1.cc.red.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/red_effigy.jpg",
+       "w": 210,
+       "h": 370,
+       "pos": "50% 30%"
+      }
+     ],
+     "sayKey": "c1.cc.red.say"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.red.salt",
+    "requires": {
+     "has": "salt"
+    },
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "workshop_salted",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "salt"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.workshop.salted"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "red_3": {
+   "kind": "look",
+   "titleKey": "c1.cc.red.title",
+   "placeKey": "c1.cc.red.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/red_effigy.jpg",
+       "w": 250,
+       "h": 440,
+       "pos": "50% 30%"
+      }
+     ],
+     "sayKey": "c1.cc.red.say"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.red.salt",
+    "requires": {
+     "has": "salt"
+    },
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "workshop_salted",
+      "value": true
+     },
+     {
+      "op": "sound",
+      "sound": "salt"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.workshop.salted"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "red_still": {
+   "kind": "look",
+   "titleKey": "c1.cc.red.title",
+   "placeKey": "c1.cc.red.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/red_effigy.jpg",
+       "w": 210,
+       "h": 370,
+       "pos": "50% 30%"
+      }
+     ],
+     "sayKey": "c1.workshop.red.still"
+    }
+   ]
+  },
+  "red_fallen": {
+   "kind": "look",
+   "titleKey": "c1.cc.red.title",
+   "placeKey": "c1.cc.red.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/red_effigy.jpg",
+       "w": 210,
+       "h": 370,
+       "pos": "50% 30%",
+       "dim": true
+      }
+     ],
+     "sayKey": "c1.workshop.red.fallen"
+    }
+   ]
+  },
+  "lamp": {
+   "kind": "take",
+   "titleKey": "c1.cc.lamp.title",
+   "placeKey": "c1.cc.lamp.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/desk.jpg",
+       "w": 420,
+       "h": 252,
+       "pos": "100% 50%",
+       "icon": "items/lamp.png"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.lamp.n1"
+     ],
+     "sayKey": "c1.lamp_take.01"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "give",
+      "item": "lamp"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     }
+    ]
+   }
+  },
+  "cassette": {
+   "kind": "take",
+   "titleKey": "c1.cc.tape.title",
+   "placeKey": "c1.cc.tape.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "items/cassette.png",
+       "w": 300,
+       "h": 300
+      }
+     ],
+     "paper": {
+      "titleKey": "c1.cc.tape.t",
+      "lineKeys": [
+       "c1.cc.tape.c1",
+       "c1.cc.tape.c2",
+       "c1.cc.tape.c3",
+       "c1.cc.tape.c4"
+      ]
+     },
+     "sayKey": "c1.cc.tape.say"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "requires": {
+     "lacks": "cassette"
+    },
+    "actions": [
+     {
+      "op": "give",
+      "item": "cassette"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     }
+    ]
+   },
+   "logKey": "c1.note.tapecover"
+  },
+  "salt": {
+   "kind": "take",
+   "titleKey": "c1.cc.salt.title",
+   "placeKey": "c1.cc.salt.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/desk.jpg",
+       "w": 420,
+       "h": 252,
+       "pos": "0% 100%",
+       "icon": "items/salt.png"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.salt.n1"
+     ],
+     "sayKey": "c1.room.salt"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "salt_taken",
+      "value": true
+     },
+     {
+      "op": "give",
+      "item": "salt"
+     },
+     {
+      "op": "sound",
+      "sound": "salt"
+     }
+    ]
+   }
+  },
+  "wall_calendar": {
+   "kind": "look",
+   "titleKey": "c1.cc.wall.title",
+   "placeKey": "c1.cc.wall.place",
+   "faces": [
+    {
+     "calendar": {
+      "year": 1998,
+      "month": 8,
+      "crossUntil": 27,
+      "subtitleKey": "c1.cc.wall.sub8"
+     },
+     "notesKeys": [
+      "c1.cc.wall.n1",
+      "c1.cc.wall.n2",
+      "c1.cc.wall.n3"
+     ],
+     "sayKey": "c1.cc.wall.say",
+     "flipKey": "c1.cc.wall.flip9"
+    },
+    {
+     "calendar": {
+      "year": 1998,
+      "month": 9,
+      "circle": [
+       5
+      ],
+      "subtitleKey": "c1.cc.wall.sub9",
+      "noteKey": "c1.cc.wall.hand"
+     },
+     "notesKeys": [
+      "c1.cc.wall.n1",
+      "c1.cc.wall.n2",
+      "c1.cc.wall.n3"
+     ],
+     "sayKey": "c1.cc.wall.say",
+     "flipKey": "c1.cc.wall.flip8"
+    }
+   ],
+   "logKey": "c1.note.wall"
+  },
+  "ngo": {
+   "kind": "look",
+   "titleKey": "c1.cc.ngo.title",
+   "placeKey": "c1.cc.ngo.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/ngo_kerchief.jpg",
+       "w": 470,
+       "h": 324
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.ngo.n1"
+     ],
+     "sayKey": "c1.cc.ngo.say"
+    }
+   ],
+   "logKey": "c1.note.horse"
+  },
+  "sill": {
+   "kind": "look",
+   "titleKey": "c1.cc.sill.title",
+   "placeKey": "c1.cc.sill.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/sill.jpg",
+       "w": 380,
+       "h": 122,
+       "captionKey": "c1.cc.sill.cap",
+       "hand": true
+      }
+     ],
+     "angle": 120,
+     "notesKeys": [
+      "c1.cc.sill.n1",
+      "c1.cc.sill.n2"
+     ],
+     "sayKey": "c1.cc.sill.say"
+    }
+   ],
+   "logKey": "c1.note.sill"
+  },
+  "jar": {
+   "kind": "look",
+   "titleKey": "c1.cc.jar.title",
+   "placeKey": "c1.cc.jar.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/jar.jpg",
+       "w": 340,
+       "h": 330
+      }
+     ],
+     "sayKey": "c1.jar.01"
+    }
+   ]
+  },
+  "steps": {
+   "kind": "take",
+   "titleKey": "c1.cc.steps.title",
+   "placeKey": "c1.cc.steps.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/steps.jpg",
+       "w": 640,
+       "h": 98
+      },
+      {
+       "img": "items/votive_money.png",
+       "w": 150,
+       "h": 150,
+       "captionKey": "c1.cc.steps.cap"
+      }
+     ],
+     "sayKey": "c1.court.steps"
+    }
+   ],
+   "action": {
+    "labelKey": "cc.take",
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "steps_taken",
+      "value": true
+     },
+     {
+      "op": "give",
+      "item": "votive_money"
+     },
+     {
+      "op": "sound",
+      "sound": "paper"
+     }
+    ]
+   }
+  },
+  "clock": {
+   "kind": "look",
+   "titleKey": "c1.cc.clock.title",
+   "placeKey": "c1.cc.clock.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "bg/petition_table.jpg",
+       "w": 300,
+       "h": 375,
+       "pos": "84% 40%"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.clock.n1",
+      "c1.cc.clock.n2"
+     ],
+     "sayKey": "c1.court.clock.look"
+    }
+   ]
+  },
+  "clock_zero": {
+   "kind": "look",
+   "titleKey": "c1.cc.clock.title",
+   "placeKey": "c1.cc.clock.place0",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "bg/petition_table.jpg",
+       "w": 300,
+       "h": 375,
+       "pos": "84% 40%"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.clock.n0",
+      "c1.cc.clock.n2"
+     ],
+     "sayKey": "c1.court.clock.zero"
+    }
+   ]
+  },
+  "mourning": {
+   "kind": "look",
+   "titleKey": "c1.cc.mourn.title",
+   "placeKey": "c1.cc.mourn.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/mourning_altar.jpg",
+       "w": 600,
+       "h": 384,
+       "altKey": "c1.cc.mourn.alt"
+      }
+     ],
+     "notesKeys": [
+      "c1.altar_vong.02",
+      "c1.cc.mourn.n2"
+     ],
+     "sayKey": "c1.altar_vong.01"
+    }
+   ],
+   "logKey": "c1.note.mourn",
+   "action": {
+    "labelKey": "c1.cc.mourn.light",
+    "requires": {
+     "all": [
+      {
+       "flag": "incense_done"
+      },
+      {
+       "not": {
+        "flag": "lit_ba"
+       }
+      }
+     ]
+    },
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "lit_ba",
+      "value": true
+     },
+     {
+      "op": "note",
+      "text": "c1.note.lit_ba"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.altar_vong.light"
+       }
+      ]
+     }
+    ],
+    "sound": "bell"
+   }
+  },
+  "mourning_after": {
+   "kind": "look",
+   "titleKey": "c1.cc.mourn.title",
+   "placeKey": "c1.cc.mourn.place2",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/mourning_altar_fallen.jpg",
+       "w": 600,
+       "h": 384,
+       "altKey": "c1.cc.mourn.alt2"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.mourn.n4"
+     ],
+     "sayKey": "c1.altar_vong.after_mirror"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.mourn.light",
+    "requires": {
+     "all": [
+      {
+       "flag": "incense_done"
+      },
+      {
+       "not": {
+        "flag": "lit_ba"
+       }
+      }
+     ]
+    },
+    "actions": [
+     {
+      "op": "setFlag",
+      "flag": "lit_ba",
+      "value": true
+     },
+     {
+      "op": "note",
+      "text": "c1.note.lit_ba"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.altar_vong.light"
+       }
+      ]
+     }
+    ],
+    "sound": "bell"
+   }
+  },
+  "toolbox": {
+   "kind": "take",
+   "titleKey": "c1.cc.toolbox.title",
+   "placeKey": "c1.cc.toolbox.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/toolbox.jpg",
+       "w": 620,
+       "h": 349,
+       "altKey": "c1.cc.toolbox.alt"
+      }
+     ],
+     "notesKeys": [
+      "c1.cc.toolbox.n1",
+      "c1.cc.toolbox.n2"
+     ],
+     "sayKey": "c1.toolbox.01"
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.toolbox.take",
+    "requires": {
+     "all": [
+      {
+       "lacks": "batteries"
+      },
+      {
+       "not": {
+        "flag": "radio_powered"
+       }
+      }
+     ]
+    },
+    "actions": [
+     {
+      "op": "give",
+      "item": "batteries"
+     },
+     {
+      "op": "sound",
+      "sound": "click"
+     },
+     {
+      "op": "dialogue",
+      "lines": [
+       {
+        "text": "c1.toolbox.02",
+        "speaker": "sp.minh"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

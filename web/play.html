@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Hình Nhân</title>
+  <meta name="description" content="Hình Nhân — a Vietnamese folk-horror point-and-click puzzle adventure." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Be+Vietnam+Pro:wght@300;400;500;700&family=Patrick+Hand&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="scene-layer"></canvas>
+      <canvas id="fx-layer"></canvas>
+      <div id="ui-layer"></div>
+    </div>
+  </div>
+  <!-- One quiet live region for screen readers: the name of each scene entered. -->
+  <div id="sr-live" class="vh" aria-live="polite"></div>
+  <!-- Phones held upright: the 16:9 stage would be a thin strip, so ask to turn the phone. -->
+  <div id="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+    <svg aria-hidden="true" width="72" height="72" viewBox="0 0 64 64" fill="none" stroke="#d9b56a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="24" height="40" rx="3"/><path d="M28 42h8"/><path d="M50 30a18 18 0 0 1-18 18" /><path d="M46 50l-4-2 2-4"/></svg>
+    <p id="rotate-title">Xoay ngang màn hình để chơi</p>
+    <p class="en">Turn your phone sideways to play</p>
+    <button type="button" id="rotate-dismiss">Vẫn chơi dọc · Play anyway</button>
+  </div>
+  <script>
+    document.getElementById("rotate-dismiss").addEventListener("click", function () {
+      document.documentElement.classList.add("rotate-ok");
+    });
+  </script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+Hình Nhân — Chương 1: Đám cưới giấy
+ · 
+Tổng quan
+Hình Nhân là game giải đố kinh dị điểm-và-chạm, lấy chất liệu tín ngưỡng dân gian Việt. Chương 1 là demo chơi trong 40–50 phút: 7 khu vực, 12 câu đố, 14 vật phẩm (bản 2, xem mục bên dưới).
+Mục
+ | Nội dung
+ | 
+Thể loại
+ | Puzzle adventure kinh dị, góc nhìn 2D cố định, điểm-và-chạm
+ | 
+Hook
+ | Hình nhân thế mạng bà nội làm cho bạn 20 năm trước chưa bao giờ được đốt. Có thứ dưới ao làng vẫn đang chờ nhận phần của mình.
+ | 
+Khác Paper Bride ở đâu
+ | Cốt lõi là tục hình nhân thế mạng và ma da của Việt Nam, không phải minh hôn kiểu Trung Quốc. Câu đố đều rút từ đời sống làng Bắc Bộ.
+ | 
+Nền tảng
+ | PC (Steam) trước, mobile sau. Cùng một bản Godot xuất ra cả hai.
+ | 
+Ngôn ngữ
+ | Tiếng Việt và tiếng Anh ngay từ demo
+ | 
+Mô hình bán
+ | Chương 1 miễn phí làm demo, các chương sau bán trọn gói
+ | 
+Bối cảnh & nhân vật
+Truyện diễn ra năm 1998 ở làng Vạn (làng hư cấu). Đây là làng nghề hàng mã ven sông ở đồng bằng Bắc Bộ, mùa nước lớn, sát rằm tháng Bảy. Chọn thập niên 90 vì có đài cassette, đèn dầu, điện hay mất: vừa hoài niệm vừa dễ tạo không khí.
+Nhân vật
+ | Vai trò
+ | 
+Minh, 25 tuổi
+ | Nhân vật chính, sống ở Hà Nội, bỏ làng từ nhỏ. Nhận được thư bà nội gọi về, nhưng thư đến sau khi bà mất ba ngày.
+ | 
+Bà nội
+ | Nghệ nhân hàng mã giỏi nhất làng, đã mất. Xuất hiện qua thư, băng cassette và ký ức. Người giữ bí mật.
+ | 
+Cô Thắm
+ | Cô gái chết đuối ở ao làng năm 1978, thành ma da. Mối đe dọa chính, nhưng có nỗi oan riêng.
+ | 
+Ông lái đò
+ | Người dẫn đường, nói chuyện nửa đùa nửa thật. Người chơi nghi ông không còn sống.
+ | 
+Thầy cúng Độ
+ | Thầy pháp trong làng. Biết chuyện cũ nhưng giấu. Chương 1 chỉ nhắc tên, chương 2 mới gặp.
+ | 
+Bí mật gốc (người chơi chỉ biết dần qua các chương): năm 6 tuổi Minh suýt chết đuối ở ao làng. Bà nội lập đàn thế mạng, hứa với cô Thắm một "chú rể giấy" mang tên tuổi của Minh để đổi mạng cháu. Nhưng bà không nỡ đốt, lặng lẽ giấu hình nhân đi. Lời hứa chưa trả, và giờ bà đã mất.
+Cốt truyện chương 1
+Chương 1 đi từ lúc Minh về làng đến lúc anh phát hiện hình nhân mang tên mình, và kết bằng một lần đốt thất bại.
+Mở đầu: Bến đò lúc chạng vạng. Minh đọc lá thư cuối của bà: "Về trước rằm. Đừng đi qua ao." Ông lái đò chở anh qua sông và đòi "tiền đò", nhưng lại nhận tiền âm phủ chứ không lấy tiền thật.
+Nhà bà nội. Cổng khóa, đèn dầu còn ấm dù nhà không ai ở. Trên bàn thờ, bài vị bị xếp sai thứ tự. Có ai đó đã vào đây.
+Xưởng hàng mã. Hàng chục hình nhân dở dang. Mỗi lần Minh quay lưng, một con đổi vị trí. Anh tìm thấy cuốn sổ mẫu của bà, có một trang bị xé.
+Buồng bà. Băng cassette ghi giọng bà kể lại "đêm thất tịch 1979". Ngăn kéo khóa theo 12 con giáp giữ trang sổ bị xé: bản vẽ một "chú rể giấy", ghi tên và ngày sinh của Minh.
+Giếng sau nhà. Dưới đáy giếng, Minh thấy hình nhân thật, ướt sũng nhưng không nát. Mặt nước phản chiếu một cô gái đứng sau lưng anh.
+Cao trào: sân đình, giờ Tý. Minh viết sớ, đốt hình nhân để "trả nợ thay bà". Lửa bắt vào nhưng hình nhân không cháy. Nó quay đầu nhìn anh, và từ phía ao vang lên tiếng kèn đám cưới.
+Chương 1 kết thúc ở câu hỏi: vì sao không đốt được? Chương 2 trả lời: sớ phải do người lập lời hứa (bà) ký, nên Minh phải tìm thầy Độ.
+Bản đồ các khu
+Nửa đầu chương đi theo một đường thẳng để dạy cách chơi. Nửa sau cho người chơi tự chọn thứ tự, để họ đỡ bị kẹt một chỗ.
+Chương 1 bản 2 — sửa theo buổi chơi thử
+Bản chơi thử đầu tiên chỉ mất 10–15 phút và được chấm khoảng 5/10. Người chơi thích ý tưởng, lá thư, chiếc lược ướt và câu kết, nhưng chỉ ra năm vấn đề. Bản 2 sửa từng vấn đề như sau.
+Vấn đề khi chơi thử
+ | Cách sửa trong bản 2
+ | 
+Đáp án ghi sẵn trong đề (mã khóa, thứ tự khung, năm sinh trong tủ)
+ | Ô câu đố chỉ nói phải làm gì, không nói đáp án. Mọi dữ kiện nằm rải trong cảnh, trong đồ vật và trong sổ ghi chép. Người chơi phải tự gom và suy ra.
+ | 
+Thiếu manh mối ở câu ngũ hành và câu bài vị
+ | Cuộn giấy trong xưởng có thẻ ghi hành; bảng nạp âm giấu sau một hình nhân. Gia phả có hình vẽ tay của ông chỉ rõ đứng ở đâu thì "tả" là bên nào.
+ | 
+Ngắn, đi một đường thẳng
+ | 12 câu đố, 7 cảnh. Sau gian thờ, xưởng và buồng bà mở cùng lúc và cần đồ của nhau. Mỗi cảnh 5–7 điểm bấm, có cả điểm chỉ để kể chuyện. Mục tiêu 40–50 phút.
+ | 
+Vật phẩm chỉ để ngắm
+ | Món nào cũng phải cầm lên dùng vào ít nhất một chỗ (bảng Vật phẩm bên dưới).
+ | 
+Chưa đủ sợ
+ | 8 khoảnh khắc sợ có điều kiện kích hoạt cụ thể, 2 trong số đó là hù bất ngờ. Mỗi cảnh có tranh nền riêng (đã đủ 7 tranh). Có danh sách âm thanh cho từng cảnh.
+ | 
+Luồng chơi
+Bến đò → Gốc đa → Cổng nhà bà → Gian thờ: đoạn mở đầu đi thẳng, dạy cách nhặt đồ, cầm đồ để dùng và tra sổ.
+Thắp hương xong thì Xưởng hàng mã và Buồng bà cùng mở. Hai nơi này cần đồ của nhau: khung trong xưởng cần đèn dầu ở buồng bà; tủ 12 ngăn ở buồng cần gia phả và lịch vạn niên; đài trong buồng bà hết pin, pin lấy từ đèn pin trong hộp đồ nghề ở đầu bàn dán trong xưởng.
+Mỗi nơi trả về một nửa trang sổ bị xé. Ghép hai nửa mới đọc được tên, tuổi người được thế và câu "Nó ở dưới giếng".
+Giếng sau nhà (cần đèn) → Sân đình → đốt không cháy, hết chương.
+12 câu đố
+#
+ | Khu
+ | Câu đố
+ | Người chơi phải tự tìm
+ | Lời giải
+ | 
+1
+ | Bến đò
+ | Tiền đò
+ | 3 tờ vàng mã giấu ở ba chỗ: dưới đèn lồng trên cầu tre, dưới hòn đá đường lên bến, trong tay áo hình nhân (phải bấm nó hai lần)
+ | Cầm 3 tờ, bấm con đò
+ | 
+2
+ | Cổng nhà
+ | Khóa 4 số
+ | Ô khóa chỉ ghi "ngày · tháng". Thư bà nói mã là ngày giỗ ông. Bia ông ở gốc đa ghi ngày dương 24/4/1985. Người chơi tự lật lịch vạn niên tìm ngày âm.
+ | 0503 (mùng 5 tháng Ba)
+ | 
+3
+ | Gian thờ
+ | Xếp 5 bài vị
+ | Bài vị chỉ có tên. Đời và nam nữ phải tra gia phả trong hòm gỗ; trang đầu gia phả có hình vẽ tay của ông: "đứng nhìn vào, bên tả là tay phải con".
+ | Lụa, Gái, Khang, Lộc, Đức
+ | 
+4
+ | Gian thờ
+ | Thắp hương
+ | Thư bà: "ba nén ở bát trước ảnh ông bà". Ảnh ông đặt ngay sau bát nhỏ bên phải (đúng phía tả của bàn thờ), không phải bát giữa. Hương nằm trong ngăn kéo, chỉ mở khi bài vị đúng.
+ | 3 nén, bát nhỏ bên phải trước ảnh ông. Dưới bát có chìa khóa buồng bà
+ | 
+5
+ | Xưởng
+ | Dựng khung
+ | Trang khung trong sổ mẫu bị xé. Cầm đèn dầu (lấy ở buồng bà) chiếu vào hình nhân mẫu, bóng trên vách là hình khung đúng. Không có tên hay thứ tự các phần.
+ | Xoay 4 phần cho khớp bóng
+ | 
+6
+ | Xưởng
+ | Dán giấy
+ | Quy tắc trong sổ mẫu; tuổi Minh trong gia phả; bảng nạp âm giấu sau hình nhân áo xanh (phải dời nó); màu của từng hành ghi trên thẻ của 5 cuộn giấy
+ | Mũ đen, áo xanh, đai đỏ. Thưởng nửa trên trang sổ xé
+ | 
+7
+ | Buồng bà
+ | Băng cassette
+ | Đài hết pin: sang xưởng lấy pin từ đèn pin trong hộp đồ nghề rồi lắp vào. Bìa băng ghi "Đoạn 1: 000 · Đoạn 2: 107 · Đoạn 3: ???". Nghe đoạn 2, bà đọc số đếm của đoạn 3 lẫn trong câu chuyện. Không còn thanh dò sóng.
+ | Tua đến 214 rồi phát
+ | 
+8
+ | Buồng bà
+ | Tủ 12 ngăn
+ | Ngăn chỉ khắc hình con vật, không có chữ, không hiện năm sinh. Năm sinh lấy từ gia phả; bảng can chi in sau bìa lịch vạn niên. Bẫy: ngăn Ngọ ướt (người bị cạo tên).
+ | Tuất, Dần, Tý, Thân, Sửu. Thưởng nửa dưới trang sổ xé
+ | 
+9
+ | Buồng bà
+ | Gương và lược (mới)
+ | Sau đoạn băng, chiếc lược ướt hiện trong túi. Dùng lược lên gương soi: Thắm hiện trong gương, viết ngược chữ 子 (Tý) lên mặt kính mờ hơi nước rồi chỉ tay ra cửa sổ
+ | Ghi "giờ Tý" vào sổ; mở điểm bấm bậu cửa sổ
+ | 
+10
+ | Giếng
+ | Soi giếng
+ | Trên bậu cửa sổ buồng bà có vết dao khắc chéo, bà ghi "cầm đèn đúng góc này". Xoay đèn cho trùng vết khắc (đã vẽ lại trong sổ). Rồi rắc muối gạo quanh miệng giếng trước khi kéo dây, nếu không có tay kéo ngược dây xuống.
+ | Góc khoảng 120°; muối gạo rồi kéo. Nhận hình nhân ướt
+ | 
+11
+ | Sân đình
+ | Viết sớ
+ | Sáu cột chữ: họ tên, can (10), chi (12), mệnh (5), ngày âm, giờ (12 giờ can chi), cùng đồng hồ quả lắc. Ngày âm phải tra lịch (số nhỏ dưới ô 2/9) hoặc tính từ "còn ba đêm nữa là Rằm". Dữ kiện lấy từ trang sổ ghép và chữ trên gương
+ | Phạm Văn Minh, Quý Sửu, Mộc, 12 tháng Bảy, giờ Tý, 00:00
+ | 
+12
+ | Sân đình
+ | Lễ đốt
+ | Kéo vào lư đồng: hình nhân, lá sớ, tờ vàng mã thứ tư (nhặt ở bậc thềm đình), rồi châm bằng đèn dầu
+ | Đốt không cháy, hết chương
+ | 
+Gợi ý bằng hương giữ nguyên ba mức, nhưng mức 1 và 2 chỉ chỉ chỗ có manh mối ("xem lại sau bìa lịch"), mức 3 mới nói đáp án. Tối đa 6 nén. Gợi ý cho bước ghép trang sổ và lễ đốt không tốn hương.
+Vật phẩm và cách dùng
+Tất cả 14 món đã có hình vẽ (pin đèn thêm ngày 1/12). Món nào cũng dùng được, không món nào chỉ để ngắm.
+Món
+ | Lấy ở đâu
+ | Dùng vào đâu
+ | 
+Thư của bà
+ | Có sẵn
+ | Đọc lại để lấy manh mối câu 2, 4
+ | 
+Tiền vàng mã ×4
+ | Bến đò (3), bậc thềm đình (1)
+ | Trả đò; đốt trong lễ
+ | 
+Lịch vạn niên
+ | Hốc cây đa
+ | Tra ngày âm (câu 2); bảng can chi sau bìa (câu 8)
+ | 
+Nén hương
+ | Ngăn kéo bàn thờ
+ | Thắp (câu 4); hỏi bà lấy gợi ý
+ | 
+Chìa khóa đồng
+ | Dưới bát hương
+ | Mở buồng bà
+ | 
+Đèn dầu
+ | Bàn buồng bà
+ | Chiếu bóng khung (câu 5); vào sân sau; soi giếng (câu 10); châm lửa (câu 12)
+ | 
+Băng cassette
+ | Trên gối bà
+ | Lắp vào đài (câu 7)
+ | 
+Lược sừng ướt (kỷ vật I)
+ | Tự xuất hiện sau đoạn băng
+ | Chải lên gương (câu 9)
+ | 
+Sổ mẫu của bà
+ | Bàn xưởng
+ | Đọc quy tắc dán giấy; ghép hai nửa trang xé vào chỗ bị xé
+ | 
+Trang sổ bị xé (2 nửa)
+ | Câu 6 và câu 8
+ | Ghép lại trong túi, lấy dữ kiện câu 11
+ | 
+Muối gạo
+ | Hũ trong buồng bà
+ | Rắc miệng giếng (câu 10); rắc ngưỡng xưởng để hình nhân áo đỏ thôi tiến lại
+ | 
+Hình nhân ướt
+ | Đáy giếng
+ | Đốt (câu 12)
+ | 
+Lá sớ
+ | Bàn ở sân đình
+ | Viết (câu 11) rồi đốt (câu 12)
+ | 
+Nỗi sợ theo nhịp
+#
+ | Lúc nào xảy ra
+ | Chuyện gì xảy ra
+ | Loại
+ | 
+1
+ | Trả đò xong, nhìn lại bến
+ | Hình nhân đã quay mặt theo Minh
+ | Rợn nhẹ
+ | 
+2
+ | Thắp hương xong, bấm ảnh thờ
+ | Sau vai ông có cô gái tóc ướt
+ | Rợn nhẹ
+ | 
+3
+ | Mỗi lần vào lại xưởng
+ | Hình nhân áo đỏ tiến thêm một bước, đến lần thứ ba đứng ngay cửa; rắc muối gạo thì dừng
+ | Căng dần
+ | 
+4
+ | Phát đoạn băng 3
+ | Giọng bà hỏi "Cháu về rồi đấy à, Minh?" rồi lược ướt hiện trong túi
+ | Rợn
+ | 
+5
+ | Chải lược lên gương
+ | Thắm hiện trong gương, áp sát mặt kính
+ | Hù bất ngờ 1/2
+ | 
+6
+ | Ở buồng bà quá 3 phút sau khi có lược
+ | Đèn vụt tắt, tiếng giấy sột soạt đến gần; bấm thật nhanh để thắp lại
+ | Căng
+ | 
+7
+ | Soi đúng góc giếng
+ | Bóng Minh đội khăn xếp chú rể; tiếng "Anh về rồi" ngay sau lưng
+ | Hù bất ngờ 2/2
+ | 
+8
+ | Đốt không cháy
+ | Hình nhân quay đầu, kèn đám cưới từ phía ao
+ | Cao trào
+ | 
+Chế độ giảm hù tắt hai cú hù bất ngờ và bỏ đếm giờ ở nỗi sợ số 6.
+Thời lượng dự kiến
+Đoạn
+ | Phút
+ | 
+Bến đò, gốc đa, cổng
+ | 8–10
+ | 
+Gian thờ
+ | 7–8
+ | 
+Xưởng và buồng bà (song song)
+ | 18–22
+ | 
+Giếng
+ | 4–5
+ | 
+Sân đình và cảnh kết
+ | 5
+ | 
+Tổng
+ | 42–50
+ | 
+Art, âm thanh và cách gây sợ
+Game gây sợ bằng sự bất thường nhỏ lặp lại, không dựa vào jumpscare. Cả chương 1 chỉ có tối đa 2 jumpscare, để dành cho giếng và đoạn kết.
+Art
+Phong cách tranh Đông Hồ pha u ám: nét viền đen dày, nền giấy điệp, màu phẳng.
+Bảng màu chỉ có đỏ son, vàng hàng mã, chàm, nâu đất. Màu tươi chỉ xuất hiện trên đồ hàng mã, nên càng nhìn càng nghịch.
+Nhân vật vẽ 2D, cử động bằng cut-out (xoay khớp) kiểu rối giấy. Vừa rẻ vừa hợp chủ đề hình nhân.
+Ánh sáng: đèn dầu là nguồn sáng chính, tạo vùng tối rõ để giấu đồ.
+Âm thanh
+Tiếng mõ, tiếng giấy sột soạt, nước vỗ bờ ao, tiếng ếch.
+Một đoạn hát chầu văn bị làm chậm và méo, xuất hiện mỗi khi cô Thắm ở gần.
+Kèn đám cưới là âm thanh báo hiệu, chỉ dùng ở cao trào.
+Các "khoảnh khắc lạnh gáy" đã định sẵn
+Hình nhân đổi vị trí hoặc hướng mặt giữa hai lần vào phòng.
+Ảnh thờ trên bàn thờ bỗng có thêm một người đứng sau.
+Giọng bà trên băng nói tên Minh, dù băng ghi từ trước khi anh về.
+Inventory có thêm một món mà người chơi chưa từng nhặt: một chiếc lược ướt.
+Kỹ thuật, scope và bước tiếp theo
+Code chỉ chiếm khoảng 30% công sức, phần lớn còn lại là art và viết câu đố. Ước tính demo chương 1 mất 8–10 tuần nếu làm buổi tối và cuối tuần.
+Phần
+ | Công cụ
+ | Ghi chú
+ | 
+Engine
+ | Godot 4
+ | Xuất PC, Android, iOS từ cùng dự án
+ | 
+Hội thoại
+ | Dialogic 2
+ | Viết thoại song ngữ Việt–Anh
+ | 
+Trạng thái game
+ | Một file JSON chứa cờ (flag) và inventory
+ | Lưu game chỉ là ghi file này ra
+ | 
+Câu đố
+ | Mỗi câu một scene riêng
+ | Vibe code từng câu, test độc lập
+ | 
+Art
+ | ComfyUI + LoRA phong cách Đông Hồ, chỉnh tay
+ | Khóa phong cách trước khi vẽ hàng loạt
+ | 
+Âm thanh
+ | Thư viện SFX miễn phí + tự thu
+ | Chầu văn phải dùng bản có quyền hoặc tự thu
+ | 
+Các bước
+Tuần 1: dựng khung point-and-click (đổi cảnh, nhặt đồ, inventory, cờ) với art tạm hình khối
+Tuần 2: làm câu đố 1–4 với art tạm, chơi thử xem có vui không
+Tuần 3: khóa phong cách art bằng 1 cảnh hoàn chỉnh (gian thờ)
+Tuần 4–7: câu đố 5–10, art 5 khu còn lại, âm thanh
+Tuần 8: cho 5–10 người chơi thử, ghi lại chỗ họ kẹt
+Tuần 9–10: sửa, bản dịch tiếng Anh, lên trang Steam để lấy wishlist
+Câu hỏi mở: chọn mobile hay PC làm nền tảng chính sẽ quyết định kích thước vùng chạm và bố cục UI.
+Âm thanh chương 1 — model đề xuất
+Danh sách model chung nằm trong Game Bible (mục Âm thanh). Áp vào chương 1:
+Cue
+ | Model
+ | Ghi chú
+ | 
+Nền bến đò, gốc đa, sân đình
+ | ACE-Step 1.5 (ComfyUI)
+ | Vòng lặp 60–90 giây, tiếng ve + gió + đàn bầu rất xa
+ | 
+Ổ khóa số, lật lịch, tời giếng, cửa, giấy, lửa
+ | Stable Audio Open 1.0 (ComfyUI)
+ | Mỗi tiếng 3–4 biến thể để không lặp
+ | 
+Jumpscare 1 (gương & lược), jumpscare 2 (hình nhân quay đầu khi lửa bén)
+ | HunyuanVideo-Foley hoặc MMAudio
+ | Sinh theo clip animation; có bản nhẹ cho chế độ giảm dọa
+ | 
+Giọng bà trong băng cassette (phần 1–2)
+ | VieNeu-TTS, giọng nữ Bắc lớn tuổi
+ | Xử lý thêm như băng cũ: lọc dải, wow/flutter, rè
+ | 
+Lời thoại Minh, ông lái đò
+ | VieNeu-TTS
+ | Minh giọng Bắc nam trẻ; ông lái đò giọng trầm
+ | 
+Rà soát chi tiết & cận cảnh (28/11)
+Sau buổi chơi thử thứ hai: bấm vào lịch treo tường chỉ hiện một câu thoại, không thấy tờ lịch. Mục này chốt lại cách mọi điểm bấm phản hồi, mốc thời gian và các chỗ lệch nhau giữa thư, gia phả, tranh và câu đố. UI tương ứng nằm ở trang Ch.I của canvas (các bảng "CC ·" và "00 · Quy tắc").
+Học từ game khác
+Game
+ | Họ làm gì
+ | Áp vào Hình Nhân
+ | 
+The Room (Fireproof)
+ | Vật trong cận cảnh có trọng lượng và quán tính khi xoay, kéo; giải xong có phản hồi ngay
+ | Cận cảnh là một lớp riêng, vật phóng to giữa màn hình, có nút Lật và điểm bấm con; giải xong có tiếng và hiệu ứng
+ | 
+Rusty Lake
+ | Bị chê vì bấm-xem, bấm-nhặt, kéo-thả trông giống nhau, không biết vật nào làm gì
+ | Bốn loại điểm bấm có nhãn và màu riêng: XEM, NHẶT, DÙNG ĐỒ, ĐI
+ | 
+Paper Bride
+ | Câu đố lấy từ tục lệ dân gian; điểm yếu hay bị nhắc là bản dịch cứng
+ | Mọi dữ kiện câu đố là đồ vật thật của làng (lịch vạn niên, gia phả, bài vị); viết thoại tiếng Anh riêng, không dịch máy
+ | 
+Thiết kế point-and-click nói chung
+ | Mỗi cú bấm phải có phản hồi đọc được; manh mối nằm trong lúc xem đồ vật; gợi ý theo bậc
+ | Không cú bấm nào "im lặng"; dữ kiện tự ghi vào sổ; gợi ý bằng hương: chỉ chỗ trước, đáp án sau
+ | 
+Quy tắc điểm bấm
+Bấm gì cũng có phản hồi: XEM mở cận cảnh, NHẶT cho đồ bay vào túi, DÙNG sai đồ thì Minh nói vì sao không được.
+Manh mối luôn có hình: ngày tháng, chữ, sơ đồ phải nhìn thấy trên vật. Thoại chỉ là cảm nghĩ, không thay cho hình.
+Cận cảnh làm mờ cảnh nền; vật có mặt sau hoặc trang khác thì có nút Lật.
+Gặp dữ kiện cần cho câu đố thì hiện "✎ Đã ghi vào sổ"; trong sổ có ảnh thu nhỏ để mở lại cận cảnh.
+Không in đáp án. Cận cảnh chỉ cho dữ kiện để người chơi tự ghép.
+Điểm đã xem mờ vòng sáng; vật đổi trạng thái (hình nhân có mắt, ảnh có người) thì vòng sáng nhấp nháy lại một lần.
+Mốc thời gian chốt
+Mốc
+ | Âm lịch 1998 (Mậu Dần)
+ | Dương lịch
+ | 
+Bà mất
+ | Đêm 7/7, Thất tịch
+ | Thứ Sáu 28/8/1998
+ | 
+Thư đến tay Minh
+ | 10/7
+ | Thứ Hai 31/8 (dấu bưu điện 26/8)
+ | 
+Đêm chương 1
+ | 12/7
+ | Thứ Tư 2/9 (Quốc khánh)
+ | 
+Rằm, hẹn trả lễ
+ | 15/7
+ | Thứ Bảy 5/9
+ | 
+Năm Minh suýt chết đuối
+ | Thất tịch 1979
+ | —
+ | 
+Giỗ ông
+ | 5/3 âm
+ | Ông mất 24/4/1985
+ | 
+Giờ trên HUD: bến đò 19:05, gốc đa 19:20, cổng 19:30, gian thờ 19:45–20:10, xưởng và buồng bà 20:40–22:20, giếng 22:40, sân đình 23:40, đốt lúc 00:00.
+Cận cảnh từng điểm bấm
+Khu
+ | Điểm bấm
+ | Loại
+ | Bấm vào thấy gì
+ | Dữ kiện ghi vào sổ
+ | 
+Túi đồ
+ | Lá thư
+ | Xem
+ | Thư tay của bà, có mặt sau
+ | Mã cổng = ngày giỗ ông; lịch ở hốc cây đa; 3 nén ở bát trước ảnh ông
+ | 
+Bến đò
+ | Đèn lồng trên cầu tre
+ | Nhặt
+ | Đèn đỏ, tờ vàng mã kẹp dưới đáy
+ | Tiền đò 1/3
+ | 
+Bến đò
+ | Hòn đá đường lên bến
+ | Nhặt
+ | Đẩy đá, có tờ vàng mã
+ | Tiền đò 2/3
+ | 
+Bến đò
+ | Hình nhân trong rặng tre
+ | Xem → Nhặt
+ | Lần 1 chỉ nhìn; lần 2 thò tay vào tay áo. Từ đó nó luôn quay mặt theo Minh
+ | Tiền đò 3/3
+ | 
+Bến đò
+ | Mặt ao
+ | Xem
+ | Mặt ao, chỗ trăng soi như có người đứng
+ | —
+ | 
+Gốc đa
+ | Mộ ông
+ | Xem
+ | Mộ xây, bia đá khắc tên, năm sinh, ngày mất dương lịch; nén hương còn đỏ
+ | Ông mất 24/4/1985 (dương)
+ | 
+Gốc đa
+ | Hốc cây
+ | Nhặt
+ | Cuốn lịch vạn niên bìa đỏ, chữ bà "Cho thằng Minh"
+ | Có lịch vạn niên
+ | 
+Gốc đa
+ | Hai xe đạp
+ | Xem
+ | Hai chiếc Phượng Hoàng, yên còn ấm
+ | — (gài chương 2)
+ | 
+Túi đồ
+ | Lịch vạn niên
+ | Xem
+ | Trang tháng theo năm; số nhỏ là ngày âm, mùng 1 in đỏ
+ | Tự tra 24/4/1985
+ | 
+Túi đồ
+ | Bìa sau lịch vạn niên
+ | Xem
+ | Bảng 12 con giáp: chữ Hán, tên, con vật, các năm
+ | Bảng can chi
+ | 
+Gian thờ
+ | Hòm gỗ của ông
+ | Xem
+ | Gia phả hai trang: hình ông vẽ "tả là tay phải con" và danh sách 5 đời, một dòng đời 4 bị cạo
+ | Quy tắc tả/hữu; năm sinh từng người
+ | 
+Gian thờ
+ | Ngăn kéo bàn thờ
+ | Nhặt
+ | Kẹt đến khi bài vị đúng; bó hương trầm
+ | Có hương
+ | 
+Gian thờ
+ | Ảnh thờ ông
+ | Xem
+ | Ảnh ông sau bát nhỏ bên phải; sau khi thắp hương, lần bấm đầu có cô gái tóc ướt sau vai
+ | —
+ | 
+Gian thờ
+ | Hình nhân dở
+ | Xem
+ | Lúc đầu mặt chưa vẽ mắt; sau khi thắp hương đã có mắt
+ | —
+ | 
+Xưởng
+ | Sổ mẫu
+ | Xem
+ | Ba trang: khung 4 phần, quy tắc màu và vòng tương sinh, trang 13 bị xé
+ | Quy tắc khung, quy tắc màu
+ | 
+Xưởng
+ | Hình nhân áo xanh
+ | Xem
+ | Dời ra, sau lưng kẹp bảng nạp âm chép các tuổi trong nhà
+ | Bảng nạp âm
+ | 
+Xưởng
+ | Hình nhân áo đỏ
+ | Xem
+ | Mỗi lần vào lại đứng gần cửa hơn; rắc muối gạo thì thôi
+ | —
+ | 
+Buồng bà
+ | Lịch treo tường
+ | Xem
+ | Lịch tháng 8/1998, bà gạch đến 27; 28 (7/7 âm, Thất tịch) không gạch; ô 5/9 (Rằm) khoanh đỏ, chữ bà "Rằm — trả lễ, giờ Tý"; nút lật sang tháng 9
+ | Bà mất đêm Thất tịch; hẹn Rằm, giờ Tý
+ | 
+Buồng bà
+ | Băng cassette trên gối
+ | Nhặt
+ | Vỏ băng: "Đoạn 1 · 000, Đoạn 2 · 107, Đoạn 3 · ???"
+ | Số đếm đoạn 1, 2
+ | 
+Buồng bà
+ | Hũ muối gạo
+ | Nhặt
+ | Bát muối trộn gạo dưới gầm bàn
+ | Có muối gạo
+ | 
+Buồng bà
+ | Ngăn Ngọ (bẫy)
+ | Xem
+ | Ngăn đọng nước, khăn tay thêu sen, góc chữ bị bùn che; tính là một lần sai
+ | Có người tuổi Ngọ bị cạo khỏi gia phả
+ | 
+Buồng bà
+ | Bậu cửa sổ
+ | Xem
+ | Vết dao khắc chéo, chữ bà "Cầm đèn đúng góc này mà soi giếng"; chỉ mở sau cảnh gương
+ | Góc vết dao (vẽ lại trong sổ)
+ | 
+Giếng
+ | Chum nước
+ | Xem
+ | Mặt nước gợn, vết bàn tay ướt trên miệng chum
+ | —
+ | 
+Sân đình
+ | Bậc thềm
+ | Nhặt
+ | Tờ vàng mã mắc ở khe gạch, không ướt
+ | Vàng mã 4/4
+ | 
+Chỗ lệch đã sửa
+Chỗ lệch
+ | Đã chốt
+ | 
+HUD ghi "đêm 14 tháng Bảy", 22:41 ở bến đò, trong khi lời kết nói "còn ba đêm nữa là Rằm"
+ | Đêm 12/7 âm; giờ HUD theo bảng mốc thời gian ở trên
+ | 
+Tranh gốc đa đang là hoàng hôn rực, sau cảnh bến đò đã tối
+ | Tạm chỉnh màu thành đêm trên UI; cần vẽ lại tranh gốc đa bản đêm
+ | 
+Thư bà (bản UI) không nói lịch ở đâu, không nói mã khóa; bản Godot ghi "bát giữa"
+ | Thư bản 2: mã cổng là ngày giỗ ông, lịch ở hốc cây đa, 3 nén ở bát trước ảnh ông
+ | 
+UI gốc đa ghi "lịch bloc lấy ở quán nước"
+ | Lịch vạn niên, lấy ở hốc cây đa
+ | 
+Tra lịch vẽ thành lịch bloc lật từng tờ
+ | Lịch vạn niên dạng sách, chọn năm, tháng, đọc số âm nhỏ
+ | 
+Bài vị trên UI chỉ có 2 cái và ghi "tả là tay trái người đứng lễ"
+ | 5 bài vị như tranh và gia phả; tả là tay phải người đứng nhìn vào
+ | 
+Gia phả trên UI tủ 12 ngăn ghi "Lê Thị Nhàn"
+ | Trần Thị Nhàn, đủ dòng bị cạo
+ | 
+Ngăn Ngọ ghi "vết cào"
+ | Ngăn Ngọ đọng nước (người bị cạo tên là Phạm Văn Tư, Giáp Ngọ 1954, lộ ra ở chương 3)
+ | 
+Bìa băng trên UI ghi 000–120, 121–260, bộ đếm 138
+ | Đoạn 1: 000 · Đoạn 2: 107 · Đoạn 3: ??? — nghe đoạn 2 mới biết 214
+ | 
+Bảng nạp âm có các tuổi không ai trong nhà mang
+ | Chỉ chép tuổi người nhà (kể cả Giáp Ngọ)
+ | 
+Dựng khung ghi "6 nan"
+ | 4 phần (đầu, vai–tay, thân, chân), xoay cho khớp bóng
+ | 
+Giếng: "quay tời trùng vết dao", điểm bấm bậu cửa sổ đặt ngoài sân giếng
+ | Nghiêng đèn trùng góc đã chép từ bậu cửa sổ buồng bà; rắc muối gạo rồi mới kéo
+ | 
+Sớ: bánh "Năm sinh" và "Con giáp" trùng ý
+ | Họ tên · Can · Chi · Mệnh · Giờ, cộng đồng hồ quả lắc
+ | 
+Sớ viết ở "hiên nhà"
+ | Bàn ở sân đình (có trong tranh: sớ, bút, đèn, đồng hồ)
+ | 
+Hù bất ngờ thứ hai đặt ở lễ đốt
+ | Hù 2/2 ở giếng; lễ đốt là cao trào, không hù
+ | 
+Lời ông lái đò: "Mười tám năm nay" chưa chở ai về nhà bà
+ | Sửa thành "tám năm" cho khớp lần cuối Minh về (1990)
+ | 
+Còn phải làm
+Vẽ lại tranh gốc đa bản đêm và một tranh cận cảnh riêng cho mộ ông (hiện ghép từ tranh nền).
+Bản Godot vẫn chạy câu đố bản 1, chưa có cận cảnh: cần làm lại theo mục này trước khi chơi thử lần ba.
+Cập nhật 1/12 — sau buổi chơi thử thứ ba
+Thay đổi
+ | Chi tiết
+ | UI
+ | 
+Buồng bà và xưởng cần đồ của nhau
+ | Đài trong buồng bà hết pin. Pin lấy từ đèn pin trong hộp đồ nghề ở đầu bàn dán trong xưởng. Bấm đài trước: đài báo hết pin, Minh nói "Xưởng của bà chắc có đèn pin". Có gợi ý riêng cho bước này; gợi ý "hai nơi" sửa cho khớp
+ | Buồng bà (đài hết pin), CC · Hộp đồ nghề → pin
+ | 
+Lá sớ có cột ngày âm
+ | Sớ 6 cột: họ tên · can · chi · mệnh · ngày âm · giờ. Đáp án ngày: 12 tháng Bảy. HUD chỉ ghi dương lịch 2/9/1998, lịch không ghi sẵn ngày âm trong ghi chú; người chơi tự tra (số nhỏ dưới ô 2/9) hoặc tính từ "còn ba đêm nữa là Rằm". Câu Minh đọc sớ có thêm ngày
+ | Viết sớ (6 cột)
+ | 
+Bàn thờ vong của bà
+ | Bàn nhỏ bên trái gian thờ: ảnh bà viền ruy băng đen, khăn tang, bát cơm quả trứng và đôi đũa cắm thẳng, bát hương đã tàn. Chưa đủ 100 ngày nên chưa có bài vị. Lần đầu xem được ghi vào sổ. Sau cảnh gương, đôi đũa đổ xuống chỉ về buồng bà (hù nhẹ, không tính là jumpscare)
+ | Gian thờ (điểm bấm mới), CC · Bàn thờ vong
+ | 
+Hương
+ | Tối đa 6 nén. Gợi ý ghép trang và lễ đốt miễn phí. Nút "Hỏi bà": mỗi nén cháy trong bát = 2 lượt, sáu ô quả trám là số lượt còn lại
+ | Mọi màn có HUD
+ | 
+Vật phẩm mới
+ | Pin đèn: lấy ở hộp đồ nghề trong xưởng, dùng để chạy đài (câu 7)
+ | Túi đồ
+ | 
+Tranh bàn thờ vong, icon pin và đèn pin hiện dựng bằng code để giữ chỗ; cần thay bằng tranh vẽ (ComfyUI) cho đồng bộ phong cách.
+Câu hỏi còn mở
+Cô gái tóc ướt sau vai ông trong ảnh thờ trông giống cô Lụa (bài vị nữ mất năm 15 tuổi). Có cố ý để người chơi nghi nhầm là Lụa trước khi biết là Thắm không? Chưa sửa gì phần này.

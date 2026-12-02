@@ -1,0 +1,12 @@
+{
+  "_comment": "Batch art prompts for Hình Nhân. style is prepended to every prompt. width/height default to 1280x720 for backgrounds. 'out' is written under content/assets/.",
+  "style": "Đông Hồ Vietnamese folk woodblock print style, heavy black outlines, flat mulberry-paper (giấy điệp) texture, limited palette of vermilion, votive gold, indigo and earth brown, oil-lamp lighting, deep shadows, eerie and funereal, 1998 northern Vietnamese village, cinematic 2D background, no text",
+  "negative": "modern, neon, photorealistic skin, western faces, watermark, signature, text, logo, bright cheerful colors, lowres, blurry",
+  "items": [
+    { "out": "bg/workshop.jpg", "width": 1280, "height": 720, "prompt": "interior of a paper-votive craft workshop at night, dozens of half-finished paper effigies on bamboo frames, cutting knife on a workbench, one effigy standing in deep shadow facing away" },
+    { "out": "bg/room.jpg", "width": 1280, "height": 720, "prompt": "an old grandmother's bedroom, a vintage valve radio with a cassette, a tall wooden cabinet of twelve small zodiac drawers, medicated-oil smell suggested by warm dim light, worn wooden floor" },
+    { "out": "bg/well.jpg", "width": 1280, "height": 720, "prompt": "a stone well behind a village house at midnight, reflective black water, faint reversed writing shimmering on the surface, a drowned paper effigy at the bottom, dread" },
+    { "out": "bg/yard.jpg", "width": 1280, "height": 720, "prompt": "the courtyard of a village communal house (đình) at the Hour of the Rat, a small ritual fire, a paper effigy, incense smoke, moonlit tiled roofs, a distant pond" },
+    { "out": "bg/gate.jpg", "width": 1280, "height": 720, "prompt": "the locked wooden gate of an old riverside house at night, a rusted four-digit padlock, a roadside gravestone nearby, a tea stall with a block calendar on the wall" }
+  ]
+}
