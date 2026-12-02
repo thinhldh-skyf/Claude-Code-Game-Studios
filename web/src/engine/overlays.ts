@@ -64,6 +64,9 @@ export function showVision(
         el("p", { class: "say", style: speaker ? "" : "font-style:italic;color:#e9c9b4" }, t(text)),
         el("span", { class: "adv", "aria-hidden": "true" }),
       ]));
+    } else {
+      // A picture with no caption still has to say how to go on.
+      layer.append(el("p", { class: "vision-cue" }, t("vision.continue")));
     }
     host.append(layer);
     layer.focus({ preventScroll: true });

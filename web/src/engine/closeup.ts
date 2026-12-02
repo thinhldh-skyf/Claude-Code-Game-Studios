@@ -39,7 +39,9 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
       layer.remove();
       resolve(r);
     }
-    setTimeout(() => window.addEventListener("keydown", onKey), 0);
+    // At once, not deferred: only Esc is handled, so the key that opened the close-up
+    // can't close it, and an Esc pressed while it fades in must not be lost.
+    window.addEventListener("keydown", onKey);
 
     if (opts.bg) {
       layer.append(el("div", { "aria-hidden": "true", style: `position:absolute;inset:-30px;background:url('${opts.bg}') center/cover;filter:blur(12px) brightness(.26)` }));

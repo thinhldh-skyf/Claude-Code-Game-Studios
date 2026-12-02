@@ -183,7 +183,7 @@ test("chapter 1 can be played from a new game to the ending", async ({ page }) =
     await takeFrom(page, "toolbox");
     await use(page, "lamp", "frame");
     for (let p = 0; p < C1.frameClicks.length; p++) {
-      for (let k = 0; k < C1.frameClicks[p]; k++) await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.rotate.piece", { n: p + 1 }) }).click();
+      for (let k = 0; k < C1.frameClicks[p]; k++) await puzzle(page).getByRole("button", { name: new RegExp(`^${t("puzzle.rotate.piece", { n: p + 1 })} \\(`) }).click();
     }
     await confirm(page);
     await solved(page, "frame");
@@ -198,7 +198,7 @@ test("chapter 1 can be played from a new game to the ending", async ({ page }) =
     await page.locator('.invbar .slot[data-item="page_top"]').click();
     await page.locator(".invbar").getByRole("button", { exact: true, name: t("hud.inspect") }).click();
     for (let p = 0; p < C1.pageClicks.length; p++) {
-      for (let k = 0; k < C1.pageClicks[p]; k++) await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.rotate.piece", { n: p + 1 }) }).click();
+      for (let k = 0; k < C1.pageClicks[p]; k++) await puzzle(page).getByRole("button", { name: new RegExp(`^${t("puzzle.rotate.piece", { n: p + 1 })} \\(`) }).click();
     }
     await confirm(page);
     await solved(page, "page_join");
@@ -292,4 +292,140 @@ test("every scene loads fresh and from a save, and every close-up opens", async 
 
   expect(report).toEqual([]);
   expect(errors, `page errors:\n${errors.join("\n")}`).toEqual([]);
+});
+
+// ---- phone size: nothing on the stage covers a hotspot ----
+// Regression: on a phone the enlarged inventory bar sat over hotspots at the bottom of
+// the picture (the ferry stone, the salt, the paper bench, the petition table).
+
+test("at phone size every hotspot ring can be clicked in every scene", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+
+  const scenes = Object.keys(chapter.scenes);
+  const report = await page.evaluate(async (scenes) => {
+    const g = (window as unknown as { __hn: Record<string, any> }).__hn;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const ui = document.getElementById("ui-layer")!;
+    const strip = () => ui.querySelectorAll(":scope > .dlg-layer, :scope > .scrim, :scope > .closeup, :scope > [role=dialog]:not(.view), :scope > .tip").forEach((n) => n.remove());
+    // A full bag: the bar is as wide and tall as it gets.
+    for (const id of ["letter", "votive_money", "lamp", "salt", "comb"]) g.state.inventory.set(id, 1);
+    const covered: string[] = [];
+    for (const id of scenes) {
+      void g.enterScene(id, true); await sleep(200); strip(); g.running = 0;
+      // A stripped dialogue never closes its modal, which leaves the scene inert.
+      document.querySelector<HTMLElement>(".scene-root")!.inert = false;
+      for (const r of document.querySelectorAll<HTMLElement>(".scene-root .hs .r")) {
+        const b = r.getBoundingClientRect();
+        if (!b.width) continue;
+        // The centre and four points halfway to the edge must all land on the ring.
+        const pts = [[0, 0], [-0.25, 0], [0.25, 0], [0, -0.25], [0, 0.25]];
+        for (const [dx, dy] of pts) {
+          const x = b.left + b.width * (0.5 + dx), y = b.top + b.height * (0.5 + dy);
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !r.contains(hit)) {
+            covered.push(`${id}:${r.closest(".hs")?.getAttribute("data-hs")} under ${hit?.closest("[class]")?.className ?? "nothing"}`);
+            break;
+          }
+        }
+      }
+    }
+    return covered;
+  }, scenes);
+
+  expect(report).toEqual([]);
+});
+
+// ---- autosave after a hotspot's actions ----
+// Regression: progress from a look or an item use (not a pickup, scene change or
+// solve) was not saved, so a reload rolled it back and one-time scares replayed.
+
+test("progress from looking at something survives a reload", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  await page.evaluate(() => { void (window as unknown as { __hn: { enterScene(id: string): Promise<void> } }).__hn.enterScene("altar"); });
+  await settle(page);
+  await page.waitForTimeout(800); // the scene-entry autosave has been written
+
+  await look(page, "chest"); // sets the genealogy flag and logs the register
+  expect(await flag(page, "genealogy")).toBe(true);
+  await page.waitForTimeout(800);
+
+  await page.reload();
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("menu.continue")}`) }).click();
+  await expect.poll(() => scene(page)).toBe("altar");
+  expect(await flag(page, "genealogy")).toBe(true);
+});
+
+// ---- first visit, keyboard in dialogue, old saves ----
+
+test("a first visit asks for nothing before its session exists", async ({ page }) => {
+  // Regression: settings, saves and progress were fetched before the session cookie,
+  // so a brand-new player's first page load got 401s.
+  const unauthorized: string[] = [];
+  page.on("response", (r) => { if (r.status() === 401) unauthorized.push(r.url()); });
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).waitFor();
+  await page.waitForTimeout(500);
+  expect(unauthorized).toEqual([]);
+});
+
+test("while a dialogue is open Tab stays out of the scene behind it", async ({ page }) => {
+  // Regression: Tab walked onto the hotspots under the dialogue box.
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  await page.getByRole("button", { exact: true, name: t("common.continue") }).click();
+  await expect(page.locator("#ui-layer > .dlg-layer")).toBeVisible(); // the ferry's opening lines
+  const inScene: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    const where = await page.evaluate(() => (document.activeElement?.closest(".scene-root") ? document.activeElement.getAttribute("data-hs") ?? "?" : ""));
+    if (where) inScene.push(where);
+  }
+  expect(inScene).toEqual([]);
+});
+
+test("a save without an incense count starts with the configured incense", async ({ page }) => {
+  // Regression: older saves without the count loaded 3 sticks; a new game starts with 4.
+  const game = JSON.parse(readFileSync(resolve(process.cwd(), "../content/game.json"), "utf8"));
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).waitFor();
+  const incense = await page.evaluate(() => {
+    const st = (window as unknown as { __hn: { state: { load(s: unknown): void; incense: number } } }).__hn.state;
+    st.load({ chapter: "c1", scene: "altar", flags: {}, inventory: {}, seen: [], solved: [], playtimeMs: 0 });
+    return st.incense;
+  });
+  expect(incense).toBe(game.hint.incenseStart);
+});
+
+// ---- screen readers: what changes is read out ----
+// Regressions: the tape counter and the almanac changed silently, and the puzzle's
+// hint button was a "☰" that read as a menu.
+
+test("puzzles read out the tape counter and the almanac page, and show the incense hint pill", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  const open = (scene: string, id: string) => page.evaluate(async ([sc, pz]) => {
+    const g = (window as unknown as { __hn: Record<string, any> }).__hn;
+    void g.enterScene(sc, true); await new Promise((r) => setTimeout(r, 300));
+    document.querySelectorAll("#ui-layer > .dlg-layer, #ui-layer > .tip").forEach((n) => n.remove());
+    g.running = 0; const root = document.querySelector<HTMLElement>(".scene-root"); if (root) root.inert = false;
+    void g.puzzleById(pz);
+  }, [scene, id]);
+
+  await open("room", "cassette");
+  await expect(puzzle(page).locator(".hintpill")).toHaveAttribute("aria-label", /\d/); // "…, còn 4 nén"
+  await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.counter.fwd10") }).click();
+  await expect(puzzle(page).locator("[aria-live]").filter({ hasText: "010" })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+
+  await open("gate", "almanac");
+  await puzzle(page).getByRole("button", { name: t("almanac.next", { what: t("almanac.month") }) }).click();
+  await expect(puzzle(page).locator("[aria-live]").filter({ hasText: t("almanac.monthSolar", { m: 10 }) })).toHaveCount(1);
 });

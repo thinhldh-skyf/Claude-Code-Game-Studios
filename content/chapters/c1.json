@@ -969,10 +969,6 @@
          "then": [
           {
            "op": "flicker"
-          },
-          {
-           "op": "sound",
-           "sound": "sting"
           }
          ]
         },
@@ -1880,7 +1876,7 @@
            "op": "if",
            "cond": {
             "flag": "workshop_visits",
-            "gte": 4
+            "gte": 5
            },
            "then": [
             {
@@ -2019,7 +2015,7 @@
            "op": "if",
            "cond": {
             "flag": "workshop_visits",
-            "gte": 4
+            "gte": 5
            },
            "then": [
             {
@@ -2217,7 +2213,7 @@
             "all": [
              {
               "flag": "workshop_visits",
-              "gte": 4
+              "gte": 5
              },
              {
               "not": {
@@ -2538,7 +2534,7 @@
       "all": [
        {
         "flag": "workshop_visits",
-        "gte": 4
+        "gte": 5
        },
        {
         "not": {
@@ -3643,15 +3639,15 @@
      }
     },
     {
-     "id": "cassette",
-     "until": {
-      "flag": "radio_done"
-     }
-    },
-    {
      "id": "cabinet",
      "until": {
       "solved": "cabinet"
+     }
+    },
+    {
+     "id": "cassette",
+     "until": {
+      "flag": "radio_done"
      }
     },
     {
@@ -4152,9 +4148,6 @@
         {
          "op": "sound",
          "sound": "sting"
-        },
-        {
-         "op": "shake"
         }
        ]
       },
@@ -4740,11 +4733,27 @@
           ]
          },
          {
+          "op": "if",
+          "cond": {
+           "env": "reduceScare"
+          },
+          "then": [],
+          "else": [
+           {
+            "op": "flicker"
+           },
+           {
+            "op": "sound",
+            "sound": "sting"
+           }
+          ]
+         },
+         {
           "op": "dialogue",
           "lines": [
            {
             "text": "c1.burn.04",
-            "fx": "flicker"
+            "fx": "shake"
            },
            {
             "text": "c1.burn.05"

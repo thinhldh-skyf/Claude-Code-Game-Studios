@@ -88,13 +88,16 @@ export class Game implements Runtime {
     await content.loadConfig();
     this.config = content.config;
     this.state.incenseCap = this.config.hint.cap ?? Infinity;
+    this.state.incenseStart = this.config.hint.incenseStart ?? this.state.incenseStart;
     await i18n.load(this.config.locales, this.config.defaultLocale);
+    // The session cookie first: settings, saves and progress are per player, and
+    // asked for before it exists they come back 401 on a first visit.
+    await api.session(i18n.current);
     await this.settings.load();
     i18n.setLocale(this.settings.value.locale);
     this.settings.apply();
     this.atmo.setMotion(!this.settings.value.reduceMotion);
     this.audio = new Audio(this.settings.value);
-    void api.session(this.settings.value.locale);
     await this.unlocks.load();
     await this.loadProgress();
     await this.refreshSaves();
@@ -107,7 +110,8 @@ export class Game implements Runtime {
     window.addEventListener("pointerdown", () => { this.keyboard = false; }, true);
     // Esc closes the menu on top (journal, hint, settings, save; pause resumes).
     window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !this.viewStack.length) return;
+      if (e.key !== "Escape") return;
+      if (!this.viewStack.length) { this.escapeInScene(e); return; }
       const i = this.viewStack.length - 1;
       if (!this.viewOpeners[i]) return; // a root screen, not a menu
       e.preventDefault();
@@ -209,6 +213,15 @@ export class Game implements Runtime {
   showSaveLoad(mode: "save" | "load"): void { this.openOverlay(() => screens.saveLoad(this, mode)); }
   showHint(): void { this.openOverlay(() => screens.hint(this)); }
   showJournal(): void { this.openOverlay(() => screens.journal(this)); }
+  /** Esc in play: put down a held item, else open the pause menu — unless a puzzle,
+   *  close-up or overlay is open (each closes itself on Esc). */
+  private escapeInScene(e: KeyboardEvent): void {
+    if (!this.currentScene || this.paused) return;
+    if (this.ui.querySelector(":scope > .scrim, :scope > .closeup, :scope > [role=dialog]:not(.view)")) return;
+    e.preventDefault();
+    if (this.state.held) { this.state.held = null; this.renderCurrentScene(); return; }
+    this.showPause();
+  }
   showPause(): void {
     this.paused = true;
     this.openOverlay(() => screens.pause(this));
@@ -366,6 +379,7 @@ export class Game implements Runtime {
     this.syncEnv();
     this.running++;
     try { await runActions(actions, this); } finally { this.running--; }
+    this.autosave();
     if (this.gen === g0 && this.viewStack.length === 0) this.renderCurrentScene();
   }
 
@@ -429,6 +443,9 @@ export class Game implements Runtime {
     if (!refused) {
       this.state.seen.add(`v:${sid}:${hs.id}`);
       if (hs.changedWhen && evalCond(hs.changedWhen, this.state)) this.state.seen.add(`chg:${sid}:${hs.id}`);
+      // A look or an item use can set flags without a pickup, solve or scene change:
+      // save it, or a reload rolls it back and a one-time scare plays again.
+      this.autosave();
     }
     if (this.gen === g0 && this.viewStack.length === 0) {
       this.renderCurrentScene();
@@ -487,14 +504,15 @@ export class Game implements Runtime {
     void this.enterScene(scene);
   }
   dialogue(lines: DialogueLine[]): Promise<void> {
-    return playDialogue(this.ui, lines, {
+    // Modal like a close-up: Tab can't wander onto the hotspots behind the box.
+    return this.modal(() => playDialogue(this.ui, lines, {
       state: this.state,
       runChoice: (actions) => runActions(actions, this),
       reduceMotion: () => this.settings.value.reduceMotion,
       // Reduce-scare drops the shakes and flickers written on dialogue lines too.
       onFx: (k) => { if (!this.settings.value.reduceScare) this.fx2(k); },
       paused: () => this.paused || this.viewStack.length > 0,
-    });
+    }));
   }
   /** While a puzzle or close-up is open the scene behind it can't be tabbed into. */
   private async modal<T>(open: () => Promise<T>): Promise<T> {
@@ -513,6 +531,7 @@ export class Game implements Runtime {
     this.ui.querySelector(":scope > .tip")?.remove(); // a tip must not sit over the puzzle
     return this.modal(() => openPuzzle(this.ui, def, {
       onHint: () => { this.currentPuzzleId = def.id; this.showHint(); },
+      incense: () => [this.state.incense, this.config.hint.cap ?? 3],
       sound: (s) => this.sound(s),
       asset: (r) => content.asset(r),
       // Wrong-attempt consequences (lamp flicker, a flag) run alongside the open puzzle.
@@ -600,7 +619,7 @@ export class Game implements Runtime {
     const cap = this.config.hint.cap;
     if (cap !== undefined && n > this.state.incense) n = Math.min(n, Math.max(cap, this.state.incense));
     this.state.incense = n;
-    this.ui.querySelectorAll<HTMLElement>(".hud .hintpill").forEach((b) => paintIncense(b, n, this.config.hint.cap ?? 3));
+    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, n, this.config.hint.cap ?? 3));
   }
   drop(): void { this.state.held = null; }
   async closeup(id: string): Promise<void> {
@@ -724,7 +743,7 @@ export class Game implements Runtime {
     }
     this.state.setFlag(`hintlv:${puzzleId}`, shown + 1);
     // The HUD under the overlay still shows the old count; update it in place.
-    this.ui.querySelectorAll<HTMLElement>(".hud .hintpill").forEach((b) => paintIncense(b, this.state.incense, this.config.hint.cap ?? 3));
+    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, this.state.incense, this.config.hint.cap ?? 3));
     return true;
   }
   setLocale(loc: Locale): void {

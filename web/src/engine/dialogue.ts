@@ -22,7 +22,7 @@ export function playDialogue(
   deps: DialogueDeps
 ): Promise<void> {
   return new Promise((resolve) => {
-    const box = el("div", { class: "panel dlg fade", role: "dialog", "aria-label": t("dlg.label") });
+    const box = el("div", { class: "panel dlg fade", role: "dialog", "aria-label": t("dlg.label"), tabindex: "-1" });
     const name = el("span", { class: "np hidden" });
     const say = el("p", { class: "say", "aria-hidden": "true" });
     // Screen readers get each whole line once here, never the typewriter's partial text.
@@ -37,6 +37,10 @@ export function playDialogue(
     const layer = el("div", { class: "dlg-layer", style: `position:absolute;inset:0;z-index:${overPuzzle ? 44 : 30};cursor:pointer` });
     layer.append(box);
     host.append(layer);
+    // The scene behind is inert now; a keyboard player's focus would fall to the page.
+    if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest("[inert]")) {
+      box.focus({ preventScroll: true });
+    }
 
     let i = -1;
     let typing = false;
@@ -51,7 +55,11 @@ export function playDialogue(
 
     const type = (text: string) => {
       fullText = text;
-      live.textContent = (name.classList.contains("hidden") ? "" : `${name.textContent}: `) + text;
+      const spoken = (name.classList.contains("hidden") ? "" : `${name.textContent}: `) + text;
+      // A frame later: a live region filled in the same tick it joins the page is not
+      // read (the first line of every dialogue was silent).
+      live.textContent = "";
+      requestAnimationFrame(() => { live.textContent = spoken; });
       if (deps.reduceMotion()) {
         say.textContent = text;
         typing = false;
@@ -97,7 +105,7 @@ export function playDialogue(
             await deps.runChoice(c.actions);
             resolve();
           },
-        }, [el("span", { class: "n" }, [el("span", {}, "›")]), t(c.text)]);
+        }, [el("span", { class: "n", "aria-hidden": "true" }, [el("span", {}, "›")]), t(c.text)]);
         choicesWrap.append(btn);
       }
       // A timed choice: a fuse burns down; too slow and the timeout actions happen.
@@ -170,6 +178,9 @@ export function playDialogue(
       if (!layer.isConnected) { cleanup(); resolve(); return; }
       // A focused choice (or any button in the box) takes Enter/Space itself.
       if ((e.target as HTMLElement | null)?.closest?.(".choices")) return;
+      // Nor does a HUD button (pause, journal, ask grandmother) focused outside the box.
+      const tgt = e.target as HTMLElement | null;
+      if (tgt?.closest?.("button, [role=button], input, select") && !layer.contains(tgt)) return;
       if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
         e.preventDefault();
         advance();

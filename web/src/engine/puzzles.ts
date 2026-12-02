@@ -20,6 +20,7 @@ import { t } from "./i18n";
 import { el, clear } from "./dom";
 import { monthGrid, paperCard, yearName, zodiacTable } from "./calendar";
 import { angleSketchSvg } from "./closeup";
+import { paintIncense } from "./scene";
 
 export interface PuzzleDeps {
   onHint?: (puzzleId: string) => void;
@@ -30,6 +31,18 @@ export interface PuzzleDeps {
   openAlmanac?: () => void;
   /** Once per game, on the first wrong answer: a line saying where hints are. */
   wrongNote?: () => string | undefined;
+  /** Incense left and the cap, for the puzzle's own "Hỏi bà" pill. */
+  incense?: () => [number, number];
+}
+
+/** The puzzle's "Hỏi bà" button: the same incense pill as the HUD (not a ☰, which
+ *  reads as a menu), so the cost is in sight. Repainted with the HUD's. */
+function hintPill(def: { id: string }, deps: PuzzleDeps): HTMLButtonElement | null {
+  if (!deps.onHint) return null;
+  const b = el("button", { class: "hintpill pz-hint", type: "button", onclick: () => deps.onHint!(def.id) }) as HTMLButtonElement;
+  const [n, cap] = deps.incense?.() ?? [0, 0];
+  paintIncense(b, n, cap);
+  return b;
 }
 
 export function openPuzzle(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps): Promise<boolean> {
@@ -75,10 +88,7 @@ function shell(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps, resolve: (v:
       def.promptKey ? el("p", { class: "bd mut", style: "max-width:620px" }, t(def.promptKey)) : null,
     ]),
     el("div", { style: "display:flex;gap:8px" }, [
-      deps.onHint
-        ? el("button", { class: "rb", type: "button", title: t("hud.hint"), "aria-label": t("hud.hint"), onclick: () => deps.onHint!(def.id) },
-            [el("span", { html: "☰", style: "color:var(--gold);font-size:calc(20px * var(--ui-scale))" })])
-        : null,
+      hintPill(def, deps),
       el("button", { class: "rb", type: "button", "aria-label": t("common.close"), onclick: () => close(false) },
         [el("span", { html: "✕", style: "color:var(--cream-2);font-size:calc(18px * var(--ui-scale))" })]),
     ]),
@@ -270,15 +280,14 @@ function stageLock(host: HTMLElement, def: CodeLockPuzzle, deps: PuzzleDeps): Pr
       }
     } }, t("puzzle.try"));
     scrim.append(
-      el("div", { style: "position:absolute;left:50%;top:600px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px" }, [
+      el("div", { class: "lockfoot" }, [
         tryBtn, feedback,
         el("span", { style: "font-size:calc(13px * var(--ui-scale));color:var(--muted);text-shadow:0 1px 6px #000" }, t("puzzle.lock.how")),
       ]),
       el("div", { class: "lock-top" }, [
         el("div", { class: "center-col", style: "gap:4px" }, [el("span", { class: "lbl" }, t("puzzle.label")), el("h2", { class: "ttl" }, t(def.titleKey))]),
         el("div", { style: "display:flex;gap:10px" }, [
-          deps.onHint ? el("button", { class: "rb", type: "button", "aria-label": t("hud.hint"), onclick: () => deps.onHint!(def.id) },
-            [el("span", { html: "☰", style: "color:var(--gold);font-size:calc(20px * var(--ui-scale))" })]) : null,
+          hintPill(def, deps),
           el("button", { class: "rb", type: "button", "aria-label": t("common.close"), onclick: () => close(false) },
             [el("span", { html: "✕", style: "color:var(--cream-2);font-size:calc(18px * var(--ui-scale))" })]),
         ]),
@@ -436,7 +445,7 @@ function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Promise<b
         def.right.forEach((r) => {
           const on = assign[l.id] === r.id;
           choices.append(el("button", {
-            class: "opt" + (on ? " on" : ""), style: "width:auto;min-height:40px;padding:6px 14px", type: "button",
+            class: "opt" + (on ? " on" : ""), style: "width:auto;padding:6px 14px", type: "button",
             "aria-pressed": on, "aria-label": `${t(l.labelKey)}: ${t(r.labelKey)}`,
             onclick: () => { assign[l.id] = r.id; render(); },
           }, [
@@ -618,8 +627,7 @@ function stageReveal(host: HTMLElement, def: RevealPuzzle, deps: PuzzleDeps): Pr
       onclick: () => turn(d) }, [el("span", { style: "color:var(--gold);font-size:calc(20px * var(--ui-scale))" }, glyph)]);
     const tiltRow = el("div", { style: "display:flex;gap:12px;align-items:center" }, [tiltBtn(3, "puzzle.well.back", "‹"), knob, tiltBtn(-3, "puzzle.well.in", "›")]);
     const how = el("span", { style: "width:100%;text-align:right;font-size:calc(15px * var(--ui-scale));color:var(--cream-2);text-shadow:0 1px 6px #000,0 0 2px #000" }, t(st.howKey ?? "puzzle.well.how"));
-    const hintBtn = deps.onHint ? el("button", { class: "rb", type: "button", "aria-label": t("hud.hint"), title: t("hud.hint"), onclick: () => deps.onHint!(def.id) },
-      [el("span", { html: "☰", style: "color:var(--gold);font-size:calc(20px * var(--ui-scale))" })]) as HTMLButtonElement : null;
+    const hintBtn = hintPill(def, deps);
     scrim.append(
       ...(veil ? [veil] : []), beam, lamp, ref, caption, drag,
       el("div", { class: "lock-top" }, [
@@ -790,9 +798,16 @@ function counter(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Promi
     const max = 10 ** def.digits;
     let pos = 0;
     const display = el("div", { class: "sr", style: "font-size:56px;letter-spacing:.2em;color:#1c1208;background:linear-gradient(180deg,#8a6a2a,#ecd08c 50%,#8a6a2a);padding:6px 22px;border-radius:6px;min-width:200px;text-align:center" });
-    const transcript = el("div", { class: "panel", style: "padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:6px" });
+    // What plays is a log: each line is read as it appears.
+    const transcript = el("div", { class: "panel", role: "log", "aria-live": "polite", style: "padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:6px" });
+    const live = el("p", { class: "vh", "aria-live": "polite" });
+    let annT = 0;
     const show = () => { display.textContent = String(pos).padStart(def.digits, "0"); };
-    const step = (d: number) => { pos = (pos + d + max) % max; show(); };
+    // The buttons keep focus, so the counter is read out, once a burst of presses stops.
+    const step = (d: number) => {
+      pos = (pos + d + max) % max; show();
+      clearTimeout(annT); annT = window.setTimeout(() => setStatus(live, display.textContent ?? "", ""), 250);
+    };
     const btn = (label: string, d: number, aria: string) =>
       el("button", { class: "btn2", type: "button", style: "height:44px;padding:0 14px", "aria-label": aria, onclick: () => step(d) }, label);
     show();
@@ -803,7 +818,7 @@ function counter(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Promi
         display,
         btn("›", 1, t("puzzle.counter.fwd1")), btn("▶", 10, t("puzzle.counter.fwd10")), btn("▶▶", 100, t("puzzle.counter.fwd100")),
       ]),
-      el("div", { style: "height:14px" }), transcript,
+      el("div", { style: "height:14px" }), transcript, live,
     );
     transcript.append(el("p", { class: "bd mut" }, t("puzzle.counter.idle")));
     s.footer.insertBefore(el("button", { class: "btn", type: "button", onclick: () => {
@@ -844,9 +859,9 @@ function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): Promise
         const n = c.options.length;
         const turn = (d: number, say = true) => { idx[i] = (idx[i] + d + n) % n; render(); if (say) announce(i); };
         const jump = (to: number) => turn(to - idx[i], false);
-        row.append(el("div", { class: "center-col", style: "align-items:center;gap:6px;width:112px" }, [
+        row.append(el("div", { class: "center-col wheelcol" }, [
           // Fixed height so a two-line label doesn't push its column out of line.
-          el("span", { class: "lbl", style: "font-size:calc(11px * var(--ui-scale));min-height:2.7em;display:flex;align-items:flex-end;text-align:center" }, t(c.labelKey)),
+          el("span", { class: "lbl" }, t(c.labelKey)),
           // ▲ rolls the wheel up (the option below comes to the middle) — the same way
           // ArrowUp goes and the gate lock's wheels go. Out of the Tab order: the
           // spin button below does all of it from the keyboard.
@@ -875,10 +890,10 @@ function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): Promise
                 if (hit >= 0) jump(hit);
               }
             },
-            style: "width:100%;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;background:linear-gradient(180deg,#5a1a10,#2a0c07);border:1px solid var(--gold);color:var(--flame);font-size:calc(19px * var(--ui-scale));line-height:1.2;text-align:center" }, [
-            el("span", { "aria-hidden": "true", style: "font-size:calc(14px * var(--ui-scale));opacity:.72" }, t(c.options[(idx[i] - 1 + n) % n])),
+            }, [
+            el("span", { class: "wheelnb", "aria-hidden": "true" }, t(c.options[(idx[i] - 1 + n) % n])),
             el("b", {}, t(c.options[idx[i]])),
-            el("span", { "aria-hidden": "true", style: "font-size:calc(14px * var(--ui-scale));opacity:.72" }, t(c.options[(idx[i] + 1) % n])),
+            el("span", { class: "wheelnb", "aria-hidden": "true" }, t(c.options[(idx[i] + 1) % n])),
           ]),
           el("button", { class: "btn2", type: "button", tabindex: "-1", style: "height:32px;width:100%", "aria-label": t("puzzle.wheels.prev", { col: t(c.labelKey) }), onclick: () => turn(-1) }, "▼"),
         ]));
@@ -943,7 +958,7 @@ function rotate(host: HTMLElement, def: RotatePuzzle, deps: PuzzleDeps): Promise
                 (p.textKeys ?? []).map((k) => el("p", { style: "margin:0" }, t(k)))),
             ]);
         pieces.append(el("button", {
-          type: "button", class: "opt", "aria-label": t("puzzle.rotate.piece", { n: i + 1 }),
+          type: "button", class: "opt", "aria-label": t("puzzle.rotate.pieceAt", { n: i + 1, deg: rot[i] * 90 }),
           style: `width:auto;justify-content:center;padding:10px;${def.markCorrect && ok ? "border-color:var(--gold-hi);box-shadow:0 0 18px rgba(236,202,130,.5)" : ""}`,
           onclick: () => { rot[i] = (rot[i] + 1) % 4; deps.sound?.("click"); render(); },
         }, [face]));
@@ -978,11 +993,14 @@ function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps): Promi
     let side: "front" | "back" = "front";
     const view = el("div", {});
     const flipBtn = el("button", { class: "btn2", type: "button" });
+    // One live line that outlives the re-renders (a region rebuilt each time is never read).
+    const live = el("p", { class: "vh", "aria-live": "polite" });
+    const say = () => setStatus(live, `${yearName(y)} · ${t("almanac.monthSolar", { m })}`, "");
     const stepper = (label: string, value: string, on: (d: number) => void, aria: string) =>
       el("div", { style: "display:flex;align-items:center;gap:8px" }, [
         el("span", { class: "lbl", style: "min-width:54px" }, label),
         el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.prev", { what: aria }), onclick: () => on(-1) }, "‹"),
-        el("b", { class: "sr", style: "min-width:64px;text-align:center;font-size:calc(24px * var(--ui-scale));color:var(--cream)", "aria-live": "polite" }, value),
+        el("b", { class: "sr", style: "min-width:64px;text-align:center;font-size:calc(24px * var(--ui-scale));color:var(--cream)" }, value),
         el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.next", { what: aria }), onclick: () => on(1) }, "›"),
       ]);
     const render0 = () => {
@@ -999,7 +1017,7 @@ function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps): Promi
         m += dm;
         if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
         y = Math.min(def.yearMax, Math.max(def.yearMin, y));
-        deps.sound?.("page"); render();
+        deps.sound?.("page"); render(); say();
       };
       view.append(el("div", { style: "display:flex;gap:28px;align-items:flex-start;justify-content:center" }, [
         paperCard([
@@ -1011,7 +1029,7 @@ function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps): Promi
         ], 500),
         el("div", { class: "center-col", style: "gap:14px;width:250px" }, [
           el("span", { class: "lbl" }, t("almanac.pick")),
-          stepper(t("almanac.year"), String(y), (d) => { y = Math.min(def.yearMax, Math.max(def.yearMin, y + d)); deps.sound?.("page"); render(); }, t("almanac.year")),
+          stepper(t("almanac.year"), String(y), (d) => { y = Math.min(def.yearMax, Math.max(def.yearMin, y + d)); deps.sound?.("page"); render(); say(); }, t("almanac.year")),
           stepper(t("almanac.month"), String(m), shift, t("almanac.month")),
           el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t("almanac.howto")),
         ]),
@@ -1020,7 +1038,7 @@ function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps): Promi
     flipBtn.addEventListener("click", () => { side = side === "front" ? "back" : "front"; deps.sound?.("page"); render(); });
     const render = keepFocus(render0);
     render();
-    s.body.append(view);
+    s.body.append(view, live);
     s.footer.insertBefore(flipBtn, s.footer.firstChild);
   });
 }

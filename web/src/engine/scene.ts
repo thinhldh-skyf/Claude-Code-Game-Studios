@@ -76,7 +76,9 @@ export function renderScene(host: HTMLElement, scene: Scene, deps: SceneDeps): v
     const pos = flip ? `right:${1280 - hs.x - 46}px;top:${hs.y}px` : `left:${hs.x}px;top:${hs.y}px`;
     const spot = el("button", {
       class: cls, style: pos, type: "button", "data-hs": hs.id,
-      "aria-label": [t(kind ? `hs.kind.${kind}` : ""), t(hs.labelKey), hintKey ? t(hintKey) : ""].filter(Boolean).join(". "),
+      // Holding an item, a spot is a place to use it: say so first.
+      "aria-label": [held && !hs.nav ? t("hs.useHeld", { item: t(deps.itemDef(held)?.nameKey ?? held) }) : t(kind ? `hs.kind.${kind}` : ""),
+        t(hs.labelKey), hintKey ? t(hintKey) : ""].filter(Boolean).join(". "),
       onclick: () => {
         // Touch has no hover: the first tap shows what the spot is (XEM, NHẶT…), the
         // second tap does it. A held item is used straight away.

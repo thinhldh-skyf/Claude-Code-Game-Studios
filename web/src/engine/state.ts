@@ -77,6 +77,7 @@ export class GameState {
   playtimeMs = 0;
   incense = 3; // hint currency; seeded from config at new game
   incenseCap = Infinity; // game.json hint.cap, set at boot (not saved)
+  incenseStart = 3; // game.json hint.incenseStart, set at boot: a save without a count gets it
   held: string | null = null; // item in hand (not saved: a load starts empty-handed)
   env: Record<string, JsonValue> = {}; // runtime switches mirrored from settings
 
@@ -119,7 +120,7 @@ export class GameState {
     this.chapter = s.chapter;
     this.scene = s.scene;
     this.flags = { ...s.flags };
-    this.incense = typeof s.flags.__incense === "number" ? (s.flags.__incense as number) : 3;
+    this.incense = typeof s.flags.__incense === "number" ? (s.flags.__incense as number) : this.incenseStart;
     delete this.flags.__incense;
     // Back-compat: older saves stored inventory as a string[] (count 1 each).
     const inv = s.inventory as unknown;

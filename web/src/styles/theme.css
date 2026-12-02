@@ -141,6 +141,7 @@ button { font-family: inherit; cursor: pointer; }
 .slot.on { border: 1.5px solid var(--gold-hi); box-shadow: 0 0 22px rgba(236,202,130,.4), inset 0 0 12px rgba(236,202,130,.2); }
 
 /* dialogue */
+.dlg:focus { outline: none; }
 .dlg { position: absolute; left: 50%; transform: translateX(-50%); bottom: 128px; width: 1000px; padding: 30px 36px 26px; }
 .np { position: absolute; top: -20px; left: 34px; height: 38px; padding: 0 20px; display: flex; align-items: center; background: linear-gradient(180deg, #a02b1c, #6a150d); border: 1px solid var(--gold-bright); font: 600 calc(19px * var(--ui-scale)) var(--serif); letter-spacing: .06em; color: #fbeacb; }
 .say { margin: 0; font: 500 calc(27px * var(--ui-scale))/1.42 var(--serif); color: var(--cream); min-height: 1.42em; }
@@ -288,7 +289,11 @@ input[type="range"] { accent-color: var(--gold); }
 }
 #stage.small .tip .tip-x { width: min(calc(40px / var(--fit)), 76px); height: min(calc(40px / var(--fit)), 76px); right: 0; top: 0; }
 #stage.small .hud { transform: scale(1.35); transform-origin: top right; }
-#stage.small .invbar { transform: translateX(-50%) scale(1.25); transform-origin: bottom center; }
+#stage.small .invbar { transform: translateX(-50%) scale(1.25); transform-origin: bottom center; padding: 5px 12px; bottom: 14px; }
+#stage.small .invbar .slot { width: 60px; height: 60px; }
+/* Enlarged, the bar must stay below the lowest hotspot rings (scaled 1.4, centres down to
+   stage y ≈ 594): 60px slots × 1.25 are still ≥ 40 screen px at the smallest fit, and the
+   bar's top edge stays near y 614. Checked by the phone-size e2e test. */
 
 /* High contrast (settings): solid panels, brighter text and edges, clearer rings. */
 :root[data-contrast="high"] {
@@ -356,3 +361,45 @@ input[type="range"] { accent-color: var(--gold); }
 .wheelval:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 /* A long wrong-answer line wraps; the puzzle's buttons never shrink into two lines. */
 .pz-foot > .btn, .pz-foot > .btn2 { flex: none; white-space: nowrap; }
+
+/* Petition wheels. On a phone the neighbouring values are dropped and every value cell
+   has the same height, so six columns of ▲ value ▼ fit without scrolling. */
+.wheelcol { align-items: center; gap: 6px; width: 112px; }
+.wheelcol .lbl { font-size: calc(11px * var(--ui-scale)); min-height: 2.7em; display: flex; align-items: flex-end; justify-content: center; text-align: center; }
+.wheelval { width: 100%; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;
+  background: linear-gradient(180deg, #5a1a10, #2a0c07); border: 1px solid var(--gold); color: var(--flame);
+  font-size: calc(19px * var(--ui-scale)); line-height: 1.2; text-align: center; }
+.wheelnb { font-size: calc(14px * var(--ui-scale)); opacity: .72; }
+#stage.small .wheelcol { width: 124px; gap: 4px; }
+#stage.small .wheelcol .lbl { font-size: calc(13px * var(--ui-scale)); letter-spacing: .04em; }
+#stage.small .wheelval { height: calc(2.5em + 12px); min-height: 0; font-size: calc(16px * var(--ui-scale)); overflow: hidden; }
+#stage.small .wheelnb { display: none; }
+
+/* Gate lock: the Try button, its feedback and the how-to line under the padlock. On a
+   phone the enlarged button pushed the how-to off the bottom, so it hangs from the
+   bottom edge there instead. */
+.lockfoot { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#stage.small .lockfoot { top: auto; bottom: 10px; gap: 4px; }
+
+/* Settings controls: readable and big enough to hit on a phone. */
+.set-select { height: 40px; background: rgba(10,6,4,.7); color: var(--cream); border: 1px solid rgba(214,178,104,.5); padding: 0 10px; font: 400 calc(16px * var(--ui-scale)) var(--sans); }
+.set-range { width: 260px; accent-color: var(--gold); }
+#stage.small .set-select { height: min(calc(40px / var(--fit)), 76px); }
+#stage.small .set-range { width: 320px; height: min(calc(40px / var(--fit)), 76px); }
+/* Phone floor for the rest of the small controls: puzzle options (incense sticks, paper
+   colours), menu rows, the language switch. Inline sizes lose to these on purpose. */
+#stage.small .scrim .opt { min-height: min(calc(40px / var(--fit)), 76px) !important; min-width: min(calc(40px / var(--fit)), 76px); }
+#stage.small .menu-item { min-height: min(calc(40px / var(--fit)), 76px) !important; }
+#stage.small .langbtn { height: min(calc(40px / var(--fit)), 76px) !important; min-width: min(calc(44px / var(--fit)), 84px) !important; }
+/* Inside the enlarged inventory bar (×1.25) 60px is ≥ 40 screen px and no taller than a slot. */
+#stage.small .invbar .btn2 { min-height: 60px; min-width: 60px; }
+/* Phone text floor for the small uppercase labels: at 11–13px × the stage fit they came
+   out at 8–9 screen px, and the stacked Vietnamese marks (Ữ, Ặ) smudged. */
+#stage.small .lbl { font-size: calc(15px * var(--ui-scale)); letter-spacing: .1em; }
+#stage.small .hs .p .tag { font-size: calc(15px * var(--ui-scale)); letter-spacing: .08em; }
+/* A caption-less vision says how to go on. */
+.vision-cue { position: absolute; right: 40px; bottom: 28px; margin: 0; font: 500 calc(15px * var(--ui-scale)) var(--sans); letter-spacing: .06em; color: var(--cream-2); text-shadow: 0 1px 8px #000; opacity: .85; }
+/* The puzzle's own "Hỏi bà" pill sits beside ✕ in the header. */
+.pz-hint { flex: none; }
+#stage.small .pz-hint { height: min(calc(40px / var(--fit)), 76px); border-radius: 38px; }
+

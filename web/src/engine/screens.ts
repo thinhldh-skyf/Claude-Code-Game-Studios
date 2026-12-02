@@ -14,7 +14,7 @@ function overlay(g: Game, opts: { dim?: boolean } = {}): HTMLElement {
 function langToggle(g: Game): HTMLElement {
   const mk = (loc: Locale, label: string) =>
     el("button", {
-      type: "button", "aria-pressed": i18n.current === loc,
+      type: "button", class: "langbtn", "aria-pressed": i18n.current === loc,
       style: `height:44px;min-width:52px;border:none;background:${i18n.current === loc ? "rgba(214,178,104,.22)" : "transparent"};color:${i18n.current === loc ? "#fff3dc" : "var(--muted)"};font:600 calc(14px * var(--ui-scale)) var(--sans);letter-spacing:.1em`,
       onclick: () => g.setLocale(loc),
     }, label);
@@ -113,8 +113,11 @@ export function settings(g: Game): void {
   // language
   rows.append(row(t("settings.language"), langToggle(g)));
   // text scale
-  const scale = el("input", { type: "range", min: "0.85", max: "1.4", step: "0.05", value: String(s.textScale), style: "width:260px" }) as HTMLInputElement;
-  scale.addEventListener("input", () => { s.textScale = Number(scale.value); commit(); });
+  // Sliders say a percentage, not "1.15".
+  const pct = (r: HTMLInputElement) => r.setAttribute("aria-valuetext", `${Math.round(Number(r.value) * 100)}%`);
+  const scale = el("input", { type: "range", class: "set-range", min: "0.85", max: "1.4", step: "0.05", value: String(s.textScale) }) as HTMLInputElement;
+  pct(scale);
+  scale.addEventListener("input", () => { s.textScale = Number(scale.value); pct(scale); commit(); });
   rows.append(row(t("settings.textSize"), scale));
   // toggles
   const toggle = (val: boolean, on: (v: boolean) => void) => {
@@ -126,14 +129,15 @@ export function settings(g: Game): void {
   rows.append(row(t("settings.reduceScare"), toggle(s.reduceScare, (v) => (s.reduceScare = v))));
   rows.append(row(t("settings.highContrast"), toggle(s.highContrast, (v) => (s.highContrast = v))));
   // colorblind
-  const cb = el("select", { style: "height:40px;background:rgba(10,6,4,.7);color:var(--cream);border:1px solid rgba(214,178,104,.5);padding:0 10px" }) as HTMLSelectElement;
+  const cb = el("select", { class: "set-select" }) as HTMLSelectElement;
   (["none", "protan", "deutan", "tritan"] as const).forEach((v) => cb.append(el("option", { value: v, selected: s.colorblind === v }, t(`settings.cb.${v}`))));
   cb.addEventListener("change", () => { s.colorblind = cb.value as Settings["colorblind"]; commit(); });
   rows.append(row(t("settings.colorblind"), cb));
   // volumes
   const vol = (label: string, get: () => number, set: (v: number) => void) => {
-    const r = el("input", { type: "range", min: "0", max: "1", step: "0.05", value: String(get()), style: "width:260px" }) as HTMLInputElement;
-    r.addEventListener("input", () => { set(Number(r.value)); commit(); });
+    const r = el("input", { type: "range", class: "set-range", min: "0", max: "1", step: "0.05", value: String(get()) }) as HTMLInputElement;
+    pct(r);
+    r.addEventListener("input", () => { set(Number(r.value)); pct(r); commit(); });
     return row(label, r);
   };
   rows.append(vol(t("settings.volMaster"), () => s.volMaster, (v) => (s.volMaster = v)));
@@ -248,15 +252,26 @@ export function journal(g: Game): void {
   const o = overlay(g, { dim: true });
   const wrap = el("div", { style: "width:760px;display:flex;flex-direction:column;gap:14px" });
   const tabs = el("div", { style: "display:flex;gap:8px", role: "tablist" });
-  const body = el("div", { style: "max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 8px 4px 4px" });
+  const body = el("div", { id: "journal-panel", role: "tabpanel", style: "max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 8px 4px 4px" });
   const family = g.journalFamily();
+  const order: JournalTab[] = ["clues", "family", "canchi", "keepsakes"];
+  // A tab pattern: one Tab stop for the row, arrows (and Home/End) move between tabs.
+  const pick = (k: JournalTab) => { journalTab = k; render(); tabs.querySelector<HTMLElement>("[aria-selected='true']")?.focus({ preventScroll: true }); };
   const render = () => {
     clear(tabs); clear(body);
-    (["clues", "family", "canchi", "keepsakes"] as JournalTab[]).forEach((k) => tabs.append(el("button", {
-      type: "button", class: "btn2", role: "tab", "aria-selected": journalTab === k,
+    order.forEach((k, i) => tabs.append(el("button", {
+      type: "button", class: "btn2", role: "tab", "aria-selected": journalTab === k, "aria-controls": "journal-panel",
+      id: `journal-tab-${k}`, tabindex: journalTab === k ? "0" : "-1",
       style: `height:40px;padding:0 16px;${journalTab === k ? "background:rgba(214,178,104,.22);color:#fff3dc" : ""}`,
-      onclick: () => { journalTab = k; render(); tabs.querySelector<HTMLElement>("[aria-selected='true']")?.focus({ preventScroll: true }); },
+      onclick: () => pick(k),
+      onkeydown: (ev: Event) => {
+        const e = ev as KeyboardEvent;
+        const to = e.key === "ArrowRight" ? (i + 1) % order.length : e.key === "ArrowLeft" ? (i - 1 + order.length) % order.length
+          : e.key === "Home" ? 0 : e.key === "End" ? order.length - 1 : -1;
+        if (to >= 0) { e.preventDefault(); pick(order[to]); }
+      },
     }, t(`journal.tab.${k}`))));
+    body.setAttribute("aria-labelledby", `journal-tab-${journalTab}`);
     const empty = (key: string) => body.append(el("p", { class: "bd mut" }, t(key)));
     if (journalTab === "clues") {
       const notes = g.journalNotes();
