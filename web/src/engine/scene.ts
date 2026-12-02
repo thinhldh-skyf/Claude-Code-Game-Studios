@@ -178,7 +178,7 @@ function renderInventory(deps: SceneDeps): HTMLElement {
     const icon = deps.asset(def?.icon);
     const label = count > 1 ? `${t(def?.nameKey)} ×${count}` : t(def?.nameKey);
     const slot = el("button", {
-      class: "slot" + (held === id ? " on" : ""), type: "button",
+      class: "slot" + (held === id ? " on" : ""), type: "button", "data-item": id, // data-item: tests find a slot by item id
       "aria-label": `${label}. ${t(def?.descKey)}`,
       "aria-pressed": held === id,
       style: "position:relative",

@@ -27,6 +27,8 @@ G0 bắt buộc trước mọi thứ. G1 và G2 có thể đổi thứ tự. G3 
 
 ## G0 · Lưới test (bắt buộc trước khi đụng cấu trúc) — công: vừa
 
+> **Trạng thái: xong 1/12.** `npm run test:all` (từ `web/`) chạy typecheck + validator + 30 unit test + 2 test Playwright trong ~1 phút 20. Đã thử làm hỏng đáp án lá sớ → test đỏ đúng chỗ. Unit test chấm đáp án từng câu đố để sang G2 (cần rút hàm chấm ra trước); hiện các câu trả lời sai (bài vị ngược bên, ngăn 午) được kiểm tra trong test Playwright. Test đã bắt được 1 lỗi thật: khung nút của hotspot "Đài cassette" chặn cú bấm vào "Đèn dầu" (đã sửa — chỉ vòng sáng nhận cú bấm).
+
 **Làm**
 1. Cài **Playwright**; viết `tests/integration/c1-playthrough.spec.ts` chơi trọn Chương 1 từ "Chơi mới" tới cảnh `end` bằng thao tác thật (bấm hotspot, dùng đồ, giải từng câu đố bằng bàn phím/chuột như người chơi). Chạy ở 1280×720 và 844×390.
 2. Thêm kiểm tra phụ trong cùng file: không lỗi JS, mở được cả 40 cận cảnh, vào từ save ở từng cảnh.

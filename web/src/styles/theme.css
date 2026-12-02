@@ -179,6 +179,11 @@ button { font-family: inherit; cursor: pointer; }
 
 /* An invisible hotspot label must not catch the pointer: it sat over other
    hotspots and the inventory bar and stole their hover and clicks. */
+/* Only the ring takes the click. The button's box also spans its (hidden) label, and
+   that box used to sit over the next hotspot: in Grandma's room the radio swallowed
+   clicks aimed at the oil lamp. Keyboard focus still lands on the button itself. */
+.hs { pointer-events: none; }
+.hs .r { pointer-events: auto; }
 .hs .p { pointer-events: none; }
 .hs:hover, .hs:focus-visible { z-index: 6; }
 

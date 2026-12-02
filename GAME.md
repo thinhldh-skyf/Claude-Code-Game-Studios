@@ -92,12 +92,20 @@ then click where to use it. `hintPlan` picks which hint ladder the HUD incense
 answers; `timers` run timed scene events; `{ env: "reduceScare" }` lets content
 branch on the fewer-scares setting.
 
-Checks:
+Checks (run from `web/`):
 ```bash
-node tools/content/validate.mjs                               # dangling keys/refs/assets
-node --test --experimental-strip-types tests/unit/lunar/lunar.test.ts   # lunar calendar
-node --test --experimental-strip-types tests/unit/timers/timers.test.ts  # scene timers fire once
+npm run test:all     # typecheck + content validator + unit tests + Chapter 1 playthrough
+npm run test:unit    # node:test — script (conditions/actions), lunar calendar, scene timers
+npm run test:e2e     # Playwright — plays Chapter 1 to the ending, opens every scene and close-up
 ```
+`test:e2e` starts its own server on :8099 (`tools/ci/test-server.sh`: builds the web app
+and the Go binary, persistence off so each run starts clean). First time on a new
+machine, install the browser's system libraries once:
+```bash
+sudo npx playwright install-deps chromium
+```
+The playthrough's answers live in `tests/integration/fixtures/c1-walkthrough.ts`;
+changing a puzzle answer in content means updating that file too.
 
 ## Art pipeline (ComfyUI, optional)
 The backgrounds and item icons in `content/assets` are the approved Đông Hồ

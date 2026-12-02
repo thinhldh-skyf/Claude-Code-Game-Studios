@@ -3,14 +3,18 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Hình Nhân — web game client (landing + data-driven point-and-click engine)",
+  "description": "H\u00ecnh Nh\u00e2n \u2014 web game client (landing + data-driven point-and-click engine)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "cd .. && node --test --experimental-strip-types tests/unit/*/*.test.ts",
+    "test:e2e": "NODE_PATH=$PWD/node_modules playwright test",
+    "test:all": "npm run typecheck && node ../tools/content/validate.mjs && npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
   }

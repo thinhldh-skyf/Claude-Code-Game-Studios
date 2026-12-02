@@ -1,0 +1,295 @@
+// Chapter 1, played end to end the way a player does it: click hotspots, take things
+// in close-ups, hold items and use them, and solve every puzzle through its own UI
+// (keyboard where the puzzle is keyboard-first). Answers come from
+// fixtures/c1-walkthrough.ts; visible text is matched through the vi locale file so
+// the test follows the content, not hard-coded strings.
+//
+// Run: cd web && npm run test:e2e
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { C1 } from "./fixtures/c1-walkthrough";
+
+const vi: Record<string, string> = JSON.parse(readFileSync(resolve(process.cwd(), "../content/i18n/vi.json"), "utf8"));
+const chapter = JSON.parse(readFileSync(resolve(process.cwd(), "../content/chapters/c1.json"), "utf8"));
+const t = (key: string, vars: Record<string, string | number> = {}): string =>
+  (vi[key] ?? key).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? `{${v}}`));
+
+// ---- helpers: what a player does ----
+
+/** Click through dialogue, visions and documents until the game waits for the player. */
+async function settle(page: Page): Promise<void> {
+  let quiet = 0;
+  for (let i = 0; i < 200 && quiet < 3; i++) {
+    await page.waitForTimeout(100);
+    const dlg = page.locator("#ui-layer > .dlg-layer");
+    if (await dlg.count()) {
+      quiet = 0;
+      const choice = dlg.locator(".choices button");
+      if (await choice.count()) await choice.first().click();
+      else await page.keyboard.press("Space");
+      continue;
+    }
+    const overlay = page.locator("#ui-layer > [role=dialog]:not(.view):not(.scrim):not(.closeup)");
+    if (await overlay.count()) { quiet = 0; await page.keyboard.press("Escape"); continue; }
+    quiet++;
+  }
+}
+const scene = (page: Page) => page.evaluate(() => (window as unknown as { __hn: { state: { scene: string } } }).__hn.state.scene);
+const flag = (page: Page, f: string) => page.evaluate((k) => (window as unknown as { __hn: { state: { getFlag(k: string): unknown } } }).__hn.state.getFlag(k), f);
+
+/** A hotspot's ring — the only part of it that takes a click, as for a player. */
+const ring = (page: Page, id: string) => page.locator(`.scene-root .hs[data-hs="${id}"] .r`);
+async function hs(page: Page, id: string): Promise<void> {
+  await ring(page, id).click();
+  await settle(page);
+}
+/** Open a close-up from a hotspot and press its action button (Nhặt, Lấy pin…). */
+async function takeFrom(page: Page, id: string): Promise<void> {
+  await ring(page, id).click();
+  await expect(page.locator(".closeup")).toBeVisible();
+  await page.locator(".closeup .btn").click();
+  await settle(page);
+}
+/** Open a close-up from a hotspot, read it, close it. */
+async function look(page: Page, id: string): Promise<void> {
+  await ring(page, id).click();
+  await expect(page.locator(".closeup")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".closeup")).toHaveCount(0);
+  await settle(page);
+}
+/** Hold an item from the bag and click a hotspot with it. */
+async function use(page: Page, item: string, id: string): Promise<void> {
+  await page.locator(`.invbar .slot[data-item="${item}"]`).click();
+  await ring(page, id).click();
+  await settle(page);
+}
+async function goTo(page: Page, id: string, expected: string): Promise<void> {
+  await hs(page, id);
+  await expect.poll(() => scene(page)).toBe(expected);
+  await settle(page);
+}
+const puzzle = (page: Page) => page.locator("#ui-layer > .scrim").last();
+const feedback = (page: Page) => puzzle(page).locator("[role=status]").first();
+async function confirm(page: Page): Promise<void> {
+  await puzzle(page).locator(".pz-foot .btn").click();
+}
+async function solved(page: Page, id: string): Promise<void> {
+  await expect.poll(() => page.evaluate((p) => (window as unknown as { __hn: { state: { solved: Set<string> } } }).__hn.state.solved.has(p), id)).toBe(true);
+  await settle(page);
+}
+
+// ---- the playthrough ----
+
+test("chapter 1 can be played from a new game to the ending", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await test.step("menu → new game → letter", async () => {
+    await page.goto("/play");
+    await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+    await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+    await page.getByRole("button", { exact: true, name: t("common.continue") }).click();
+    await expect.poll(() => scene(page)).toBe("ferry");
+    await settle(page);
+  });
+
+  await test.step("ferry: three votive notes pay the ferryman", async () => {
+    await takeFrom(page, "lantern");
+    await takeFrom(page, "stone");
+    await look(page, "effigy"); // first look notices the sleeve
+    await takeFrom(page, "effigy");
+    await use(page, "votive_money", "boat");
+    await expect.poll(() => scene(page)).toBe("banyan");
+    await settle(page);
+  });
+
+  await test.step("banyan: the almanac in the hollow, then the road", async () => {
+    await takeFrom(page, "hollow");
+    await look(page, "grave");
+    await goTo(page, "road", "gate");
+  });
+
+  await test.step("gate: the lock opens on the lunar date", async () => {
+    await hs(page, "lock");
+    const wheels = page.locator(".lockwheel");
+    await expect(wheels).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await wheels.nth(i).focus();
+      for (let k = 0; k < Number(C1.gateCode[i]); k++) await page.keyboard.press("ArrowUp");
+    }
+    await page.locator(".lockstage .btn").click();
+    await page.waitForTimeout(800); // the solved flash, then "the lock springs open…"
+    await settle(page);
+    await expect.poll(() => scene(page), { timeout: 10_000 }).toBe("altar");
+    await settle(page);
+  });
+
+  await test.step("altar: register, tablets (mirror is called out), incense", async () => {
+    await look(page, "chest");
+    await hs(page, "tablets");
+    const order = [...C1.tabletsStart];
+    const arrange = async (target: string[]) => {
+      for (let i = 0; i < target.length; i++) {
+        const j = order.indexOf(target[i]);
+        if (j === i) continue;
+        await puzzle(page).locator(".tablet").nth(i).click();
+        await puzzle(page).locator(".tablet").nth(j).click();
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    };
+    await arrange(C1.tabletsMirror);
+    await confirm(page);
+    // The first wrong answer of the game also says where hints are, once.
+    await expect(feedback(page)).toHaveText(`${t("c1.tablets.mirror")} ${t("tip.hintInline")}`);
+    await arrange(C1.tablets);
+    await confirm(page);
+    await solved(page, "tablets");
+
+    await takeFrom(page, "drawer");
+    await use(page, "incense", "bowls");
+    await puzzle(page).locator(".pz-body button", { hasText: t(C1.incense.bowlKey) }).click();
+    await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.incense.sticks", { n: C1.incense.sticks }) }).click();
+    await confirm(page);
+    await solved(page, "incense");
+    await goTo(page, "to_room", "room");
+  });
+
+  await test.step("room: lamp, tape, salt; dead radio; the cabinet", async () => {
+    await takeFrom(page, "lamp");
+    await takeFrom(page, "pillow");
+    await takeFrom(page, "salt");
+    await hs(page, "radio");
+    expect(await flag(page, "seen_radio_dead")).toBe(true);
+
+    await hs(page, "cabinet");
+    const pick = async (glyphs: string[]) => {
+      for (const g of glyphs) await puzzle(page).locator(".pz-body button", { hasText: new RegExp(`^${g}$`) }).first().click();
+    };
+    await pick([C1.cabinet[0], C1.cabinet[1], C1.cabinetTrap, C1.cabinet[3], C1.cabinet[4]]);
+    await confirm(page);
+    await expect(feedback(page)).toContainText(t("c1.cabinet.ngo"));
+    await page.keyboard.press("Escape");
+    await hs(page, "cabinet");
+    await pick(C1.cabinet);
+    await confirm(page);
+    await solved(page, "cabinet");
+    await goTo(page, "back", "altar");
+    await goTo(page, "to_workshop", "workshop");
+  });
+
+  await test.step("workshop: batteries, frame, paper colours, join the page", async () => {
+    await takeFrom(page, "toolbox");
+    await use(page, "lamp", "frame");
+    for (let p = 0; p < C1.frameClicks.length; p++) {
+      for (let k = 0; k < C1.frameClicks[p]; k++) await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.rotate.piece", { n: p + 1 }) }).click();
+    }
+    await confirm(page);
+    await solved(page, "frame");
+
+    await hs(page, "bench");
+    for (const [part, colour] of Object.entries(C1.paper)) {
+      await puzzle(page).getByRole("button", { exact: true, name: `${t(part)}: ${t(colour)}` }).click();
+    }
+    await confirm(page);
+    await solved(page, "paper");
+
+    await page.locator('.invbar .slot[data-item="page_top"]').click();
+    await page.locator(".invbar").getByRole("button", { exact: true, name: t("hud.inspect") }).click();
+    for (let p = 0; p < C1.pageClicks.length; p++) {
+      for (let k = 0; k < C1.pageClicks[p]; k++) await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.rotate.piece", { n: p + 1 }) }).click();
+    }
+    await confirm(page);
+    await solved(page, "page_join");
+    await goTo(page, "back", "altar");
+    await goTo(page, "to_room", "room");
+  });
+
+  await test.step("room: power the radio, play part 3, the comb and the mirror, the sill", async () => {
+    await use(page, "batteries", "radio");
+    await use(page, "cassette", "radio");
+    const tape = String(C1.tape).padStart(3, "0");
+    const steps: [string, number][] = [["puzzle.counter.fwd100", Number(tape[0])], ["puzzle.counter.fwd10", Number(tape[1])], ["puzzle.counter.fwd1", Number(tape[2])]];
+    for (const [key, n] of steps) for (let k = 0; k < n; k++) await puzzle(page).getByRole("button", { exact: true, name: t(key) }).click();
+    await confirm(page);
+    await solved(page, "cassette");
+    await use(page, "comb", "mirror");
+    expect(await flag(page, "mirror_done")).toBe(true);
+    await look(page, "sill");
+    await goTo(page, "back", "altar");
+    await goTo(page, "to_yard", "yard");
+  });
+
+  await test.step("yard: tilt the lamp to the sill's angle, salt the well, pull the rope", async () => {
+    await use(page, "lamp", "well");
+    const knob = page.locator(".wellknob");
+    await expect(knob).toBeFocused();
+    for (let k = 0; k < C1.wellPresses; k++) await page.keyboard.press("ArrowRight");
+    await page.locator(".wellstage .btn").click(); // Soi
+    await expect(page.locator(".wellstage .btn")).toHaveText(t("common.continue"));
+    await page.locator(".wellstage .btn").click(); // Tiếp tục
+    await solved(page, "well_angle");
+    await use(page, "salt", "well");
+    await hs(page, "rope");
+    expect(await flag(page, "well_pulled")).toBe(true);
+    await goTo(page, "to_court", "courtyard");
+  });
+
+  await test.step("courtyard: the fourth note, the petition, the burning", async () => {
+    await takeFrom(page, "steps");
+    await hs(page, "table");
+    await expect(page.locator(".wheelval").first()).toBeFocused();
+    for (let c = 0; c < C1.petition.length; c++) {
+      const col = C1.petition[c];
+      if (c > 0) await page.keyboard.press("Tab");
+      for (const k of col.keys ?? []) await page.keyboard.press(k);
+      if (col.type) await page.keyboard.type(col.type);
+    }
+    await confirm(page);
+    await solved(page, "petition");
+    await use(page, "wet_effigy", "urn");
+    await use(page, "petition", "urn");
+    await use(page, "votive_money", "urn");
+    await use(page, "lamp", "urn");
+    await expect.poll(() => scene(page), { timeout: 15_000 }).toBe("end");
+    expect(await flag(page, "chapter_done")).toBe(true);
+  });
+
+  expect(errors, `page errors:\n${errors.join("\n")}`).toEqual([]);
+});
+
+// ---- broad smoke: every scene and every close-up opens without an error ----
+
+test("every scene loads fresh and from a save, and every close-up opens", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+
+  const scenes = Object.keys(chapter.scenes);
+  const closeups = Object.keys(chapter.closeups);
+  const report = await page.evaluate(async ({ scenes, closeups }) => {
+    const g = (window as unknown as { __hn: Record<string, any> }).__hn;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const ui = document.getElementById("ui-layer")!;
+    const strip = () => ui.querySelectorAll(":scope > .dlg-layer, :scope > .scrim, :scope > .closeup, :scope > [role=dialog]:not(.view)").forEach((n) => n.remove());
+    const bad: string[] = [];
+    for (const id of scenes) for (const restoring of [false, true]) {
+      void g.enterScene(id, restoring); await sleep(150); strip(); g.running = 0;
+      if (g.state.scene !== id) bad.push(`scene ${id}${restoring ? " (from save)" : ""} did not load`);
+    }
+    for (const id of closeups) {
+      void g.closeup(id); await sleep(80);
+      const layer = ui.querySelector(":scope > .closeup");
+      if (!layer) bad.push(`close-up ${id} did not open`);
+      layer?.querySelectorAll("img").forEach((img) => { if ((img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth === 0) bad.push(`close-up ${id}: broken picture ${(img as HTMLImageElement).src}`); });
+      strip(); g.running = 0;
+    }
+    return bad;
+  }, { scenes, closeups });
+
+  expect(report).toEqual([]);
+  expect(errors, `page errors:\n${errors.join("\n")}`).toEqual([]);
+});
