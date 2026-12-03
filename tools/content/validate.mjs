@@ -15,7 +15,7 @@ const tables = Object.fromEntries(game.locales.map((l) => [l, read(`content/i18n
 const wanted = process.argv.slice(2);
 const all = game.chapters.map((info) => ({ info, data: read(`content/${info.file}`) }));
 const engineDir = join(root, "web/src/engine");
-const engine = engineRefs([...readdirSync(engineDir).filter((f) => f.endsWith(".ts")).map((f) => join(engineDir, f)), join(root, "web/src/main.ts")]
+const engine = engineRefs([...readdirSync(engineDir, { recursive: true }).filter((f) => f.endsWith(".ts")).map((f) => join(engineDir, f)), join(root, "web/src/main.ts")]
   .map((f) => readFileSync(f, "utf8")));
 
 const r = checkContent({

@@ -15,7 +15,7 @@ import { Atmosphere } from "./atmosphere";
 import { Audio } from "./audio";
 import { paintIncense, renderScene, type SceneDeps } from "./scene";
 import { playDialogue } from "./dialogue";
-import { openPuzzle } from "./puzzles";
+import { openPuzzle } from "./puzzles/index";
 import { el, clear, ABORT_EVENT } from "./dom";
 import * as screens from "./screens";
 import { showDocument, showKeepsake, showVision } from "./overlays";
