@@ -37,3 +37,12 @@ export function clear(node: Element): void {
 export function svgHotspotRing(): string {
   return `<span class="r"><i></i></span>`;
 }
+
+/** Leaving the game flow (main menu, loading a save, a new chapter) aborts whatever
+ *  an action chain is waiting on: every open dialogue, vision, close-up and puzzle
+ *  listens for this and resolves, so no chain is left hanging with `running` above 0. */
+export const ABORT_EVENT = "hn:abort";
+export function onAbort(fn: () => void): () => void {
+  window.addEventListener(ABORT_EVENT, fn);
+  return () => window.removeEventListener(ABORT_EVENT, fn);
+}

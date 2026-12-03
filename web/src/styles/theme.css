@@ -403,3 +403,59 @@ input[type="range"] { accent-color: var(--gold); }
 .pz-hint { flex: none; }
 #stage.small .pz-hint { height: min(calc(40px / var(--fit)), 76px); border-radius: 38px; }
 
+
+/* ---- Chapter II puzzle pieces ---- */
+.pz-ref { flex: none; margin-bottom: 14px; padding: 12px 16px; border: 1px solid rgba(214,178,104,.35); background: rgba(10,6,4,.55); display: flex; flex-direction: column; gap: 6px; }
+.pz-ref ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 18px; font-family: var(--serif); font-size: calc(17px * var(--ui-scale)); color: var(--cream); }
+.pz-glyph { font-family: serif; font-size: calc(30px * var(--ui-scale)); color: var(--gold-bright); line-height: 1; }
+.pz-input.ok { border-color: var(--gold-bright) !important; color: var(--gold-bright) !important; box-shadow: 0 0 0 1px rgba(236,208,140,.35); }
+.div-wrap { display: flex; gap: 22px; align-items: flex-start; }
+.div-tray { flex: none; width: 240px; height: 240px; object-fit: cover; border: 1px solid rgba(214,178,104,.4); }
+.div-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.div-rows { display: flex; flex-direction: column; gap: 10px; }
+.div-row { display: flex; flex-direction: column; gap: 6px; }
+.div-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.div-opts .opt { width: auto; padding: 6px 14px; }
+.div-log { margin: 0; padding: 0; list-style: none; display: flex; gap: 10px; }
+.div-cast { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border: 1px dashed rgba(214,178,104,.35); color: var(--muted); }
+.div-cast .coins { font-size: calc(20px * var(--ui-scale)); letter-spacing: 4px; }
+.div-cast b { font-family: var(--serif); font-size: calc(17px * var(--ui-scale)); }
+.div-cast.thanh { border-style: solid; border-color: var(--gold-bright); color: var(--gold-bright); }
+.div-cast.am, .div-cast.tieu { border-style: solid; border-color: var(--danger); color: var(--danger); }
+#stage.small .div-tray { display: none; }
+.mslots { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.mslot { min-width: 150px; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(10,6,4,.6); border: 2px dashed rgba(181,50,31,.75); border-radius: 50% / 38%; color: var(--cream); cursor: pointer; font: inherit; }
+.mslot .pz-glyph { font-size: calc(40px * var(--ui-scale)); }
+.mslot-val { font-family: var(--serif); font-size: calc(17px * var(--ui-scale)); color: var(--muted); min-height: 1.3em; }
+.mslot.filled .mslot-val { color: var(--gold-bright); }
+.mslot.on { border-style: solid; border-color: var(--ember, #d9622b); box-shadow: 0 0 0 3px rgba(217,98,43,.25); }
+.mslot:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.mpool { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+/* Flashlight search: the picture, footprints, the dark (a canvas with holes), the spots. */
+.srch { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000 center/cover no-repeat; border: 1px solid rgba(214,178,104,.25); overflow: hidden; cursor: none; touch-action: none; }
+.srch-prints { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.srch-prints ellipse { fill: rgba(20,30,34,.72); stroke: rgba(190,215,225,.35); stroke-width: .08; }
+.srch-dark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.srch-spot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: 0; padding: 0; cursor: none; }
+.srch-spot:focus-visible { outline: 2px dashed var(--gold-bright); outline-offset: 2px; }
+.srch-spot.marked { box-shadow: 0 0 0 2px rgba(232,196,120,.85), 0 0 18px rgba(232,196,120,.45); }
+.srch-count { margin-right: auto; white-space: nowrap; }
+
+/* ---- review round (2/12): phone and large-text fixes ---- */
+.hs:hover, .hs:focus-visible { z-index: 8; } /* a hovered label opens above the inventory bar (7) */
+.arr.left { display: inline-block; transform: scaleX(-1); }
+.scrim .panel { --panel-1: rgb(44, 18, 12); --panel-2: rgb(15, 8, 6); } /* a puzzle over a puzzle must not show through */
+.pz-ref > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.pz-ref > summary::-webkit-details-marker { display: none; }
+.pz-ref > summary::after { content: "▾"; font-size: .9em; opacity: .8; }
+.pz-ref:not([open]) > summary::after { content: "▸"; }
+.pz-ref:not([open]) { gap: 0; }
+.pz-ref .nw { white-space: nowrap; }
+.pz-body { scrollbar-width: thin; scrollbar-color: rgba(214,178,104,.55) transparent; }
+.pz-body.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 46px), transparent); mask-image: linear-gradient(#000 calc(100% - 46px), transparent); }
+#stage.small .view .opt { min-height: min(calc(40px / var(--fit)), 76px) !important; }
+#stage.small .pz-input { height: min(calc(44px / var(--fit)), 80px) !important; }
+#stage.small .srch { width: 74%; margin: 0 auto; }
+.chhdr .st:focus:not(:focus-visible) { outline: none; }
+.cc-notes { scrollbar-width: thin; scrollbar-color: rgba(214,178,104,.45) transparent; }
+.cc-notes > .lbl { flex: none; }

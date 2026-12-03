@@ -3,7 +3,7 @@
 // the keepsake inspect card. All copy comes from i18n keys.
 import type { DocumentDef, ItemDef, TextKey } from "./types";
 import { t } from "./i18n";
-import { el } from "./dom";
+import { el, onAbort } from "./dom";
 
 // Above the dialogue layer (30) and puzzle scrim (40), below menus (50+).
 const Z = 45;
@@ -13,15 +13,18 @@ function dismissable(layer: HTMLElement, resolve: () => void, keys = ["Enter", "
   const onKey = (e: KeyboardEvent) => {
     if (keys.includes(e.key)) { e.preventDefault(); finish(); }
   };
+  const offAbort = onAbort(() => finish());
   function finish() {
     if (done) return;
     done = true;
+    offAbort();
     window.removeEventListener("keydown", onKey);
     layer.remove();
     resolve();
   }
   // Defer so the click that opened the overlay doesn't close it.
-  setTimeout(() => window.addEventListener("keydown", onKey), 0);
+  // (Closed within that tick, e.g. by an abort: never add it, or it would outlive the layer.)
+  setTimeout(() => { if (!done) window.addEventListener("keydown", onKey); }, 0);
   return finish;
 }
 

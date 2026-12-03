@@ -34,8 +34,8 @@
       "file": "chapters/c2.json",
       "startScene": "intro",
       "unlockedByDefault": false,
-      "puzzleCount": 6,
-      "playable": false
+      "puzzleCount": 7,
+      "playable": true
     },
     {
       "id": "c3",
@@ -215,6 +215,27 @@
       "nameKey": "item.batteries.name",
       "descKey": "item.batteries.desc",
       "icon": "items/batteries.png"
+    },
+    "flashlight": {
+      "nameKey": "item.flashlight.name",
+      "descKey": "item.flashlight.desc",
+      "icon": "items/flashlight.png"
+    },
+    "lamp_mieu": {
+      "nameKey": "item.lamp_mieu.name",
+      "descKey": "item.lamp_mieu.desc",
+      "icon": "items/lamp.png"
+    },
+    "chest_key": {
+      "nameKey": "item.chest_key.name",
+      "descKey": "item.chest_key.desc",
+      "icon": "items/chest_key.png"
+    },
+    "coin_tu": {
+      "nameKey": "item.coin_tu.name",
+      "descKey": "item.coin_tu.desc",
+      "icon": "items/coin_tu.png",
+      "keepsake": "II"
     }
   },
   "collection": [
@@ -231,7 +252,8 @@
       "chapter": "c2",
       "kind": "keepsake",
       "nameKey": "col.kv02.name",
-      "descKey": "col.kv02.desc"
+      "descKey": "col.kv02.desc",
+      "icon": "items/coin_tu.png"
     },
     {
       "id": "kv03",
@@ -314,22 +336,22 @@
       "id": "paper_c2_1",
       "chapter": "c2",
       "kind": "paper",
-      "nameKey": "c1.hidden.01",
-      "descKey": "c1.hidden.01"
+      "nameKey": "c2.hidden.01",
+      "descKey": "c2.hidden.01"
     },
     {
       "id": "paper_c2_2",
       "chapter": "c2",
       "kind": "paper",
-      "nameKey": "c1.hidden.01",
-      "descKey": "c1.hidden.01"
+      "nameKey": "c2.hidden.02",
+      "descKey": "c2.hidden.02"
     },
     {
       "id": "paper_c2_3",
       "chapter": "c2",
       "kind": "paper",
-      "nameKey": "c1.hidden.01",
-      "descKey": "c1.hidden.01"
+      "nameKey": "c2.hidden.03",
+      "descKey": "c2.hidden.03"
     },
     {
       "id": "paper_c3_1",

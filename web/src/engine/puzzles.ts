@@ -5,6 +5,8 @@ import type {
   AnyPuzzle,
   AssemblePuzzle,
   CounterPuzzle,
+  DivinationPuzzle,
+  SearchPuzzle,
   IncensePuzzle,
   RotatePuzzle,
   WheelsPuzzle,
@@ -17,7 +19,7 @@ import type {
   TuningPuzzle,
 } from "./types";
 import { t } from "./i18n";
-import { el, clear } from "./dom";
+import { el, clear, onAbort } from "./dom";
 import { monthGrid, paperCard, yearName, zodiacTable } from "./calendar";
 import { angleSketchSvg } from "./closeup";
 import { paintIncense } from "./scene";
@@ -33,6 +35,8 @@ export interface PuzzleDeps {
   wrongNote?: () => string | undefined;
   /** Incense left and the cap, for the puzzle's own "Hỏi bà" pill. */
   incense?: () => [number, number];
+  /** Settings → softer scares: puzzles skip their own stings. */
+  reduceScare?: boolean;
 }
 
 /** The puzzle's "Hỏi bà" button: the same incense pill as the HUD (not a ☰, which
@@ -60,6 +64,8 @@ export function openPuzzle(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps):
     case "wheels": return wheels(host, def, deps);
     case "rotate": return rotate(host, def, deps);
     case "almanac": return almanac(host, def, deps);
+    case "divination": return divination(host, def, deps);
+    case "search": return search(host, def, deps);
   }
 }
 
@@ -96,9 +102,34 @@ function shell(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps, resolve: (v:
   const body = el("div", { class: "pz-body", style: "flex:1 1 auto;min-height:0;overflow:auto" });
   const feedback = el("div", { class: "bd", style: "min-height:22px;color:var(--danger)", role: "status" });
   const footer = el("div", { class: "pz-foot", style: "flex:none;display:flex;justify-content:flex-end;gap:12px;align-items:center" }, [feedback]);
+  // A reference card (an almanac page, the master's glossary) sits above the controls.
+  // It folds away (a <details>) and starts folded where room is short: on a phone or
+  // at a large text size the controls under it would otherwise be pushed out of sight.
+  if (def.refKeys?.length) {
+    const stage = document.getElementById("stage");
+    const tight = !!stage?.classList.contains("small") ||
+      parseFloat(getComputedStyle(stage ?? document.documentElement).getPropertyValue("--ui-scale-user") || "1") > 1.15;
+    const parts = (text: string) => text.split(" · ").flatMap((p, i) =>
+      [...(i ? [" · "] : []), p.length <= 22 ? el("span", { class: "nw" }, p) : p]);
+    const ref = el("details", { class: "pz-ref" }, [
+      el("summary", { class: "lbl" }, def.refTitleKey ? t(def.refTitleKey) : t("puzzle.ref")),
+      el("ul", {}, def.refKeys.map((k) => el("li", {}, parts(t(k))))),
+    ]) as HTMLDetailsElement;
+    ref.open = !tight;
+    body.append(ref);
+  }
+  // Lookups the player needs on hand: the almanac opens over the puzzle.
+  if (def.almanac && deps.openAlmanac) footer.append(el("button", { class: "btn2", type: "button", onclick: () => deps.openAlmanac!() }, t("puzzle.lock.almanac")));
   panel.append(head, body, footer);
   scrim.append(panel);
+  const under = [...host.querySelectorAll<HTMLElement>(":scope > .scrim")].filter((x) => !x.inert);
+  under.forEach((x) => { x.inert = true; });
   host.append(scrim);
+  // When the body scrolls, fade its lower edge so hidden controls are not a surprise.
+  const more = () => body.classList.toggle("more", body.scrollTop + body.clientHeight < body.scrollHeight - 4);
+  body.addEventListener("scroll", more);
+  const bodyRO = new ResizeObserver(more);
+  bodyRO.observe(body);
   // Start keyboard focus on the puzzle itself, not behind it.
   // (A spin button — the petition wheels — comes before the buttons beside it.)
   setTimeout(() => (body.querySelector<HTMLElement>("[role='spinbutton']") ?? body.querySelector<HTMLElement>("button, input, select") ?? footer.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true }), 0);
@@ -108,10 +139,14 @@ function shell(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps, resolve: (v:
   window.addEventListener("keydown", onKey);
   let closed = false;
   let solved = false;
+  const offAbort = onAbort(() => { solved = false; close(false); });
   function close(ok: boolean) {
     // Once solved, Esc or ✕ during the success flash must not count as giving up.
     if (closed || (solved && !ok)) return;
     closed = true;
+    offAbort();
+    bodyRO.disconnect();
+    under.forEach((x) => { x.inert = false; });
     window.removeEventListener("keydown", onKey);
     scrim.remove();
     resolve(ok);
@@ -421,15 +456,178 @@ function choose(host: HTMLElement, def: ChoosePuzzle, deps: PuzzleDeps): Promise
     def.options.forEach((o) => {
       opts.append(el("button", { class: "opt", type: "button", style: "justify-content:center", onclick: () => {
         if (o.id === def.answer) solvedFlash(s, deps);
-        else wrong(s, deps, def.wrongKey);
+        else wrong(s, deps, def.wrongKeys?.[o.id] ?? def.wrongKey);
       } }, t(o.labelKey)));
     });
     s.body.append(opts);
   });
 }
 
+// ---- divination (pray, then cast two coins) ----
+type Cast = "thanh" | "am" | "tieu";
+function divination(host: HTMLElement, def: DivinationPuzzle, deps: PuzzleDeps): Promise<boolean> {
+  return new Promise((resolve) => {
+    const s = shell(host, def, deps, resolve);
+    const pick: Record<string, string> = {};
+    let log: Cast[] = [];
+    const rows = el("div", { class: "div-rows" });
+    const casts = el("ol", { class: "div-log", "aria-label": t("puzzle.div.log") });
+    const render0 = () => {
+      clear(rows);
+      def.rows.forEach((r) => {
+        const group = el("div", { role: "group", "aria-label": t(r.labelKey), class: "div-opts" });
+        r.options.forEach((o) => {
+          const on = pick[r.id] === o.id;
+          group.append(el("button", { class: "opt" + (on ? " on" : ""), type: "button", "aria-pressed": on,
+            onclick: () => { pick[r.id] = o.id; render(); } }, t(o.labelKey)));
+        });
+        rows.append(el("div", { class: "div-row" }, [el("span", { class: "lbl" }, t(r.labelKey)), group]));
+      });
+      clear(casts);
+      for (let i = 0; i < def.casts; i++) {
+        const c = log[i];
+        casts.append(el("li", { class: "div-cast" + (c ? ` ${c}` : "") }, [
+          el("span", { class: "lbl" }, t(def.castLabelKey, { n: i + 1 })),
+          el("span", { class: "coins", "aria-hidden": "true" }, c === "thanh" ? "◐ ◑" : c === "am" ? "● ●" : c === "tieu" ? "○ ○" : "· ·"),
+          el("b", {}, t(c ? `puzzle.div.${c}` : "puzzle.div.none")),
+        ]));
+      }
+    };
+    const render = keepFocus(render0);
+    render();
+    const img = deps.asset?.(def.img);
+    s.body.append(el("div", { class: "div-wrap" }, [
+      img ? el("img", { class: "div-tray", src: img, alt: "" }) : null,
+      el("div", { class: "div-side" }, [rows, casts]),
+    ]));
+    s.footer.insertBefore(el("button", { class: "btn", type: "button", onclick: () => {
+      if (def.rows.some((r) => !pick[r.id])) { setStatus(s.feedback, t(def.pickKey ?? "puzzle.div.pick"), "var(--muted)"); return; }
+      if (log.length && log[log.length - 1] !== "thanh") log = []; // a refusal or a laugh starts the casting over
+      const res: Cast = pick[def.refuseRow] !== def.answer[def.refuseRow] ? "am"
+        : def.rows.every((r) => pick[r.id] === def.answer[r.id]) ? "thanh" : "tieu";
+      log.push(res);
+      deps.sound?.("coin");
+      render();
+      if (res === "thanh") {
+        if (log.length >= def.casts) { solvedFlash(s, deps); return; }
+        setStatus(s.feedback, t(def.thanhKey, { n: log.length, of: def.casts }), "var(--gold-bright)");
+      } else wrong(s, deps, res === "am" ? def.amKey : def.tieuKey);
+    } }, t("puzzle.div.cast")), s.footer.firstChild);
+  });
+}
+
+// ---- search (sweep a flashlight over the dark) ----
+function search(host: HTMLElement, def: SearchPuzzle, deps: PuzzleDeps): Promise<boolean> {
+  return new Promise((resolve) => {
+    const s = shell(host, def, deps, resolve);
+    // Clicking a spot looks at it (its line in the feedback) and marks or unmarks it;
+    // the answer is the set of marked spots, confirmed with the button. Decoys cost
+    // nothing to look at, but a wrong set is a wrong attempt.
+    const marked = new Set<string>();
+    const scared = new Set<string>();
+    const targets = def.spots.filter((p) => p.target);
+    const beamR = def.beam ?? 11;
+    let beam: [number, number] | null = null; // % of the picture; null = switched off
+    const box = el("div", { class: "srch" });
+    const img = deps.asset?.(def.img);
+    if (img) box.style.backgroundImage = `url('${img}')`;
+    if (def.prints?.length) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 100 56.25");
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.setAttribute("class", "srch-prints");
+      svg.setAttribute("aria-hidden", "true");
+      for (const [x, y, a] of def.prints) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("transform", `translate(${x} ${y * 0.5625}) rotate(${a})`);
+        g.innerHTML = '<ellipse cx="0" cy="0" rx=".55" ry="1.15"/><ellipse cx="0" cy="-1.55" rx=".42" ry=".5"/>';
+        svg.append(g);
+      }
+      box.append(svg);
+    }
+    const dark = el("canvas", { class: "srch-dark", "aria-hidden": "true" }) as HTMLCanvasElement;
+    box.append(dark);
+    let ctx: CanvasRenderingContext2D | null = null;
+    const count = el("span", { class: "lbl srch-count", "aria-live": "polite" });
+    let shown = "";
+    const setCount = () => {
+      const text = t(def.countKey, { n: marked.size, of: targets.length });
+      if (text !== shown) { shown = text; count.textContent = text; } // announce changes only
+    };
+    // One paint per frame however many pointer moves arrive.
+    let queued = 0;
+    const paint = () => {
+      queued = 0;
+      const w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h) return;
+      if (dark.width !== w || dark.height !== h) { dark.width = w; dark.height = h; ctx = null; }
+      const c = ctx ?? (ctx = dark.getContext("2d"));
+      if (!c) return;
+      c.globalCompositeOperation = "source-over";
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = "rgba(2,1,1,.97)";
+      c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = "destination-out";
+      const hole = (x: number, y: number, r: number, soft: number) => {
+        const cx = (x / 100) * w, cy = (y / 100) * h, R = (r / 100) * w;
+        const g = c.createRadialGradient(cx, cy, R * soft, cx, cy, R);
+        g.addColorStop(0, "rgba(0,0,0,1)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fill();
+      };
+      for (const p of def.spots) if (marked.has(p.id)) hole(p.x, p.y, p.r * 1.6, 0.35);
+      if (beam) hole(beam[0], beam[1], beamR, 0.45);
+    };
+    const schedule = () => { if (!queued) queued = requestAnimationFrame(paint); };
+    const aim = (x: number, y: number) => { beam = [x, y]; schedule(); };
+    box.addEventListener("pointermove", (e) => {
+      const b = box.getBoundingClientRect();
+      aim(((e.clientX - b.left) / b.width) * 100, ((e.clientY - b.top) / b.height) * 100);
+    });
+    box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { beam = null; schedule(); } });
+    def.spots.forEach((p) => {
+      const b = el("button", { class: "srch-spot", type: "button", "aria-label": t(p.labelKey), "aria-pressed": "false",
+        style: `left:${p.x}%;top:${p.y}%;width:${p.r * 2}%;height:${((p.r * 2) / 56.25) * 100}%`,
+        onfocus: () => aim(p.x, p.y),
+        onclick: () => {
+          aim(p.x, p.y);
+          const on = !marked.has(p.id);
+          if (on) marked.add(p.id); else marked.delete(p.id);
+          b.classList.toggle("marked", on);
+          b.setAttribute("aria-pressed", String(on));
+          setCount();
+          schedule();
+          // A spot can hide a scare the first time the light falls on it.
+          if (p.scareKey && !scared.has(p.id) && !deps.reduceScare) {
+            scared.add(p.id);
+            deps.sound?.("sting");
+            if (motionOK()) s.panel.animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,3px)" }, { transform: "translate(6px,-3px)" }, { transform: "translate(0,0)" }], { duration: 300 });
+            setStatus(s.feedback, t(p.scareKey), "var(--danger)");
+            return;
+          }
+          if (on) deps.sound?.("rustle");
+          setStatus(s.feedback, t(p.foundKey), "var(--cream-2)");
+        } }) as HTMLButtonElement;
+      box.append(b);
+    });
+    s.body.append(box);
+    s.footer.insertBefore(count, s.footer.firstChild);
+    s.footer.append(el("button", { class: "btn", type: "button", onclick: () => {
+      if (marked.size !== targets.length) { setStatus(s.feedback, t("puzzle.search.need", { of: targets.length }), "var(--muted)"); return; }
+      const wrongs = [...marked].filter((id) => !targets.some((p) => p.id === id)).length;
+      if (!wrongs) { solvedFlash(s, deps); return; }
+      wrong(s, deps, def.wrongKey, t("puzzle.search.left", { n: wrongs }));
+    } }, t("puzzle.confirm")));
+    setCount();
+    new ResizeObserver(schedule).observe(box);
+    schedule();
+  });
+}
+
 // ---- match (left -> right) ----
 function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Promise<boolean> {
+  if (def.layout === "slots") return matchSlots(host, def, deps);
   return new Promise((resolve) => {
     const s = shell(host, def, deps, resolve);
     const assign: Record<string, string> = {};
@@ -438,7 +636,10 @@ function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Promise<b
       clear(grid);
       def.left.forEach((l) => {
         const row = el("div", { style: "display:flex;align-items:center;gap:14px" }, [
-          el("div", { class: "bd", style: "width:220px" }, t(l.labelKey)),
+          el("div", { class: "bd", style: "width:220px;display:flex;align-items:center;gap:10px" }, [
+            l.glyph ? el("span", { class: "pz-glyph", "aria-hidden": "true" }, l.glyph) : null,
+            t(l.labelKey),
+          ]),
           el("span", { style: "color:var(--gold)" }, "→"),
         ]);
         const choices = el("div", { role: "group", "aria-label": t(l.labelKey), style: "display:flex;gap:8px;flex-wrap:wrap" });
@@ -467,6 +668,47 @@ function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Promise<b
       } }, t("puzzle.confirm")),
       s.footer.firstChild
     );
+  });
+}
+
+/** The circled characters of a scroll as a row of slots: pick one, then a meaning from
+ *  the pool. Picking a meaning moves on to the next empty slot. */
+function matchSlots(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Promise<boolean> {
+  return new Promise((resolve) => {
+    const s = shell(host, def, deps, resolve);
+    const assign: Record<string, string> = {};
+    let sel = def.left[0].id;
+    const slots = el("div", { class: "mslots", role: "group", "aria-label": t(def.titleKey) });
+    const pool = el("div", { class: "mpool", role: "group", "aria-label": t("puzzle.match.pool") });
+    const render0 = () => {
+      clear(slots); clear(pool);
+      def.left.forEach((l) => {
+        const r = def.right.find((x) => x.id === assign[l.id]);
+        const on = sel === l.id;
+        slots.append(el("button", { type: "button", class: "mslot" + (on ? " on" : "") + (r ? " filled" : ""), "aria-pressed": on,
+          "aria-label": `${t(l.labelKey)}: ${r ? t(r.labelKey) : t("puzzle.match.empty")}`,
+          onclick: () => { sel = l.id; render(); } }, [
+          l.glyph ? el("span", { class: "pz-glyph", "aria-hidden": "true" }, l.glyph) : null,
+          el("span", { class: "mslot-val", "aria-hidden": "true" }, r ? t(r.labelKey) : "…"),
+        ]));
+      });
+      def.right.forEach((r) => {
+        pool.append(el("button", { type: "button", class: "opt", style: "width:auto;padding:6px 14px",
+          "aria-label": t("puzzle.match.put", { what: t(r.labelKey), where: t(def.left.find((l) => l.id === sel)!.labelKey) }),
+          onclick: () => {
+            assign[sel] = r.id;
+            const next = def.left.find((l) => !assign[l.id]);
+            if (next) sel = next.id;
+            render();
+          } }, t(r.labelKey)));
+      });
+    };
+    const render = keepFocus(render0);
+    render();
+    s.body.append(slots, el("p", { class: "bd mut", style: "text-align:center;margin:10px 0 6px" }, t("puzzle.match.how")), pool);
+    s.footer.insertBefore(el("button", { class: "btn", type: "button", onclick: () => {
+      if (def.left.every((l) => assign[l.id] === def.solution[l.id])) solvedFlash(s, deps); else wrong(s, deps, def.wrongKey);
+    } }, t("puzzle.confirm")), s.footer.firstChild);
   });
 }
 
@@ -731,25 +973,43 @@ function form(host: HTMLElement, def: FormPuzzle, deps: PuzzleDeps): Promise<boo
     def.fields.forEach((f) => {
       const inp = el("input", {
         type: "text", placeholder: f.placeholderKey ? t(f.placeholderKey) : "",
-        style: "flex:1;height:44px;padding:0 14px;background:rgba(10,6,4,.7);border:1px solid rgba(214,178,104,.5);color:var(--cream);font-family:var(--serif);font-size:calc(20px * var(--ui-scale))",
+        inputmode: f.format === "dm" ? "numeric" : undefined,
+        class: "pz-input",
+        style: "flex:1;min-width:0;height:44px;padding:0 14px;background:rgba(10,6,4,.7);border:1px solid rgba(214,178,104,.5);color:var(--cream);font-family:var(--serif);font-size:calc(20px * var(--ui-scale))",
       }) as HTMLInputElement;
       inputs[f.id] = inp;
       grid.append(el("label", { style: "display:flex;align-items:center;gap:14px" }, [
-        el("span", { class: "bd", style: "width:200px" }, t(f.labelKey)), inp,
+        el("span", { class: "bd", style: "width:300px;flex:none" }, t(f.labelKey)), inp,
       ]));
     });
     s.body.append(grid);
+    grid.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); s.footer.querySelector<HTMLButtonElement>(".btn")?.click(); }
+    });
     // Case-, accent- and punctuation-insensitive: "GIỜ TÝ", "gio ty", "Giờ Tý." all match.
     const norm = (x: string) =>
       x.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
         .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    // A day/month: the first two numbers, whatever stands between them.
+    const dm = (x: string) => { const m = x.match(/(\d{1,2})\D+(\d{1,2})/); return m ? `${+m[1]}/${+m[2]}` : null; };
+    const right = (f: typeof def.fields[number]) => {
+      const raw = inputs[f.id].value;
+      if (f.format === "dm") { const v = dm(raw); return v !== null && [f.answer, ...(f.accept ?? [])].some((a) => dm(a) === v); }
+      const v = norm(raw);
+      return [f.answer, ...(f.accept ?? [])].some((a) => norm(a) === v);
+    };
     s.footer.insertBefore(
       el("button", { class: "btn", type: "button", onclick: () => {
-        const ok = def.fields.every((f) => {
-          const v = norm(inputs[f.id].value);
-          return [f.answer, ...(f.accept ?? [])].some((a) => norm(a) === v);
-        });
-        if (ok) solvedFlash(s, deps); else wrong(s, deps, def.wrongKey);
+        const bad = def.fields.filter((f) => !right(f));
+        for (const f of def.fields) inputs[f.id].setAttribute("aria-invalid", String(bad.includes(f)));
+        if (def.perField) for (const f of def.fields) if (!bad.includes(f)) {
+          const inp = inputs[f.id]; inp.readOnly = true; inp.classList.add("ok");
+        }
+        if (!bad.length) solvedFlash(s, deps);
+        else if (def.perField) {
+          wrong(s, deps, def.wrongKey, t("puzzle.form.left", { n: bad.length }));
+          inputs[bad[0].id].focus({ preventScroll: true });
+        } else wrong(s, deps, def.wrongKey);
       } }, t("puzzle.seal")),
       s.footer.firstChild
     );
@@ -1019,7 +1279,7 @@ function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps): Promi
         y = Math.min(def.yearMax, Math.max(def.yearMin, y));
         deps.sound?.("page"); render(); say();
       };
-      view.append(el("div", { style: "display:flex;gap:28px;align-items:flex-start;justify-content:center" }, [
+      view.append(el("div", { style: "display:flex;gap:18px 28px;align-items:flex-start;justify-content:center;flex-wrap:wrap" }, [
         paperCard([
           el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:12px" }, [
             el("b", { style: "font:700 calc(18px * var(--ui-scale)) var(--serif);white-space:nowrap" }, t("almanac.head", { name: yearName(y) })),

@@ -21,6 +21,7 @@ export class Atmosphere {
   private running = false;
   private motion = true;
   private flickerUntil = 0;
+  private covered = false;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.canvas.width = 1280;
@@ -44,6 +45,7 @@ export class Atmosphere {
 
   flicker(): void {
     this.flickerUntil = performance.now() + 420;
+    if (this.covered && this.running) { cancelAnimationFrame(this.raf); this.loop(); }
   }
 
   private spawn(): Dust {
@@ -57,11 +59,23 @@ export class Atmosphere {
     };
   }
 
+  /** A puzzle or close-up is over the scene: stop painting (the last frame stays
+   *  under the dimmed layer) until it closes. */
+  setCovered(on: boolean): void {
+    if (on === this.covered) return;
+    this.covered = on;
+    if (!on && this.running) { cancelAnimationFrame(this.raf); this.loop(); }
+  }
+
   private start(): void {
     this.running = true;
+    this.loop();
+  }
+
+  private loop(): void {
     let last = performance.now();
     const loop = (now: number) => {
-      if (!this.running) return;
+      if (!this.running || (this.covered && now > this.flickerUntil)) return; // a flicker still plays through
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       this.t += dt;

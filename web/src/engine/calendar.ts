@@ -22,7 +22,9 @@ export function monthGrid(year: number, month: number, opts: MonthGridOpts = {})
   const grid = el("div", {
     class: "calgrid", role: "table",
     "aria-label": t("cal.grid.aria", { m: month, y: year }),
-    style: `display:grid;grid-template-columns:repeat(7,calc(${cell}px * min(var(--ui-scale), 1.35)));gap:3px`,
+    // Cells share the card's width (never wider than the fixed size): at a large text
+    // size or on a phone the week still fits the paper, Sunday included.
+    style: `display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;max-width:calc(${cell * 7 + 18}px * min(var(--ui-scale), 1.35))`,
   });
   // Rows are display:contents wrappers so screen readers get a real table while the
   // CSS grid still lays out the cells.

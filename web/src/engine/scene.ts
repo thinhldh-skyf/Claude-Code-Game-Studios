@@ -94,7 +94,8 @@ export function renderScene(host: HTMLElement, scene: Scene, deps: SceneDeps): v
         deps.onHotspot(hs);
       },
     }, [
-      el("span", { class: "r" }, [hs.nav ? el("span", { class: "arr", "aria-hidden": "true" }, "➜") : el("i")]),
+      // An exit points the way it leads: back exits sit on the left edge.
+      el("span", { class: "r" }, [hs.nav ? el("span", { class: "arr" + (hs.x < 320 ? " left" : ""), "aria-hidden": "true" }, "➜") : el("i")]),
       el("div", { class: "p" }, [
         kind && !hs.subtle ? el("em", { class: `tag ${kind}` }, t(`hs.kind.${kind}`)) : null,
         el("b", {}, t(hs.labelKey)),
@@ -122,7 +123,9 @@ function renderHeader(scene: Scene, deps: SceneDeps): HTMLElement {
     scene.chapterNumeral ? el("span", { class: "seal" }, scene.chapterNumeral) : null,
     el("div", { class: "center-col", style: "gap:3px" }, [
       scene.chapterLabelKey ? el("span", { class: "lbl" }, t(scene.chapterLabelKey)) : null,
-      scene.titleKey ? el("span", { class: "sr st" }, t(scene.titleKey)) : null,
+      // A heading that takes focus on scene entry, so a keyboard or screen-reader
+      // player lands on where they are instead of on the page body.
+      scene.titleKey ? el("span", { class: "sr st", role: "heading", "aria-level": "1", tabindex: "-1" }, t(scene.titleKey)) : null,
       clockKey ? el("span", { class: "clock" }, [el("span", { class: "dot" }), t(clockKey)]) : null,
     ]),
   ]);

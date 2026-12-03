@@ -37,7 +37,7 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) routes() {
 	// Data-driven game content + i18n string tables, served as static files.
 	content := http.StripPrefix("/content/", http.FileServer(http.Dir(s.cfg.ContentDir)))
-	s.mux.Handle("/content/", noCacheIfDev(s.cfg, content))
+	s.mux.Handle("/content/", gzipStatic(noCacheIfDev(s.cfg, content)))
 
 	// API
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
@@ -61,7 +61,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/endings/{ending}", s.withPlayer(s.handleUnlockEnding))
 
 	// Landing page + game SPA + built assets.
-	s.mux.HandleFunc("/", s.serveWeb)
+	s.mux.Handle("/", gzipStatic(http.HandlerFunc(s.serveWeb)))
 }
 
 // serveWeb serves the landing page at "/", the game SPA at "/play[/*]", and every

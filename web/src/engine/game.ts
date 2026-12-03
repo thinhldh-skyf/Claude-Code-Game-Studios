@@ -16,7 +16,7 @@ import { Audio } from "./audio";
 import { paintIncense, renderScene, type SceneDeps } from "./scene";
 import { playDialogue } from "./dialogue";
 import { openPuzzle } from "./puzzles";
-import { el, clear } from "./dom";
+import { el, clear, ABORT_EVENT } from "./dom";
 import * as screens from "./screens";
 import { showDocument, showKeepsake, showVision } from "./overlays";
 import { showCloseup } from "./closeup";
@@ -71,6 +71,11 @@ export class Game implements Runtime {
   private chapterData?: ChapterData;
   private timers: number[] = [];
   private gen = 0; // scene generation; bumps on every enterScene
+  private epochN = 0; // game-flow generation; bumps when the flow is aborted (menu, load, new chapter)
+  /** The state as it stood when the last chain finished: what a save taken in the
+   *  middle of a chain writes, so a save never holds half of a chain's effects
+   *  (the sixth grave lit but its ghost not yet seen; a solve without its reward). */
+  private stable?: SaveState;
   private unlockedChapters = new Set<string>();
   private saveSummaries: SaveSummary[] = [];
   currentPuzzleId = "";
@@ -81,6 +86,9 @@ export class Game implements Runtime {
     this.ui = document.getElementById("ui-layer")!;
     this.stage = document.getElementById("stage")!;
     this.atmo = new Atmosphere(document.getElementById("fx-layer") as HTMLCanvasElement);
+    // No dust or fog animation behind a puzzle or close-up: nothing to see, all cost.
+    new MutationObserver(() => this.atmo.setCovered(!!this.ui.querySelector(":scope > .scrim, :scope > .closeup")))
+      .observe(this.ui, { childList: true });
   }
 
   // ---- boot ----
@@ -89,18 +97,16 @@ export class Game implements Runtime {
     this.config = content.config;
     this.state.incenseCap = this.config.hint.cap ?? Infinity;
     this.state.incenseStart = this.config.hint.incenseStart ?? this.state.incenseStart;
-    await i18n.load(this.config.locales, this.config.defaultLocale);
     // The session cookie first: settings, saves and progress are per player, and
-    // asked for before it exists they come back 401 on a first visit.
-    await api.session(i18n.current);
-    await this.settings.load();
+    // asked for before it exists they come back 401 on a first visit. The string
+    // tables don't need it, so they load alongside; the per-player requests then go
+    // out together instead of one after another.
+    await Promise.all([i18n.load(this.config.locales, this.config.defaultLocale), api.session(i18n.current)]);
+    await Promise.all([this.settings.load(), this.unlocks.load(), this.loadProgress(), this.refreshSaves()]);
     i18n.setLocale(this.settings.value.locale);
     this.settings.apply();
     this.atmo.setMotion(!this.settings.value.reduceMotion);
     this.audio = new Audio(this.settings.value);
-    await this.unlocks.load();
-    await this.loadProgress();
-    await this.refreshSaves();
     this.fitStage();
     window.addEventListener("resize", () => this.fitStage());
     i18n.onChange(() => this.rerenderTop());
@@ -197,12 +203,29 @@ export class Game implements Runtime {
   }
 
   // ---- routing (front of house) ----
+  /** Leave the current game flow: every chain waiting on a dialogue, close-up, vision
+   *  or puzzle is released and stops at its next step, and its re-render is skipped. */
+  private abortFlow(): void {
+    this.epochN++;
+    this.gen++;
+    this.stable = undefined;
+    window.dispatchEvent(new Event(ABORT_EVENT));
+  }
+  epoch(): number { return this.epochN; }
+  /** A chain ended: when none is left, remember this state as the consistent one. */
+  private release(): void {
+    this.running = Math.max(0, this.running - 1);
+    if (this.running === 0 && this.currentScene) this.stable = this.state.toSave();
+  }
+
   showMainMenu(): void {
+    this.abortFlow();
     this.clearTimers();
     this.paused = false; this.currentScene = undefined; this.audio.stopAll(); this.atmo.set(undefined);
     this.setRoot(() => screens.mainMenu(this));
   }
   showChapters(): void {
+    this.abortFlow();
     this.clearTimers();
     this.paused = false; this.currentScene = undefined; this.audio.stopAll(); this.atmo.set(undefined);
     this.setRoot(() => screens.chapters(this));
@@ -245,6 +268,7 @@ export class Game implements Runtime {
   async startChapter(id: string): Promise<void> {
     const ch = content.chapterInfo(id);
     if (!ch) return;
+    this.abortFlow();
     this.state.reset();
     this.state.chapter = id;
     this.state.incense = this.config.hint.incenseStart;
@@ -273,13 +297,16 @@ export class Game implements Runtime {
   async saveToSlot(slot: number): Promise<void> {
     const ch = content.chapterInfo(this.state.chapter);
     const label = `${ch ? t(ch.titleKey) : ""}${this.currentScene?.titleKey ? " · " + t(this.currentScene.titleKey) : ""}`;
-    await this.saves.write(slot, this.state.toSave(), label);
+    // Mid-chain, the last consistent state; between chains, the state as it is.
+    const snap = this.running > 0 && this.stable ? this.stable : this.state.toSave();
+    await this.saves.write(slot, snap, label);
     await this.refreshSaves();
     if (slot !== 0) this.popView(); // close save screen
   }
   async loadSlot(slot: number): Promise<void> {
     const s = (await this.saves.read(slot)) as SaveState | null;
     if (!s) return;
+    this.abortFlow();
     this.state.load(s);
     this.paused = false;
     this.resetView();
@@ -302,6 +329,30 @@ export class Game implements Runtime {
   }
 
   // ---- scene flow ----
+  /** Warm the browser cache with the backgrounds of the scenes one step away, so the
+   *  next scene change doesn't wait on a 200 KB picture. Runs after the current
+   *  scene's own picture has had a head start. */
+  private preloadNeighbours(scene: Scene): void {
+    const ids = new Set<string>();
+    const walk = (acts?: Action[]): void => {
+      for (const a of acts ?? []) {
+        if (a.op === "goto") ids.add(a.scene);
+        else if (a.op === "if") { walk(a.then); walk(a.else); }
+      }
+    };
+    walk(scene.onEnter);
+    for (const h of scene.hotspots ?? []) { walk(h.actions); for (const u of Object.values(h.use ?? {})) walk(u); }
+    if (scene.continueScene && !scene.continueScene.startsWith("@")) ids.add(scene.continueScene);
+    ids.delete(scene.id);
+    const ch = this.state.chapter;
+    window.setTimeout(() => {
+      for (const id of ids) void content.scene(ch, id).then((s) => {
+        const src = content.asset(s?.bg);
+        if (src) new Image().src = src;
+      });
+    }, 800);
+  }
+
   /** `restoring`: entered from a save. onEnter still runs (music, intros guarded by
    *  flags) but can tell, via {env:"restoring"}, not to count the visit again. */
   private async enterScene(sceneId: string, restoring = false): Promise<void> {
@@ -325,16 +376,19 @@ export class Game implements Runtime {
       this.resetView(); // a new scene starts clean: no pause menu or stale layers on top
       this.paused = false;
       this.setRoot(() => this.renderCurrentScene());
+      const a = document.activeElement;
+      if (!a || a === document.body || !a.isConnected) this.ui.querySelector<HTMLElement>(".chhdr .st")?.focus({ preventScroll: true });
       const live = document.getElementById("sr-live");
       if (live && scene.titleKey) live.textContent = t(scene.titleKey);
       this.armTimers(scene);
+      this.preloadNeighbours(scene);
       this.state.env.restoring = restoring;
       try { await runActions(scene.onEnter, this); } finally { this.state.env.restoring = false; }
       if (this.currentScene?.id === sceneId && scene.hotspots?.some((h) => !h.nav && !h.subtle)) this.tip("hotspots");
       // Saved after onEnter, so a save holds what entering already did (a visit counted).
       if (this.currentScene?.id === sceneId) this.autosave();
     } finally {
-      this.running--;
+      this.release();
     }
     // onEnter may have changed flags/inventory: redraw if we're still here and idle.
     if (this.currentScene?.id === sceneId && this.viewStack.length === 0 && this.running === 0) this.renderCurrentScene();
@@ -378,7 +432,7 @@ export class Game implements Runtime {
     const g0 = this.gen;
     this.syncEnv();
     this.running++;
-    try { await runActions(actions, this); } finally { this.running--; }
+    try { await runActions(actions, this); } finally { this.release(); }
     this.autosave();
     if (this.gen === g0 && this.viewStack.length === 0) this.renderCurrentScene();
   }
@@ -434,7 +488,7 @@ export class Game implements Runtime {
     try {
       await runActions(actions, this);
     } finally {
-      this.running--;
+      this.release();
     }
     if (hs.once && !held) this.state.seen.add(`hs:${sid}:${hs.id}`);
     // Looked at: the ring dims. A changed state counts as looked at once clicked —
@@ -532,6 +586,7 @@ export class Game implements Runtime {
     return this.modal(() => openPuzzle(this.ui, def, {
       onHint: () => { this.currentPuzzleId = def.id; this.showHint(); },
       incense: () => [this.state.incense, this.config.hint.cap ?? 3],
+      reduceScare: this.settings.value.reduceScare,
       sound: (s) => this.sound(s),
       asset: (r) => content.asset(r),
       // Wrong-attempt consequences (lamp flicker, a flag) run alongside the open puzzle.
@@ -544,7 +599,7 @@ export class Game implements Runtime {
         return t("tip.hintInline");
       },
       // A lock that needs a date looked up can open the almanac on top of itself.
-      openAlmanac: def.kind === "codelock" && this.state.inventory.has("calendar") && this.chapterData?.puzzles?.almanac
+      openAlmanac: (def.kind === "codelock" || def.almanac) && this.state.inventory.has("calendar") && this.chapterData?.puzzles?.almanac
         ? () => { const prev = this.currentPuzzleId; void this.puzzleById("almanac").then(() => { this.currentPuzzleId = prev; }); }
         : undefined,
     }));
@@ -596,6 +651,7 @@ export class Game implements Runtime {
    *  so closing the tab loses little. Coalesced: one write per burst of changes. */
   private autosaveTimer = 0;
   private autosave(): void {
+    if (this.running === 0 && this.currentScene) this.stable = this.state.toSave();
     if (!this.settings.value.autosave || !this.currentScene) return;
     clearTimeout(this.autosaveTimer);
     this.autosaveTimer = window.setTimeout(() => { if (this.currentScene) void this.saveToSlot(0); }, 400);
@@ -673,7 +729,7 @@ export class Game implements Runtime {
         asset: (ref) => content.asset(ref), bg: content.asset(def.bg ?? this.currentScene?.bg),
         allowAction: false, reduceMotion: this.settings.value.reduceMotion, sound: (s) => this.sound(s),
       }));
-    } finally { this.running--; }
+    } finally { this.release(); }
   }
   closeupThumb(id: string): string | undefined {
     const def = this.chapterData?.closeups?.[id];

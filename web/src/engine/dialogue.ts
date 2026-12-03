@@ -3,7 +3,7 @@
 import type { Action, Cond, DialogueLine } from "./types";
 import type { GameState } from "./state";
 import { t } from "./i18n";
-import { el, clear } from "./dom";
+import { el, clear, onAbort } from "./dom";
 import { evalCond } from "./script";
 
 export interface DialogueDeps {
@@ -47,7 +47,9 @@ export function playDialogue(
     let typeTimer = 0;
     let fullText = "";
 
+    const offAbort = onAbort(() => { cleanup(); resolve(); });
     const cleanup = () => {
+      offAbort();
       window.removeEventListener("keydown", onKey);
       layer.removeEventListener("click", onClick);
       layer.remove();

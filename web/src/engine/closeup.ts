@@ -4,7 +4,7 @@
 // on the stone, a name is written in the register — never only spoken.
 import type { CloseupDef, CloseupFace, CloseupPaper, CloseupVisual, TextKey } from "./types";
 import { t } from "./i18n";
-import { el } from "./dom";
+import { el, onAbort } from "./dom";
 import { monthGrid, paperCard, yearName, zodiacTable } from "./calendar";
 
 // Same tier as visions/documents: above dialogue (30) and puzzles (40), below menus (50+).
@@ -32,9 +32,11 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
     });
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); finish("close"); } };
     let done = false;
+    const offAbort = onAbort(() => finish("close"));
     function finish(r: "action" | "close"): void {
       if (done) return;
       done = true;
+      offAbort();
       window.removeEventListener("keydown", onKey);
       layer.remove();
       resolve(r);
@@ -73,7 +75,9 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
       const f = def.faces[face];
       const kids: HTMLElement[] = [];
       if (f.notesKeys?.length) {
-        kids.push(el("div", { class: "panel", style: "padding:16px 18px;display:flex;flex-direction:column;gap:8px" }, [
+        // The notes give way first when the column runs out of height (large text on a
+        // phone): they scroll inside their panel instead of riding up over the ✕.
+        kids.push(el("div", { class: "panel cc-notes", style: "padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0;overflow-y:auto" }, [
           el("span", { class: "lbl" }, t("cc.noticed")),
           ...f.notesKeys.map((k) => el("div", { style: "display:flex;gap:10px;font-size:calc(15px * var(--ui-scale));line-height:1.45;color:var(--cream-2)" }, [
             el("span", { "aria-hidden": "true", style: "flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:var(--gold)" }),
@@ -82,12 +86,12 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
         ]));
       }
       if (f.sayKey) {
-        kids.push(el("div", { class: "panel", style: "position:relative;padding:26px 22px 18px;margin-top:16px" }, [
+        kids.push(el("div", { class: "panel", style: "position:relative;padding:26px 22px 18px;margin-top:16px;flex:none" }, [
           el("span", { class: "np" }, t(f.speaker ?? "sp.minh")),
           el("p", { class: "say", style: "font-size:calc(21px * var(--ui-scale))" }, t(f.sayKey)),
         ]));
       }
-      const btns = el("div", { style: "display:flex;gap:10px;flex-wrap:wrap" });
+      const btns = el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;flex:none" });
       let primary: HTMLElement | null = null;
       if (def.action && opts.allowAction) {
         primary = el("button", { class: "btn", type: "button", style: "flex:1 1 100%", onclick: () => { opts.sound?.(def.action?.sound ?? "pickup"); finish("action"); } }, t(def.action.labelKey));

@@ -29,6 +29,9 @@ export interface Runtime {
   drop(): void;
   /** Open a close-up; resolves after it closes (and after its button's actions ran). */
   closeup(id: string): Promise<void>;
+  /** Bumped when the game flow is aborted (menu, load, new chapter): a chain started
+   *  under an older epoch stops at its next step. */
+  epoch?(): number;
 }
 
 export function evalCond(cond: Cond | undefined, s: GameState): boolean {
@@ -64,7 +67,9 @@ const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
  *  stops further actions (scene change takes over). */
 export async function runActions(actions: Action[] | undefined, rt: Runtime): Promise<void> {
   if (!actions) return;
+  const ep = rt.epoch?.();
   for (const a of actions) {
+    if (rt.epoch && rt.epoch() !== ep) return;
     switch (a.op) {
       case "goto":
         rt.goto(a.scene, a.transition);

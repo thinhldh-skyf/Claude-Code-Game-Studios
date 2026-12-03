@@ -16,8 +16,9 @@ const keys = new Set();
 
 const KEY_FIELDS = new Set(["text", "altKey", "mirrorKey", "orderKey", "speaker", "labelKey", "hintKey", "titleKey", "promptKey", "wrongKey", "revealKey",
   "coverKey", "signatureKey", "chapterLabelKey", "clockKey", "bodyKey", "nameKey", "descKey", "subtitleKey",
-  "placeKey", "sayKey", "flipKey", "logKey", "captionKey", "noteKey", "key", "carveKey"]);
-const KEY_LISTS = new Set(["bodyKeys", "lineKeys", "textKeys", "levels", "options", "accentKeys", "notesKeys"]);
+  "placeKey", "sayKey", "flipKey", "logKey", "captionKey", "noteKey", "key", "carveKey",
+  "refTitleKey", "amKey", "tieuKey", "thanhKey", "pickKey", "castLabelKey", "placeholderKey", "foundKey", "countKey", "scareKey"]);
+const KEY_LISTS = new Set(["bodyKeys", "lineKeys", "textKeys", "levels", "options", "accentKeys", "notesKeys", "refKeys"]);
 
 function walk(node, visit, path = "") {
   if (Array.isArray(node)) node.forEach((n, i) => walk(n, visit, `${path}[${i}]`));
@@ -48,6 +49,8 @@ for (const ch of game.chapters.filter((c) => !wanted.length || wanted.includes(c
       if (n.has && !game.items[n.has]) problems.push(`${ch.id}/${sid}${path}: has ${n.has} not an item`);
       if (n.op === "vision" && n.img && !existsSync(join(root, "content/assets", n.img))) problems.push(`${ch.id}/${sid}${path}: vision img missing ${n.img}`);
       if (n.backdrop && !existsSync(join(root, "content/assets", n.backdrop))) problems.push(`${ch.id}/${sid}${path}: backdrop missing ${n.backdrop}`);
+      if (n.kind === "search" && (!n.img || !existsSync(join(root, "content/assets", n.img)))) problems.push(`${ch.id}/${sid}${path}: search picture missing ${n.img}`);
+      if (n.kind === "search" && !n.spots?.some((x) => x.target)) problems.push(`${ch.id}/${sid}${path}: search has no target spot`);
       if (n.kind === "reveal" && n.stage) for (const f of [n.stage.bg, n.stage.lamp]) if (!f || !existsSync(join(root, "content/assets", f))) problems.push(`${ch.id}/${sid}${path}: well stage picture missing ${f}`);
       if (n.img && n.labelKey && !existsSync(join(root, "content/assets", n.img))) problems.push(`${ch.id}/${sid}${path}: tile img missing ${n.img}`);
       // A choice ends the dialogue (the chosen actions run instead), so any line
@@ -67,6 +70,7 @@ for (const ch of game.chapters.filter((c) => !wanted.length || wanted.includes(c
       if (KEY_FIELDS.has(k) && typeof v === "string") keys.add(v);
       if (KEY_LISTS.has(k) && Array.isArray(v)) v.forEach((x) => typeof x === "string" && keys.add(x));
       if (k === "op" && v === "note") keys.add(n.text);
+      if ((k === "wrongKeys" || k === "trapKeys") && v && typeof v === "object") Object.values(v).forEach((x) => keys.add(x));
     }
   });
   for (const id of Object.keys(data.itemActions ?? {})) if (!game.items[id]) problems.push(`${ch.id}: itemActions for unknown item ${id}`);

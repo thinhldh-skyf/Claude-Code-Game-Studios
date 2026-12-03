@@ -276,6 +276,12 @@ export interface PuzzleBase {
   onWrong?: Action[]; // runs (without waiting) on each wrong attempt
   wrongKey?: TextKey; // feedback line for a wrong attempt
   backdrop?: string; // image behind the puzzle panel
+  /** A reference card shown above the controls (a page of the almanac, the master's
+   *  glossary): a title and its lines. */
+  refTitleKey?: TextKey;
+  refKeys?: TextKey[];
+  /** Show a button that opens the chapter's almanac over the puzzle (needs the calendar). */
+  almanac?: boolean;
 }
 
 export interface CodeLockPuzzle extends PuzzleBase {
@@ -312,13 +318,19 @@ export interface ChoosePuzzle extends PuzzleBase {
   kind: "choose";
   options: { id: string; labelKey: TextKey; img?: string }[];
   answer: string; // option id
+  /** A line for picking a particular wrong option (the near-identical tags). */
+  wrongKeys?: Record<string, TextKey>;
 }
 
 export interface MatchPuzzle extends PuzzleBase {
   kind: "match";
-  left: { id: string; labelKey: TextKey }[];
+  /** glyph: drawn large before the label (a character circled on a scroll). */
+  left: { id: string; labelKey: TextKey; glyph?: string }[];
   right: { id: string; labelKey: TextKey; swatch?: string }[];
   solution: Record<string, string>; // leftId -> rightId
+  /** "slots": the left items stand as a row of slots (the circled characters); pick a
+   *  slot, then a meaning from one shared pool below. Default: one row of choices per item. */
+  layout?: "rows" | "slots";
 }
 
 export interface TuningPuzzle extends PuzzleBase {
@@ -406,16 +418,54 @@ export interface FormField {
   answer: string;
   accept?: string[]; // other spellings that also count (e.g. "Giờ Tý", "Rat")
   placeholderKey?: TextKey;
+  /** "dm": a day/month date; any separator and leading zeros count ("13/6", "13-06"). */
+  format?: "dm";
 }
 export interface FormPuzzle extends PuzzleBase {
   kind: "form";
   fields: FormField[];
+  /** Each field is checked on its own: a right one locks (gold) and the line says how
+   *  many are still wrong, never which value they should be. */
+  perField?: boolean;
+}
+
+/** Praying and casting two coins (xin quẻ). The prayer is built from one option per row;
+ *  each cast tells the player what kind of wrong it was. */
+export interface DivinationPuzzle extends PuzzleBase {
+  kind: "divination";
+  rows: { id: string; labelKey: TextKey; options: { id: string; labelKey: TextKey }[] }[];
+  answer: Record<string, string>; // row id -> option id
+  /** The row whose mistake the god refuses outright (quẻ Âm); others make it laugh (Tiếu). */
+  refuseRow: string;
+  casts: number; // Thánh results needed in a row
+  img?: string; // the tray with the coins
+  amKey: TextKey; // two face down
+  tieuKey: TextKey; // two face up
+  thanhKey: TextKey; // one of each, said with {n} {of}
+  pickKey?: TextKey; // not every row chosen yet
+  castLabelKey: TextKey; // "Lần {n}"
 }
 
 export interface AssemblePuzzle extends PuzzleBase {
   kind: "assemble";
   pieces: { id: string; labelKey: TextKey }[];
   solution: string[]; // order of connection
+}
+
+/** Sweep a flashlight over a dark picture and find the spots that matter. Every spot
+ *  is a button (so the keyboard can reach it and the beam follows focus); the decoys
+ *  answer with a line and cost nothing. Coordinates are % of the picture. */
+export interface SearchPuzzle extends PuzzleBase {
+  kind: "search";
+  img: string;
+  spots: { id: string; x: number; y: number; r: number; labelKey: TextKey; foundKey: TextKey; target?: boolean;
+    /** Shown instead of foundKey, with a sting, the first time (not under reduce-scare). */
+    scareKey?: TextKey }[];
+  /** Wet footprints drawn over the picture, hidden like everything else: [x, y, angle°] in %. */
+  prints?: [number, number, number][];
+  /** Beam radius, % of the picture width (default 11). */
+  beam?: number;
+  countKey: TextKey; // "{n} / {of}"
 }
 
 export type AnyPuzzle =
@@ -431,4 +481,6 @@ export type AnyPuzzle =
   | CounterPuzzle
   | WheelsPuzzle
   | RotatePuzzle
-  | AlmanacPuzzle;
+  | AlmanacPuzzle
+  | DivinationPuzzle
+  | SearchPuzzle;
