@@ -48,6 +48,8 @@ export function divination(host: HTMLElement, def: DivinationPuzzle, deps: Puzzl
       log = next.log;
       deps.sound?.("coin");
       render();
+      // On a short screen the log sits below the fold: bring the cast just made into view.
+      casts.children[log.length - 1]?.scrollIntoView({ block: "nearest" });
       if (res === "thanh") {
         if (next.solved) { solvedFlash(s, deps); return; }
         setStatus(s.feedback, t(def.thanhKey, { n: log.length, of: def.casts }), "var(--gold-bright)");

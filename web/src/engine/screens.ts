@@ -86,7 +86,8 @@ export function chapters(g: Game): void {
     }, [
       el("span", { class: "seal", style: "width:40px;height:40px;font-size:calc(18px * var(--ui-scale))" }, ch.numeral),
       el("h3", { class: "ttl", style: "font-size:calc(20px * var(--ui-scale))" }, t(ch.titleKey)),
-      ch.subtitleKey ? el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t(ch.subtitleKey)) : null,
+      // A locked chapter keeps its subtitle to itself: those lines name what happens in it.
+      unlocked && ch.subtitleKey ? el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t(ch.subtitleKey)) : null,
       el("span", { class: "lbl", style: `color:${ch.playable ? "var(--gold)" : "var(--muted)"}` },
         unlocked ? (ch.playable ? t("chapters.play") : t("chapters.preview")) : t("chapters.locked")),
     ]);

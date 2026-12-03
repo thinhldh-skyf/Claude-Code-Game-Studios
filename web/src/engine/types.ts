@@ -59,6 +59,9 @@ export interface ChapterData {
   scenes: Record<string, Scene>;
   /** Puzzles reachable from anywhere in the chapter (e.g. from an inventory item). */
   puzzles?: Record<string, AnyPuzzle>;
+  /** The route through the chapter, for "Hỏi bà" in a scene with nothing left to do:
+   *  its first step whose `when` holds and `until` doesn't (see engine/hints.ts). */
+  hintPlan?: { id: string; when?: Cond; until: Cond }[];
   /** Hint ladders by puzzle/hint id; a scene's own `hints` take precedence. */
   hints?: Record<string, HintLadder>;
   /** What "Xem" (inspect) does for an item in this chapter. Default: say its description. */

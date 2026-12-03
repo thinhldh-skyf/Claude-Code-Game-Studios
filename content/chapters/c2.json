@@ -160,86 +160,6 @@
       "flag": "visited_gate"
      }
     }
-   ],
-   "hintPlan": [
-    {
-     "id": "c2_to_shrine",
-     "until": {
-      "flag": "visited_shrine"
-     }
-    },
-    {
-     "id": "divination",
-     "until": {
-      "solved": "divination"
-     }
-    },
-    {
-     "id": "c2_flashlight",
-     "until": {
-      "has": "flashlight"
-     }
-    },
-    {
-     "id": "c2_to_inner",
-     "until": {
-      "flag": "visited_dark"
-     }
-    },
-    {
-     "id": "search",
-     "until": {
-      "solved": "search"
-     }
-    },
-    {
-     "id": "chest_lock",
-     "until": {
-      "flag": "chest_open"
-     }
-    },
-    {
-     "id": "chest",
-     "until": {
-      "solved": "chest"
-     }
-    },
-    {
-     "id": "translate",
-     "until": {
-      "solved": "translate"
-     }
-    },
-    {
-     "id": "c2_to_cemetery",
-     "until": {
-      "flag": "visited_cemetery"
-     }
-    },
-    {
-     "id": "ledger",
-     "until": {
-      "solved": "ledger"
-     }
-    },
-    {
-     "id": "cemetery",
-     "until": {
-      "flag": "cemetery_done"
-     }
-    },
-    {
-     "id": "c2_to_pond",
-     "until": {
-      "flag": "visited_pond"
-     }
-    },
-    {
-     "id": "c2_pond",
-     "until": {
-      "flag": "met_do"
-     }
-    }
    ]
   },
   "yard": {
@@ -351,86 +271,6 @@
       }
      ],
      "nav": true
-    }
-   ],
-   "hintPlan": [
-    {
-     "id": "c2_to_shrine",
-     "until": {
-      "flag": "visited_shrine"
-     }
-    },
-    {
-     "id": "divination",
-     "until": {
-      "solved": "divination"
-     }
-    },
-    {
-     "id": "c2_flashlight",
-     "until": {
-      "has": "flashlight"
-     }
-    },
-    {
-     "id": "c2_to_inner",
-     "until": {
-      "flag": "visited_dark"
-     }
-    },
-    {
-     "id": "search",
-     "until": {
-      "solved": "search"
-     }
-    },
-    {
-     "id": "chest_lock",
-     "until": {
-      "flag": "chest_open"
-     }
-    },
-    {
-     "id": "chest",
-     "until": {
-      "solved": "chest"
-     }
-    },
-    {
-     "id": "translate",
-     "until": {
-      "solved": "translate"
-     }
-    },
-    {
-     "id": "c2_to_cemetery",
-     "until": {
-      "flag": "visited_cemetery"
-     }
-    },
-    {
-     "id": "ledger",
-     "until": {
-      "solved": "ledger"
-     }
-    },
-    {
-     "id": "cemetery",
-     "until": {
-      "flag": "cemetery_done"
-     }
-    },
-    {
-     "id": "c2_to_pond",
-     "until": {
-      "flag": "visited_pond"
-     }
-    },
-    {
-     "id": "c2_pond",
-     "until": {
-      "flag": "met_do"
-     }
     }
    ]
   },
@@ -925,6 +765,14 @@
        "puzzle": "search"
       }
      ],
+     "use": {
+      "flashlight": [
+       {
+        "op": "puzzle",
+        "puzzle": "search"
+       }
+      ]
+     },
      "hintKey": "c2.dark.hs.sweep.hint",
      "kind": "use"
     },
@@ -1720,86 +1568,6 @@
      ],
      "nav": true
     }
-   ],
-   "hintPlan": [
-    {
-     "id": "c2_to_shrine",
-     "until": {
-      "flag": "visited_shrine"
-     }
-    },
-    {
-     "id": "divination",
-     "until": {
-      "solved": "divination"
-     }
-    },
-    {
-     "id": "c2_flashlight",
-     "until": {
-      "has": "flashlight"
-     }
-    },
-    {
-     "id": "c2_to_inner",
-     "until": {
-      "flag": "visited_dark"
-     }
-    },
-    {
-     "id": "search",
-     "until": {
-      "solved": "search"
-     }
-    },
-    {
-     "id": "chest_lock",
-     "until": {
-      "flag": "chest_open"
-     }
-    },
-    {
-     "id": "chest",
-     "until": {
-      "solved": "chest"
-     }
-    },
-    {
-     "id": "translate",
-     "until": {
-      "solved": "translate"
-     }
-    },
-    {
-     "id": "c2_to_cemetery",
-     "until": {
-      "flag": "visited_cemetery"
-     }
-    },
-    {
-     "id": "ledger",
-     "until": {
-      "solved": "ledger"
-     }
-    },
-    {
-     "id": "cemetery",
-     "until": {
-      "flag": "cemetery_done"
-     }
-    },
-    {
-     "id": "c2_to_pond",
-     "until": {
-      "flag": "visited_pond"
-     }
-    },
-    {
-     "id": "c2_pond",
-     "until": {
-      "flag": "met_do"
-     }
-    }
    ]
   },
   "cemetery": {
@@ -2544,7 +2312,7 @@
     "c2.end.02",
     "c2.end.03"
    ],
-   "continueScene": "@chapters"
+   "continueScene": "@next"
   }
  },
  "puzzles": {
@@ -2606,6 +2374,86 @@
    ]
   }
  },
+ "hintPlan": [
+  {
+   "id": "c2_to_shrine",
+   "until": {
+    "flag": "visited_shrine"
+   }
+  },
+  {
+   "id": "divination",
+   "until": {
+    "solved": "divination"
+   }
+  },
+  {
+   "id": "c2_flashlight",
+   "until": {
+    "has": "flashlight"
+   }
+  },
+  {
+   "id": "c2_to_inner",
+   "until": {
+    "flag": "visited_dark"
+   }
+  },
+  {
+   "id": "search",
+   "until": {
+    "solved": "search"
+   }
+  },
+  {
+   "id": "chest_lock",
+   "until": {
+    "flag": "chest_open"
+   }
+  },
+  {
+   "id": "chest",
+   "until": {
+    "solved": "chest"
+   }
+  },
+  {
+   "id": "translate",
+   "until": {
+    "solved": "translate"
+   }
+  },
+  {
+   "id": "c2_to_cemetery",
+   "until": {
+    "flag": "visited_cemetery"
+   }
+  },
+  {
+   "id": "ledger",
+   "until": {
+    "solved": "ledger"
+   }
+  },
+  {
+   "id": "cemetery",
+   "until": {
+    "flag": "cemetery_done"
+   }
+  },
+  {
+   "id": "c2_to_pond",
+   "until": {
+    "flag": "visited_pond"
+   }
+  },
+  {
+   "id": "c2_pond",
+   "until": {
+    "flag": "met_do"
+   }
+  }
+ ],
  "hints": {
   "c2_to_shrine": {
    "levels": [

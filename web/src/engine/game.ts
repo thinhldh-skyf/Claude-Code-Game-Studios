@@ -22,6 +22,7 @@ import { showDocument, showKeepsake, showVision } from "./overlays";
 import { showCloseup } from "./closeup";
 import { timerStep } from "./timers";
 import { resolveScene } from "./saves";
+import { hintFor } from "./hints";
 
 /** How long the black takes to lift after a fade / slow-fade goto. */
 const CURTAIN_MS: Record<Transition, number> = { cut: 0, fade: 700, slow: 1600 };
@@ -278,6 +279,15 @@ export class Game implements Runtime {
     this.state.incense = this.config.hint.incenseStart;
     this.resetView();
     await this.enterScene(ch.startScene);
+  }
+
+  /** The end of a chapter: straight into the next one by order when the player has it
+   *  unlocked and it is playable, else back to chapter select. */
+  async nextChapter(): Promise<void> {
+    const list = this.chapters();
+    const next = list[list.findIndex((c) => c.id === this.state.chapter) + 1];
+    if (next && next.playable && this.isChapterUnlocked(next.id)) await this.startChapter(next.id);
+    else this.showChapters();
   }
 
   hasAnySave(): boolean { return this.saveSummaries.some((s) => s.savedAt); }
@@ -539,26 +549,7 @@ export class Game implements Runtime {
   private scenePuzzleForHint(): string {
     const sc = this.currentScene;
     if (!sc) return "";
-    if (sc.hintPlan) {
-      const step = sc.hintPlan.find((h) => evalCond(h.when, this.state) && !evalCond(h.until, this.state));
-      return step?.id ?? (sc.hints?._scene ? "_scene" : "");
-    }
-    const findPuzzle = (acts: Action[] | undefined): string | undefined => {
-      for (const a of acts ?? []) {
-        if (a.op === "puzzle") return a.puzzle;
-        if (a.op === "if") {
-          const p = findPuzzle(a.then) ?? findPuzzle(a.else);
-          if (p) return p;
-        }
-      }
-      return undefined;
-    };
-    for (const hs of sc.hotspots ?? []) {
-      if (!evalCond(hs.requires, this.state)) continue;
-      const p = findPuzzle(hs.actions);
-      if (p && !this.state.solved.has(p)) return p;
-    }
-    return sc.hints?._scene ? "_scene" : "";
+    return hintFor(sc, this.chapterData, (c) => evalCond(c, this.state), (id) => this.state.solved.has(id));
   }
 
   // ---- Runtime impl ----
@@ -567,6 +558,7 @@ export class Game implements Runtime {
     this.state.held = null;
     if (scene === "@menu") { this.showMainMenu(); return; }
     if (scene === "@chapters") { this.showChapters(); return; }
+    if (scene === "@next") { void this.nextChapter(); return; }
     void this.enterScene(scene, false, transition);
   }
   /** A fade (or slow fade) brings the new scene up out of black. It never blocks input

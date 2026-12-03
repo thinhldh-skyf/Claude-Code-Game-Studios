@@ -5012,7 +5012,7 @@
     "c1.end.03",
     "c1.end.04"
    ],
-   "continueScene": "@chapters"
+   "continueScene": "@next"
   }
  },
  "puzzles": {
@@ -5239,6 +5239,36 @@
    ]
   }
  },
+ "hintPlan": [
+  {
+   "id": "split",
+   "until": {
+    "all": [
+     {
+      "flag": "page_joined"
+     },
+     {
+      "has": "lamp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "to_yard",
+   "until": {
+    "flag": "well_pulled"
+   }
+  },
+  {
+   "id": "to_court",
+   "when": {
+    "flag": "well_pulled"
+   },
+   "until": {
+    "flag": "chapter_done"
+   }
+  }
+ ],
  "hints": {
   "ferry_fare": {
    "levels": [

@@ -213,3 +213,48 @@ test("a scene alias must lead to a scene that exists and must not shadow a live 
     "c9: sceneAliases yard is still a scene, so saves in it never use the alias",
   ]);
 });
+
+test("a step of the chapter's hint route must have a ladder in the chapter's hints", () => {
+  const f = fixture();
+  f.data.hintPlan = [{ id: "to_hall", until: { flag: "opened" } }];
+  assert.deepEqual(check(f).problems, ["c9: chapter hintPlan to_hall has no hint ladder in the chapter's hints"]);
+});
+
+test("a continueScene @ target the engine does not know is a problem", () => {
+  const f = fixture();
+  f.data.scenes.hall.continueScene = "@nextt";
+  assert.deepEqual(check(f).problems, ["c9/hall: continueScene @nextt is not @menu, @chapters or @next"]);
+});
+
+test("@menu, @chapters and @next are all known continueScene targets", () => {
+  for (const target of ["@menu", "@chapters", "@next"]) {
+    const f = fixture();
+    f.data.scenes.hall.continueScene = target;
+    assert.deepEqual(check(f).problems, []);
+  }
+});
+
+test("a close-up opened where the clock moves must not print a time that clock never shows", () => {
+  const f = fixture();
+  f.data.scenes.hall.clockAlt = [{ when: { flag: "opened" }, key: "c9.hall" }];
+  f.data.scenes.hall.hotspots.push({ id: "desk", x: 50, y: 50, labelKey: "c9.end", actions: [{ op: "closeup", id: "desk" }] });
+  f.data.closeups = { desk: { kind: "object", titleKey: "c9.end", placeKey: "c9.desk.place", faces: [{ visuals: [] }] } };
+  f.tables.vi["c9.desk.place"] = "Gian thờ · 19:52";
+  f.tables.en["c9.desk.place"] = "The altar room · 7:52 pm";
+  assert.deepEqual(check(f).problems, ["c9/hall: closeup desk shows a time (c9.desk.place) the scene's clock never does"]);
+  f.tables.vi["c9.desk.place"] = "Gian thờ";
+  f.tables.en["c9.desk.place"] = "The altar room";
+  assert.deepEqual(check(f).problems, []);
+});
+
+test("a close-up may name a time the moving clock itself shows", () => {
+  const f = fixture();
+  f.data.scenes.hall.clockAlt = [{ when: { flag: "opened" }, key: "c9.clock.late" }];
+  f.data.scenes.hall.hotspots.push({ id: "clock", x: 50, y: 50, labelKey: "c9.end", actions: [{ op: "closeup", id: "clock" }] });
+  f.data.closeups = { clock: { kind: "object", titleKey: "c9.end", placeKey: "c9.clock.place", faces: [{ visuals: [] }] } };
+  for (const l of ["vi", "en"]) {
+    f.tables[l]["c9.clock.late"] = "00:00";
+    f.tables[l]["c9.clock.place"] = "Sân đình · 00:00";
+  }
+  assert.deepEqual(check(f).problems, []);
+});

@@ -217,6 +217,7 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
       for (const h of scene.hotspots ?? []) if (h.y > 550) problems.push(`${ch.id}/${sid}: hotspot ${h.id} at y=${h.y} sits under the inventory bar (max 550)`);
       if (scene.bg && !asset(scene.bg)) problems.push(`${ch.id}/${sid}: bg missing ${scene.bg}`);
       if (scene.continueScene && !scene.continueScene.startsWith("@") && !scenes.has(scene.continueScene)) problems.push(`${ch.id}/${sid}: continueScene ${scene.continueScene} missing`);
+      if (scene.continueScene?.startsWith("@") && !["@menu", "@chapters", "@next"].includes(scene.continueScene)) problems.push(`${ch.id}/${sid}: continueScene ${scene.continueScene} is not @menu, @chapters or @next`);
       walk(scene, (n, path) => {
         const at = `${ch.id}/${sid}${path}`;
         if (n.op === "goto" && !n.scene.startsWith("@") && !scenes.has(n.scene)) problems.push(`${at}: goto ${n.scene} missing`);
@@ -251,6 +252,23 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
       if (scenes.has(from)) problems.push(`${ch.id}: sceneAliases ${from} is still a scene, so saves in it never use the alias`);
       else if (!scenes.has(to)) problems.push(`${ch.id}: sceneAliases ${from} -> ${to}, which is not a scene`);
     }
+    // A scene whose HUD clock moves on (clockAlt): a close-up opened there may name only a
+    // time that HUD shows, or the two clocks disagree on screen (Ch1 round 9: the hub rooms).
+    const times = (s) => (s ?? "").match(/\d{1,2}:\d{2}/g) ?? [];
+    for (const [sid, scene] of Object.entries(data.scenes)) {
+      if (!scene.clockAlt?.length) continue;
+      const opened = new Set();
+      walk(scene, (n) => { if (n.op === "closeup") opened.add(n.id); });
+      for (const id of opened) {
+        const key = data.closeups?.[id]?.placeKey;
+        const off = key && Object.values(tables).some((t) => {
+          const hud = new Set([scene.clockKey, ...scene.clockAlt.map((c) => c.key)].flatMap((k) => times(t[k])));
+          return times(t[key]).some((x) => !hud.has(x));
+        });
+        if (off) problems.push(`${ch.id}/${sid}: closeup ${id} shows a time (${key}) the scene's clock never does`);
+      }
+    }
+    for (const hp of data.hintPlan ?? []) if (!data.hints?.[hp.id]) problems.push(`${ch.id}: chapter hintPlan ${hp.id} has no hint ladder in the chapter's hints`);
     for (const id of Object.keys(data.itemActions ?? {})) if (!items[id]) problems.push(`${ch.id}: itemActions for unknown item ${id}`);
     for (const [id, cc] of Object.entries(data.closeups ?? {})) {
       if (!cc.faces?.length) problems.push(`${ch.id}: closeup ${id} has no faces`);

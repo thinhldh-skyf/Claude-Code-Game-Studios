@@ -12,6 +12,7 @@ import { C1 } from "./fixtures/c1-walkthrough";
 
 const vi: Record<string, string> = JSON.parse(readFileSync(resolve(process.cwd(), "../content/i18n/vi.json"), "utf8"));
 const chapter = JSON.parse(readFileSync(resolve(process.cwd(), "../content/chapters/c1.json"), "utf8"));
+const c2 = JSON.parse(readFileSync(resolve(process.cwd(), "../content/game.json"), "utf8")).chapters.find((c: { id: string }) => c.id === "c2");
 const t = (key: string, vars: Record<string, string | number> = {}): string =>
   (vi[key] ?? key).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? `{${v}}`));
 
@@ -256,6 +257,12 @@ test("chapter 1 can be played from a new game to the ending", async ({ page }) =
     expect(await flag(page, "chapter_done")).toBe(true);
   });
 
+  await test.step("the ending's Continue goes straight into chapter 2", async () => {
+    await page.getByRole("button", { exact: true, name: t("common.continue") }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __hn: { state: { chapter: string } } }).__hn.state.chapter)).toBe("c2");
+    await expect.poll(() => scene(page)).toBe(c2.startScene);
+  });
+
   expect(errors, `page errors:\n${errors.join("\n")}`).toEqual([]);
 });
 
@@ -428,4 +435,39 @@ test("puzzles read out the tape counter and the almanac page, and show the incen
   await open("gate", "almanac");
   await puzzle(page).getByRole("button", { name: t("almanac.next", { what: t("almanac.month") }) }).click();
   await expect(puzzle(page).locator("[aria-live]").filter({ hasText: t("almanac.monthSolar", { m: 10 }) })).toHaveCount(1);
+});
+
+// Regression: after the well, "Hỏi bà" in the workshop said there was no hint; the way
+// on (the courtyard) is only reachable from the well yard, so a stuck player had to
+// read the content files. The chapter's route now answers when a scene has nothing.
+
+test("asking for a hint in a scene with nothing left points the way to the next place", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  await page.evaluate(async () => {
+    const g = (window as unknown as { __hn: Record<string, any> }).__hn;
+    for (const f of ["gate_open", "frame_done", "colors_done", "page_joined", "well_done", "well_pulled"]) g.state.setFlag(f, true);
+    g.state.inventory.set("lamp", 1);
+    void g.enterScene("workshop", true); // as if loaded from a save: no arrival lines
+    await new Promise((r) => setTimeout(r, 300));
+    document.querySelectorAll("#ui-layer > .dlg-layer, #ui-layer > .tip").forEach((n) => n.remove());
+    g.running = 0; const root = document.querySelector<HTMLElement>(".scene-root"); if (root) root.inert = false;
+  });
+  await page.locator(".hud .hintpill").click();
+  await expect(page.getByText(t("hint.none"))).toHaveCount(0);
+  await page.getByRole("button", { name: t("hint.free") }).click();
+  await expect(page.getByText(t(chapter.hints.to_court.levels[0]))).toBeVisible();
+});
+
+test("chapter select keeps a locked chapter's subtitle hidden", async ({ page }) => {
+  const game = JSON.parse(readFileSync(resolve(process.cwd(), "../content/game.json"), "utf8"));
+  const locked = game.chapters.filter((c: { unlockedByDefault: boolean; subtitleKey?: string }) => !c.unlockedByDefault && c.subtitleKey);
+  const open = game.chapters.find((c: { unlockedByDefault: boolean }) => c.unlockedByDefault);
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.chapters") }).click();
+  await expect(page.getByText(t(open.subtitleKey), { exact: true })).toBeVisible();
+  for (const c of locked) await expect(page.getByText(t(c.subtitleKey), { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: "test-results/evidence/chapter-select-locked.png" });
 });

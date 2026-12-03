@@ -485,3 +485,49 @@ test("a damaged save is refused with a message and the game keeps running", asyn
   expect(await scene(page)).toBe("intro");
   expect(errors).toEqual([]);
 });
+
+// Regression: on a phone (844×390) the cast results sat below the panel's fold, so
+// pressing "Khấn và gieo" seemed to do nothing.
+
+test("at phone size each cast's result is in view after casting", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await startC2(page);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { void (window as unknown as { __hn: Record<string, any> }).__hn.enterScene("shrine"); });
+  await expect.poll(() => scene(page)).toBe("shrine");
+  await settle(page);
+  await hs(page, "altar");
+  await pray(page, C2.prayer);
+  await cast(page);
+  const latest = puzzle(page).locator(".div-cast.thanh").first();
+  await expect(latest).toBeVisible();
+  await page.waitForTimeout(300); // any scroll settles
+  await page.screenshot({ path: "test-results/evidence/phone-divination.png" });
+  // In view = inside the puzzle body's scroll area (which clips it), not just the window.
+  const box = (await latest.boundingBox())!;
+  const area = (await puzzle(page).locator(".pz-body").boundingBox())!;
+  expect(box.y + box.height, "the cast just made is not cut off at the bottom").toBeLessThanOrEqual(area.y + area.height + 1);
+  expect(box.y, "nor at the top").toBeGreaterThanOrEqual(area.y - 1);
+});
+
+// Regression: holding the flashlight and clicking "Soi đèn pin" said "Không dùng được ở
+// đây"; only an empty hand opened the search.
+
+test("clicking Soi đèn pin with the flashlight in hand opens the search", async ({ page }) => {
+  await startC2(page);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    const g = (window as unknown as { __hn: Record<string, any> }).__hn;
+    g.state.inventory.set("flashlight", 1);
+    g.state.setFlag("visited_dark", true); // skip the first-visit lines
+    void g.enterScene("inner_dark");
+  });
+  await expect.poll(() => scene(page)).toBe("inner_dark");
+  // The search opens by itself on the way in; close it, then come back to it by hand.
+  await expect(puzzle(page).locator(".srch")).toBeVisible();
+  await puzzle(page).getByRole("button", { name: t("common.close") }).click();
+  await expect(puzzle(page)).toHaveCount(0);
+  await settle(page);
+  await use(page, "flashlight", "sweep");
+  await expect(puzzle(page).locator(".srch")).toBeVisible();
+});
