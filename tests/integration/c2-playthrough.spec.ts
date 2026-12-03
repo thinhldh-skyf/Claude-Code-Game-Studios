@@ -1,7 +1,8 @@
 // Chapter 2 "Sớ cũ", played end to end the way a player does it, plus a smoke test
 // that opens every scene and close-up. Answers come from fixtures/c2-walkthrough.ts;
-// visible text is matched through the vi locale file. Screenshots of each scene and
-// puzzle are kept as evidence in production/qa/evidence/c2v1/.
+// visible text is matched through the vi locale file. Each scene and puzzle is
+// screenshotted to web/test-results/evidence/c2v1/ (CI uploads it); to refresh the
+// committed evidence in production/qa/evidence/c2v1/ instead, run npm run test:evidence.
 //
 // Run: cd web && npm run test:e2e
 import { test, expect, type Page } from "@playwright/test";
@@ -13,7 +14,9 @@ const vi: Record<string, string> = JSON.parse(readFileSync(resolve(process.cwd()
 const chapter = JSON.parse(readFileSync(resolve(process.cwd(), "../content/chapters/c2.json"), "utf8"));
 const t = (key: string, vars: Record<string, string | number> = {}): string =>
   (vi[key] ?? key).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? `{${v}}`));
-const EVIDENCE = resolve(process.cwd(), "../production/qa/evidence/c2v1");
+const EVIDENCE = process.env.HN_EVIDENCE === "1"
+  ? resolve(process.cwd(), "../production/qa/evidence/c2v1")
+  : resolve(process.cwd(), "test-results/evidence/c2v1");
 
 type Hn = { state: { scene: string; getFlag(k: string): unknown; solved: Set<string>; inventory: Map<string, number> }; startChapter(id: string): Promise<void>; unlockedChapters: Set<string> };
 const hn = <T>(page: Page, fn: (g: Hn, arg: string) => T, arg = ""): Promise<T> =>

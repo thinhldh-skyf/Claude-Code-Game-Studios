@@ -13,6 +13,7 @@
     "content:check": "node ../tools/content/build.mjs --check",
     "test:unit": "cd .. && node --test --experimental-strip-types tests/unit/*/*.test.ts",
     "test:e2e": "NODE_PATH=$PWD/node_modules playwright test",
+    "test:evidence": "HN_EVIDENCE=1 NODE_PATH=$PWD/node_modules playwright test",
     "test:all": "npm run typecheck && npm run content:check && node ../tools/content/validate.mjs && npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
