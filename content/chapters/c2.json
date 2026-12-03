@@ -2207,6 +2207,7 @@
      "id": "ledger",
      "kind": "form",
      "titleKey": "c2.ledger.title",
+     "submitKey": "c2.ledger.submit",
      "promptKey": "c2.ledger.prompt",
      "refTitleKey": "c2.ledger.ref.t",
      "refKeys": [

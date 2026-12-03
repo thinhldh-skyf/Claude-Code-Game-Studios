@@ -33,5 +33,18 @@ Commit the source and the built JSON together.
   `ChapterData`, and `content/game.json` must satisfy `GameConfig`, as declared in
   `web/src/engine/types.ts`. A new field in content means a new field in the types
   first.
-- **References** (`tools/content/validate.mjs`): every string key exists in both
-  locales, and every scene, item, puzzle and close-up a chapter names exists.
+- **References** (`tools/content/validate.mjs`, rules in `validate-lib.mjs`, tested in
+  `tests/unit/content/validate.test.ts`). Fatal:
+  - every string key exists in both locales. A key is any field ending in `Key`/`Keys`
+    (plus `key`, `text`, `speaker`, hint `levels`, wheel `options`), so a new field
+    needs no change to the validator;
+  - every literal `t("…")` key in `web/src/engine/` exists in both locales, and every
+    `` t(`prefix.${x}`) `` prefix matches some key;
+  - every scene, item, puzzle and close-up a chapter names exists; so does every
+    collectible, ending and chapter it unlocks, and every item or puzzle a condition
+    names;
+  - every puzzle's answer points at its own options, tiles, rows or fields and can
+    actually be entered.
+
+  Warnings (printed, not fatal): sounds with no file under `content/assets/audio/`,
+  scenes no goto leads to, flags a condition reads that nothing sets.

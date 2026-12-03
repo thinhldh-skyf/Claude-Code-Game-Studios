@@ -4836,6 +4836,7 @@
      "kind": "wheels",
      "backdrop": "bg/petition_table.jpg",
      "titleKey": "c1.petition.title",
+     "submitKey": "puzzle.seal",
      "promptKey": "c1.petition.prompt",
      "columns": [
       {

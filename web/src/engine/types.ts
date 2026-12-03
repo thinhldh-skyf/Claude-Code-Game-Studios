@@ -50,7 +50,8 @@ export interface CollectibleDef {
 export interface EndingDef {
   id: string;
   nameKey: TextKey;
-  descKey?: TextKey;
+  descKey?: TextKey; // the line on the endings screen
+  bodyKey: TextKey; // what the ending itself says when it is reached
 }
 
 export interface ChapterData {
@@ -83,8 +84,10 @@ export type Cond =
   | { incense: { lt?: number; gte?: number; belowCap?: boolean } }; // the hint-incense count (belowCap: under game.json hint.cap)
 
 // ---- action DSL ----
+/** How a goto changes scene: cut (at once, the default), fade, or a slow fade. */
+export type Transition = "cut" | "fade" | "slow";
 export type Action =
-  | { op: "goto"; scene: string; transition?: "cut" | "fade" | "slow" }
+  | { op: "goto"; scene: string; transition?: Transition }
   | { op: "setFlag"; flag: string; value?: JsonValue }
   | { op: "incFlag"; flag: string; by?: number }
   | { op: "give"; item: string }
@@ -276,6 +279,8 @@ export interface PuzzleBase {
   onFail?: Action[];
   onWrong?: Action[]; // runs (without waiting) on each wrong attempt
   wrongKey?: TextKey; // feedback line for a wrong attempt
+  /** Label of the check button on puzzles that have one (form, wheels). Default: "Xác nhận". */
+  submitKey?: TextKey;
   backdrop?: string; // image behind the puzzle panel
   /** A reference card shown above the controls (a page of the almanac, the master's
    *  glossary): a title and its lines. */

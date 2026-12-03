@@ -1,7 +1,7 @@
 // The orchestrator. Boots content, owns the view stack and routing, implements the
 // Runtime the scripting layer calls, and drives scene flow, saves, hints, progress.
 import type {
-  Action, AnyPuzzle, ChapterData, ChapterInfo, DialogueLine, DocumentDef, GameConfig, Hotspot, ItemDef, Locale, Scene, TextKey,
+  Action, AnyPuzzle, ChapterData, ChapterInfo, DialogueLine, DocumentDef, GameConfig, Hotspot, ItemDef, Locale, Scene, TextKey, Transition,
 } from "./types";
 import type { Runtime } from "./script";
 import { evalCond, runActions } from "./script";
@@ -21,6 +21,9 @@ import * as screens from "./screens";
 import { showDocument, showKeepsake, showVision } from "./overlays";
 import { showCloseup } from "./closeup";
 import { timerStep } from "./timers";
+
+/** How long the black takes to lift after a fade / slow-fade goto. */
+const CURTAIN_MS: Record<Transition, number> = { cut: 0, fade: 700, slow: 1600 };
 
 interface SaveSummary { slot: number; label: string; chapter: string; savedAt: string; }
 
@@ -355,7 +358,7 @@ export class Game implements Runtime {
 
   /** `restoring`: entered from a save. onEnter still runs (music, intros guarded by
    *  flags) but can tell, via {env:"restoring"}, not to count the visit again. */
-  private async enterScene(sceneId: string, restoring = false): Promise<void> {
+  private async enterScene(sceneId: string, restoring = false, transition?: Transition): Promise<void> {
     // Counted from the start so the old scene can't be clicked while the new one loads.
     this.running++;
     try {
@@ -376,6 +379,7 @@ export class Game implements Runtime {
       this.resetView(); // a new scene starts clean: no pause menu or stale layers on top
       this.paused = false;
       this.setRoot(() => this.renderCurrentScene());
+      this.curtain(transition);
       const a = document.activeElement;
       if (!a || a === document.body || !a.isConnected) this.ui.querySelector<HTMLElement>(".chhdr .st")?.focus({ preventScroll: true });
       const live = document.getElementById("sr-live");
@@ -550,12 +554,22 @@ export class Game implements Runtime {
   }
 
   // ---- Runtime impl ----
-  goto(scene: string): void {
+  goto(scene: string, transition?: Transition): void {
     this.gen++; // supersede any in-flight action chain re-render
     this.state.held = null;
     if (scene === "@menu") { this.showMainMenu(); return; }
     if (scene === "@chapters") { this.showChapters(); return; }
-    void this.enterScene(scene);
+    void this.enterScene(scene, false, transition);
+  }
+  /** A fade (or slow fade) brings the new scene up out of black. It never blocks input
+   *  and is skipped under reduce-motion; a cut, or no transition, shows it at once. */
+  private curtain(transition?: Transition): void {
+    this.ui.querySelector(":scope > .curtain")?.remove();
+    const ms = transition ? CURTAIN_MS[transition] : 0;
+    if (!ms || this.settings.value.reduceMotion) return;
+    const c = el("div", { class: "curtain", "aria-hidden": "true", style: `animation-duration:${ms}ms` });
+    c.addEventListener("animationend", () => c.remove());
+    this.ui.append(c);
   }
   dialogue(lines: DialogueLine[]): Promise<void> {
     // Modal like a close-up: Tab can't wander onto the hotspots behind the box.
@@ -746,12 +760,13 @@ export class Game implements Runtime {
     this.setRoot(() => this.renderEnding(id));
   }
   private renderEnding(id: string): void {
+    const def = this.config.endings.find((e) => e.id === id);
     this.resetView();
     const o = this.pushView(true);
     o.append(el("div", { style: "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:80px" }, [
       el("span", { class: "lbl" }, t("ending.reached")),
-      el("h1", { class: "sr", style: "font-size:56px;color:var(--cream);margin:0" }, t(`ending.${id}.name`)),
-      el("p", { class: "bd", style: "max-width:600px;font-size:calc(20px * var(--ui-scale));font-family:var(--serif)" }, t(`ending.${id}.body`)),
+      el("h1", { class: "sr", style: "font-size:56px;color:var(--cream);margin:0" }, def ? t(def.nameKey) : id),
+      el("p", { class: "bd", style: "max-width:600px;font-size:calc(20px * var(--ui-scale));font-family:var(--serif)" }, def ? t(def.bodyKey) : ""),
       el("button", { class: "btn", type: "button", onclick: () => this.showMainMenu() }, t("common.toMenu")),
     ]));
   }

@@ -1010,7 +1010,7 @@ function form(host: HTMLElement, def: FormPuzzle, deps: PuzzleDeps): Promise<boo
           wrong(s, deps, def.wrongKey, t("puzzle.form.left", { n: bad.length }));
           inputs[bad[0].id].focus({ preventScroll: true });
         } else wrong(s, deps, def.wrongKey);
-      } }, t("puzzle.seal")),
+      } }, t(def.submitKey ?? "puzzle.confirm")),
       s.footer.firstChild
     );
   });
@@ -1172,7 +1172,7 @@ function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): Promise
       wrong(s, deps, def.wrongKey, badCols.length <= 2
         ? t("puzzle.wheels.wrongcol", { col: t(def.columns[badCols[0]].labelKey) })
         : t("puzzle.wheels.wrongmany"));
-    } }, t("puzzle.seal")), s.footer.firstChild);
+    } }, t(def.submitKey ?? "puzzle.confirm")), s.footer.firstChild);
   });
 }
 

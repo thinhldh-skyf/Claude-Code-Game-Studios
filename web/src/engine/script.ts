@@ -1,12 +1,12 @@
 // The tiny scripting layer that makes the game data-driven: condition evaluation
 // and sequential (async) execution of action lists authored in the chapter JSON.
-import type { Action, AnyPuzzle, Cond, DialogueLine, DocumentDef, JsonValue, TextKey } from "./types";
+import type { Action, AnyPuzzle, Cond, DialogueLine, DocumentDef, JsonValue, TextKey, Transition } from "./types";
 import type { GameState } from "./state";
 
 // The engine services an action list can call. The Game orchestrator implements it.
 export interface Runtime {
   state: GameState;
-  goto(scene: string, transition?: string): void;
+  goto(scene: string, transition?: Transition): void;
   dialogue(lines: DialogueLine[]): Promise<void>;
   puzzle(def: AnyPuzzle): Promise<boolean>;
   puzzleById(id: string): Promise<boolean>;

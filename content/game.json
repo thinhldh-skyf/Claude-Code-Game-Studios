@@ -526,22 +526,26 @@
     {
       "id": "true",
       "nameKey": "ending.true.name",
-      "descKey": "ending.true.desc"
+      "descKey": "ending.true.desc",
+      "bodyKey": "ending.true.body"
     },
     {
       "id": "burned",
       "nameKey": "ending.burned.name",
-      "descKey": "ending.burned.desc"
+      "descKey": "ending.burned.desc",
+      "bodyKey": "ending.burned.body"
     },
     {
       "id": "left",
       "nameKey": "ending.left.name",
-      "descKey": "ending.left.desc"
+      "descKey": "ending.left.desc",
+      "bodyKey": "ending.left.body"
     },
     {
       "id": "grandma",
       "nameKey": "ending.grandma.name",
-      "descKey": "ending.grandma.desc"
+      "descKey": "ending.grandma.desc",
+      "bodyKey": "ending.grandma.body"
     }
   ]
 }

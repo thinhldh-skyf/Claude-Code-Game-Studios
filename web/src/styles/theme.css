@@ -163,6 +163,11 @@ button { font-family: inherit; cursor: pointer; }
    infinite and every faded-in view stays invisible.) */
 :root[data-motion="0"] .fade, :root[data-motion="0"] .hs .r i, :root[data-motion="0"] .dlg .adv,
 :root[data-motion="0"] .hs.changed .r, :root[data-motion="0"] .hud .rb.pulse { animation: none; }
+/* After a fade / slow goto the new scene comes up out of black. Over the scene and HUD,
+   under dialogue (30), puzzles (40) and views (50+); never takes a click. */
+.curtain { position: absolute; inset: 0; z-index: 25; background: #050403; pointer-events: none; animation: curtain-lift ease-in forwards; }
+@keyframes curtain-lift { from { opacity: 1; } to { opacity: 0; } }
+:root[data-motion="0"] .curtain { display: none; }
 .hidden { display: none !important; }
 .center-col { display: flex; flex-direction: column; }
 

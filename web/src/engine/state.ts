@@ -2,6 +2,7 @@
 // to Postgres (via the API) or localStorage (fallback).
 import type { JsonValue, Locale } from "./types";
 import { api } from "./api";
+import { slotRows } from "./saves";
 
 export interface Settings {
   locale: Locale;
@@ -183,15 +184,8 @@ export class SaveManager {
 
   async list(): Promise<{ slot: number; label: string; chapter: string; savedAt: string }[]> {
     const remote = await api.listSaves();
-    const out: { slot: number; label: string; chapter: string; savedAt: string }[] = [];
     const local = readLS<Record<number, { label: string; chapter: string; savedAt: string }>>(LS.saveList, {});
-    for (let i = 0; i < this.slots; i++) {
-      const r = remote?.find((x) => x.slot === i);
-      if (r) out.push({ slot: i, label: r.label || `Slot ${i}`, chapter: r.chapter, savedAt: r.updatedAt });
-      else if (local[i]) out.push({ slot: i, label: local[i].label, chapter: local[i].chapter, savedAt: local[i].savedAt });
-      else out.push({ slot: i, label: "", chapter: "", savedAt: "" });
-    }
-    return out;
+    return slotRows(this.slots, remote, local);
   }
 
   async remove(slot: number): Promise<void> {

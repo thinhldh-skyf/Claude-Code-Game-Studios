@@ -231,7 +231,8 @@ test("chapter 2 can be played from its start to the ending", async ({ page }) =>
     const fill = async (v: Record<string, string>) => {
       const ids = Object.keys(C2.ledger);
       for (let i = 0; i < ids.length; i++) if (await inputs.nth(i).isEditable()) await inputs.nth(i).fill(v[ids[i]]);
-      await puzzle(page).locator(".pz-foot .btn").first().click();
+      // The ledger is written in, not offered: its button is its own (was "Dâng sớ").
+      await puzzle(page).getByRole("button", { exact: true, name: t("c2.ledger.submit") }).click();
     };
     await fill(C2.ledgerOneWrong);
     await expect(feedback(page)).toContainText(t("puzzle.form.left", { n: 1 }));
@@ -435,4 +436,20 @@ test("a coin left on the floor can still be picked up at the altar", async ({ pa
   await takeFrom(page, "altar");
   expect(await has(page, "coin_tu")).toBe(true);
   expect(await flag(page, "keepsake_2")).toBe(true);
+});
+
+// Regression: Game.goto(scene) dropped the action's `transition`, so the 14 fades
+// written into chapter 2 cut straight to the next scene.
+
+test("a goto written with a fade brings the new scene in from black; a cut does not", async ({ page }) => {
+  await startC2(page);
+  await expect.poll(() => scene(page)).toBe(chapter.scenes[Object.keys(chapter.scenes)[0]].id);
+  const curtain = page.locator("#ui-layer > .curtain");
+  await hn(page, (g) => { (g as unknown as { goto(s: string, t?: string): void }).goto("inner", "slow"); });
+  await expect.poll(() => scene(page)).toBe("inner");
+  await expect(curtain).toHaveCount(1);
+  await expect(curtain).toHaveCount(0, { timeout: 5_000 }); // lifts by itself
+  await hn(page, (g) => { (g as unknown as { goto(s: string, t?: string): void }).goto("yard", "cut"); });
+  await expect.poll(() => scene(page)).toBe("yard");
+  await expect(curtain).toHaveCount(0);
 });
