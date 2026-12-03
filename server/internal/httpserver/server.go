@@ -14,6 +14,7 @@ import (
 
 	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
+	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/store"
 )
 
@@ -21,11 +22,12 @@ type Server struct {
 	cfg   config.Config
 	store *store.Store
 	cache *cache.Cache
+	live  *gameconfig.Live // tunable game settings: config/game.yaml + admin overrides
 	mux   *http.ServeMux
 }
 
-func New(cfg config.Config, st *store.Store, ca *cache.Cache) *Server {
-	s := &Server{cfg: cfg, store: st, cache: ca, mux: http.NewServeMux()}
+func New(cfg config.Config, st *store.Store, ca *cache.Cache, live *gameconfig.Live) *Server {
+	s := &Server{cfg: cfg, store: st, cache: ca, live: live, mux: http.NewServeMux()}
 	s.routes()
 	return s
 }
@@ -42,6 +44,7 @@ func (s *Server) routes() {
 	// API
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
 	s.mux.HandleFunc("POST /api/session", s.handleSession)
+	s.mux.HandleFunc("GET /api/config", s.handleConfig)
 
 	s.mux.HandleFunc("GET /api/settings", s.withPlayer(s.handleGetSettings))
 	s.mux.HandleFunc("PUT /api/settings", s.withPlayer(s.handlePutSettings))

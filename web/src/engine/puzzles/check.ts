@@ -112,7 +112,6 @@ export const wrongFields = (def: FormPuzzle, values: Record<string, string>): Fo
 /** Columns set wrong, by index. */
 export const wheelsWrongColumns = (def: WheelsPuzzle, idx: number[]): number[] =>
   def.solution.map((v, i) => (idx[i] !== v ? i : -1)).filter((i) => i >= 0);
-/** Nearly right (one or two columns off): name the first wrong column, so a careful
- *  player isn't left guessing. Mostly wrong: say only that, so the columns can't be
- *  found one by one for free. */
-export const WHEELS_NAME_UP_TO = 2;
+// Nearly right (up to ui.wheelsNameUpTo columns off, config/game.yaml): wheels.ts names
+// the first wrong column, so a careful player isn't left guessing. Mostly wrong: it says
+// only that, so the columns can't be found one by one for free.

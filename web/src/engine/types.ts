@@ -16,8 +16,29 @@ export interface GameConfig {
   items: Record<string, ItemDef>;
   collection: CollectibleDef[];
   endings: EndingDef[];
-  /** perSolve: incense earned for each solved puzzle, never above cap. */
-  hint: { incenseStart: number; perSolve?: number; cap?: number };
+}
+
+/**
+ * The game's tunable settings, from GET /api/config: config/game.yaml's defaults with
+ * the admin's overrides applied (the server checks every value against the YAML's
+ * ranges and rules). Only client- and both-scoped settings are sent. The YAML is the
+ * source; this type mirrors it, and a Go test checks that every `tuning.<group>.<key>`
+ * read in web/src names a client setting there.
+ */
+export interface Tuning {
+  hints: { incenseStart: number; perSolve: number; cap: number; pityCheckMs: number; pityAfterMs: number; pityGrant: number };
+  saves: { slots: number; autosaveDebounceMs: number };
+  ui: {
+    tipMs: number; tipMinMs: number; toastMs: number; typewriterMsPerChar: number; puzzleCloseMs: number;
+    wheelsTypeaheadMs: number; wheelsNameUpTo: number; preloadDelayMs: number;
+  };
+  audio: { ambientFactor: number };
+  settingsScreen: { textScaleMin: number; textScaleMax: number; textScaleStep: number };
+  playerDefaults: {
+    textScale: number; reduceMotion: boolean; reduceScare: boolean; highContrast: boolean;
+    colorblind: "none" | "protan" | "deutan" | "tritan";
+    volMaster: number; volMusic: number; volSfx: number; volVoice: number; autosave: boolean;
+  };
 }
 
 export interface ChapterInfo {
@@ -87,7 +108,7 @@ export type Cond =
   | { not: Cond }
   | { held: string } // the item currently held in hand
   | { env: string } // runtime switch, e.g. "reduceScare" (from settings)
-  | { incense: { lt?: number; gte?: number; belowCap?: boolean } }; // the hint-incense count (belowCap: under game.json hint.cap)
+  | { incense: { lt?: number; gte?: number; belowCap?: boolean } }; // the hint-incense count (belowCap: under the configured hints.cap)
 
 // ---- action DSL ----
 /** How a goto changes scene: cut (at once, the default), fade, or a slow fade. */

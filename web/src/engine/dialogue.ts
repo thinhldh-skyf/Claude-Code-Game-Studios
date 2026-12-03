@@ -1,6 +1,6 @@
 // Dialogue box: typewriter reveal, click/space to advance or skip, branching
 // choices. Resolves when the whole line list is exhausted.
-import type { Action, Cond, DialogueLine } from "./types";
+import type { Action, Cond, DialogueLine, Tuning } from "./types";
 import type { GameState } from "./state";
 import { t } from "./i18n";
 import { el, clear, onAbort } from "./dom";
@@ -14,6 +14,8 @@ export interface DialogueDeps {
   /** True while a menu (pause, hint, journal…) is open over the dialogue: a timed
    *  choice's fuse stops burning until it closes. */
   paused?: () => boolean;
+  /** The tunable settings: typing speed (ui.typewriterMsPerChar). */
+  tuning: Tuning;
 }
 
 export function playDialogue(
@@ -76,7 +78,7 @@ export function playDialogue(
         if (n <= text.length) {
           say.textContent = text.slice(0, n);
           n++;
-          typeTimer = window.setTimeout(step, 18);
+          typeTimer = window.setTimeout(step, deps.tuning.ui.typewriterMsPerChar);
         } else {
           typing = false;
           adv.classList.remove("hidden");

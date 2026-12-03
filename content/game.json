@@ -7,11 +7,6 @@
   "defaultLocale": "vi",
   "titleKey": "game.title",
   "taglineKey": "game.tagline",
-  "hint": {
-    "incenseStart": 4,
-    "perSolve": 1,
-    "cap": 6
-  },
   "chapters": [
     {
       "id": "c1",

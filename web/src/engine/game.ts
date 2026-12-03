@@ -1,7 +1,7 @@
 // The orchestrator. Boots content, owns the view stack and routing, implements the
 // Runtime the scripting layer calls, and drives scene flow, saves, hints, progress.
 import type {
-  Action, AnyPuzzle, ChapterData, ChapterInfo, DialogueLine, DocumentDef, GameConfig, Hotspot, ItemDef, Locale, Scene, TextKey, Transition,
+  Action, AnyPuzzle, ChapterData, ChapterInfo, DialogueLine, DocumentDef, GameConfig, Hotspot, ItemDef, Locale, Scene, TextKey, Transition, Tuning,
 } from "./types";
 import type { Runtime } from "./script";
 import { evalCond, runActions } from "./script";
@@ -9,7 +9,7 @@ import { content } from "./content";
 import { i18n, t } from "./i18n";
 import { api } from "./api";
 import {
-  GameState, SettingsManager, SaveManager, Unlocks, type SaveState,
+  GameState, SettingsManager, SaveManager, Unlocks, newPlayerSettings, type SaveState,
 } from "./state";
 import { Atmosphere } from "./atmosphere";
 import { Audio } from "./audio";
@@ -58,7 +58,9 @@ export class Game implements Runtime {
   config!: GameConfig;
   state = new GameState();
   settings = new SettingsManager();
-  saves = new SaveManager();
+  saves!: SaveManager; // made at boot, with the configured slot count
+  /** The tunable settings: config/game.yaml + admin overrides, from /api/config. */
+  tuning!: Tuning;
   unlocks = new Unlocks();
 
   // Views (menus/overlays) stacked over the root. viewOpeners runs parallel to
@@ -98,25 +100,27 @@ export class Game implements Runtime {
 
   // ---- boot ----
   async boot(): Promise<void> {
-    await content.loadConfig();
+    await Promise.all([content.loadConfig(), content.loadTuning()]);
     this.config = content.config;
-    this.state.incenseCap = this.config.hint.cap ?? Infinity;
-    this.state.incenseStart = this.config.hint.incenseStart ?? this.state.incenseStart;
+    this.tuning = content.tuning;
+    this.state.incenseCap = this.tuning.hints.cap;
+    this.state.incenseStart = this.tuning.hints.incenseStart;
+    this.saves = new SaveManager(this.tuning.saves.slots);
     // The session cookie first: settings, saves and progress are per player, and
     // asked for before it exists they come back 401 on a first visit. The string
     // tables don't need it, so they load alongside; the per-player requests then go
     // out together instead of one after another.
     await Promise.all([i18n.load(this.config.locales, this.config.defaultLocale), api.session(i18n.current)]);
-    await Promise.all([this.settings.load(), this.unlocks.load(), this.loadProgress(), this.refreshSaves()]);
+    await Promise.all([this.settings.load(newPlayerSettings(this.config.defaultLocale, this.tuning.playerDefaults)), this.unlocks.load(), this.loadProgress(), this.refreshSaves()]);
     i18n.setLocale(this.settings.value.locale);
     this.settings.apply();
     this.atmo.setMotion(!this.settings.value.reduceMotion);
-    this.audio = new Audio(this.settings.value);
+    this.audio = new Audio(this.settings.value, this.tuning);
     this.fitStage();
     window.addEventListener("resize", () => this.fitStage());
     i18n.onChange(() => this.rerenderTop());
-    // Stuck with no incense: after four minutes of play without progress, one stick.
-    window.setInterval(() => this.pityTick(), 15000);
+    // Stuck with no incense: after hints.pityAfterMs of play without progress, a stick.
+    window.setInterval(() => this.pityTick(), this.tuning.hints.pityCheckMs);
     window.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Enter" || e.key === " ") this.keyboard = true; }, true);
     window.addEventListener("pointerdown", () => { this.keyboard = false; }, true);
     // Esc closes the menu on top (journal, hint, settings, save; pause resumes).
@@ -276,7 +280,7 @@ export class Game implements Runtime {
     this.abortFlow();
     this.state.reset();
     this.state.chapter = id;
-    this.state.incense = this.config.hint.incenseStart;
+    this.state.incense = this.tuning.hints.incenseStart;
     this.resetView();
     await this.enterScene(ch.startScene);
   }
@@ -371,7 +375,7 @@ export class Game implements Runtime {
         const src = content.asset(s?.bg);
         if (src) new Image().src = src;
       });
-    }, 800);
+    }, this.tuning.ui.preloadDelayMs);
   }
 
   /** `restoring`: entered from a save. onEnter still runs (music, intros guarded by
@@ -481,7 +485,7 @@ export class Game implements Runtime {
       openJournal: () => this.showJournal(),
       openPause: () => this.showPause(),
       reduceMotion: () => this.settings.value.reduceMotion,
-      incenseCap: () => this.config.hint.cap ?? 3,
+      incenseCap: () => this.tuning.hints.cap,
       onItem: (id) => {
         if (this.running > 0) return;
         const f = focusKey(document.activeElement);
@@ -580,6 +584,7 @@ export class Game implements Runtime {
       // Reduce-scare drops the shakes and flickers written on dialogue lines too.
       onFx: (k) => { if (!this.settings.value.reduceScare) this.fx2(k); },
       paused: () => this.paused || this.viewStack.length > 0,
+      tuning: this.tuning,
     }));
   }
   /** While a puzzle or close-up is open the scene behind it can't be tabbed into. */
@@ -599,8 +604,9 @@ export class Game implements Runtime {
     this.ui.querySelector(":scope > .tip")?.remove(); // a tip must not sit over the puzzle
     return this.modal(() => openPuzzle(this.ui, def, {
       onHint: () => { this.currentPuzzleId = def.id; this.showHint(); },
-      incense: () => [this.state.incense, this.config.hint.cap ?? 3],
+      incense: () => [this.state.incense, this.tuning.hints.cap],
       reduceScare: this.settings.value.reduceScare,
+      tuning: this.tuning,
       sound: (s) => this.sound(s),
       asset: (r) => content.asset(r),
       // Wrong-attempt consequences (lamp flicker, a flag) run alongside the open puzzle.
@@ -627,9 +633,9 @@ export class Game implements Runtime {
       const first = !this.state.solved.has(id);
       this.state.solved.add(id);
       // Each puzzle solved for the first time earns incense back, up to the cap.
-      const h = this.config.hint;
-      if (first && h.perSolve && def.kind !== "almanac" && this.state.incense < (h.cap ?? Infinity)) {
-        this.setIncense(Math.min(h.cap ?? Infinity, this.state.incense + h.perSolve));
+      const h = this.tuning.hints;
+      if (first && h.perSolve && def.kind !== "almanac" && this.state.incense < h.cap) {
+        this.setIncense(Math.min(h.cap, this.state.incense + h.perSolve));
         this.toast(t("hint.earned", { n: h.perSolve }));
       }
       await runActions(def.onSolve, this);
@@ -668,7 +674,7 @@ export class Game implements Runtime {
     if (this.running === 0 && this.currentScene) this.stable = this.state.toSave();
     if (!this.settings.value.autosave || !this.currentScene) return;
     clearTimeout(this.autosaveTimer);
-    this.autosaveTimer = window.setTimeout(() => { if (this.currentScene) void this.saveToSlot(0); }, 400);
+    this.autosaveTimer = window.setTimeout(() => { if (this.currentScene) void this.saveToSlot(0); }, this.tuning.saves.autosaveDebounceMs);
   }
   take(item: string): void { // consumes the whole stack
     this.state.inventory.delete(item);
@@ -686,10 +692,10 @@ export class Game implements Runtime {
   }
   setIncense(n: number): void {
     // Never more than the HUD's cap: the altar refill tops up, it doesn't overflow.
-    const cap = this.config.hint.cap;
-    if (cap !== undefined && n > this.state.incense) n = Math.min(n, Math.max(cap, this.state.incense));
+    const cap = this.tuning.hints.cap;
+    if (n > this.state.incense) n = Math.min(n, Math.max(cap, this.state.incense));
     this.state.incense = n;
-    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, n, this.config.hint.cap ?? 3));
+    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, n, this.tuning.hints.cap));
   }
   drop(): void { this.state.held = null; }
   async closeup(id: string): Promise<void> {
@@ -814,7 +820,7 @@ export class Game implements Runtime {
     }
     this.state.setFlag(`hintlv:${puzzleId}`, shown + 1);
     // The HUD under the overlay still shows the old count; update it in place.
-    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, this.state.incense, this.config.hint.cap ?? 3));
+    this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, this.state.incense, this.tuning.hints.cap));
     return true;
   }
   setLocale(loc: Locale): void {
@@ -829,10 +835,11 @@ export class Game implements Runtime {
     if (!this.currentScene || this.paused) return;
     const sig = `${this.state.solved.size}:${Object.keys(this.state.flags).length}:${this.state.inventory.size}`;
     if (sig !== this.progressSig) { this.progressSig = sig; this.stuckMs = 0; return; }
-    this.stuckMs += 15000;
-    if (this.state.incense <= 0 && this.stuckMs >= 240000) {
+    const h = this.tuning.hints;
+    this.stuckMs += h.pityCheckMs;
+    if (h.pityGrant > 0 && this.state.incense <= 0 && this.stuckMs >= h.pityAfterMs) {
       this.stuckMs = 0;
-      this.setIncense(1);
+      this.setIncense(h.pityGrant);
       this.toast(t("hint.pity"));
     }
   }
@@ -851,17 +858,17 @@ export class Game implements Runtime {
     ]);
     this.ui.append(node);
     // Stays while the pointer or focus is on it, so it can be read at any speed.
-    let left = 11000;
+    let left = this.tuning.ui.tipMs;
     let since = Date.now();
     let timer = window.setTimeout(() => node.remove(), left);
     const hold = (): void => { clearTimeout(timer); left -= Date.now() - since; };
-    const go = (): void => { since = Date.now(); timer = window.setTimeout(() => node.remove(), Math.max(left, 3000)); };
+    const go = (): void => { since = Date.now(); timer = window.setTimeout(() => node.remove(), Math.max(left, this.tuning.ui.tipMinMs)); };
     node.addEventListener("pointerenter", hold); node.addEventListener("pointerleave", go);
     node.addEventListener("focusin", hold); node.addEventListener("focusout", go);
   }
   toast(msg: string): void {
     const node = el("div", { class: "panel fade", role: "status", style: "position:absolute;left:50%;top:40px;transform:translateX(-50%);padding:12px 20px;z-index:100" }, [el("span", { class: "bd" }, msg)]);
     this.ui.append(node);
-    setTimeout(() => node.remove(), 2600);
+    setTimeout(() => node.remove(), this.tuning.ui.toastMs);
   }
 }

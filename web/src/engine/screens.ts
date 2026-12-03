@@ -116,7 +116,7 @@ export function settings(g: Game): void {
   // text scale
   // Sliders say a percentage, not "1.15".
   const pct = (r: HTMLInputElement) => r.setAttribute("aria-valuetext", `${Math.round(Number(r.value) * 100)}%`);
-  const scale = el("input", { type: "range", class: "set-range", min: "0.85", max: "1.4", step: "0.05", value: String(s.textScale) }) as HTMLInputElement;
+  const scale = el("input", { type: "range", class: "set-range", min: String(g.tuning.settingsScreen.textScaleMin), max: String(g.tuning.settingsScreen.textScaleMax), step: String(g.tuning.settingsScreen.textScaleStep), value: String(s.textScale) }) as HTMLInputElement;
   pct(scale);
   scale.addEventListener("input", () => { s.textScale = Number(scale.value); pct(scale); commit(); });
   rows.append(row(t("settings.textSize"), scale));

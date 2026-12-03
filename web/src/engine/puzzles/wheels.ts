@@ -3,7 +3,7 @@ import type { WheelsPuzzle } from "../types";
 import { t } from "../i18n";
 import { el, clear } from "../dom";
 import { shell, keepFocus, setStatus, solvedFlash, wrong, type PuzzleDeps } from "./shell";
-import { WHEELS_NAME_UP_TO, wheelsWrongColumns } from "./check";
+import { wheelsWrongColumns } from "./check";
 
 // ---- wheels (rotating character wheels, e.g. a petition) ----
 export function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): Promise<boolean> {
@@ -53,7 +53,7 @@ export function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): 
               else if (k === "End") { e.preventDefault(); jump(n - 1); }
               else if (/^[0-9]$/.test(k)) {
                 e.preventDefault();
-                clearTimeout(typedT); typed += k; typedT = window.setTimeout(() => { typed = ""; }, 900);
+                clearTimeout(typedT); typed += k; typedT = window.setTimeout(() => { typed = ""; }, deps.tuning.ui.wheelsTypeaheadMs);
                 const hit = c.options.findIndex((o) => (t(o).match(/\d+/) ?? [""])[0] === typed);
                 if (hit >= 0) jump(hit);
               }
@@ -76,7 +76,7 @@ export function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): 
       const badCols = wheelsWrongColumns(def, idx);
       if (!badCols.length) { solvedFlash(s, deps); return; }
       // Nearly right: say where the ink ran. Mostly wrong: say only that (check.ts).
-      wrong(s, deps, def.wrongKey, badCols.length <= WHEELS_NAME_UP_TO
+      wrong(s, deps, def.wrongKey, badCols.length <= deps.tuning.ui.wheelsNameUpTo
         ? t("puzzle.wheels.wrongcol", { col: t(def.columns[badCols[0]].labelKey) })
         : t("puzzle.wheels.wrongmany"));
     } }, t(def.submitKey ?? "puzzle.confirm")), s.footer.firstChild);

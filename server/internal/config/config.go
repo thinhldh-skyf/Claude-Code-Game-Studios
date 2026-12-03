@@ -23,6 +23,10 @@ type Config struct {
 	WebDist     string        // directory of the built web app (landing + game)
 	ContentDir  string        // directory of data-driven game content (json)
 	SessionTTL  time.Duration // how long a guest session lives
+	// GameConfig is the YAML of tunable game settings (defaults and rules); admin
+	// overrides live in Postgres. ConfigRefresh is how often overrides are re-read.
+	GameConfig    string
+	ConfigRefresh time.Duration
 }
 
 // Load reads the environment (optionally seeded from a .env file) and returns a
@@ -45,6 +49,9 @@ func Load() Config {
 		WebDist:     getenv("HN_WEB_DIST", "web/dist"),
 		ContentDir:  getenv("HN_CONTENT_DIR", "content"),
 		SessionTTL:  getdur("HN_SESSION_TTL", 720*time.Hour),
+
+		GameConfig:    getenv("HN_GAME_CONFIG", "config/game.yaml"),
+		ConfigRefresh: getdur("HN_CONFIG_REFRESH", 30*time.Second),
 	}
 }
 

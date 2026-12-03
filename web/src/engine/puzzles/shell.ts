@@ -1,6 +1,6 @@
 // Shared by every puzzle kind: the modal shell, focus and status helpers, the
 // solved / wrong reactions, and the tile face used by the order puzzles.
-import type { AnyPuzzle } from "../types";
+import type { AnyPuzzle, Tuning } from "../types";
 import { t } from "../i18n";
 import { el, onAbort } from "../dom";
 import { paintIncense } from "../scene";
@@ -18,6 +18,8 @@ export interface PuzzleDeps {
   incense?: () => [number, number];
   /** Settings → softer scares: puzzles skip their own stings. */
   reduceScare?: boolean;
+  /** The tunable settings: pause before a solved puzzle closes, wheels pacing. */
+  tuning: Tuning;
 }
 
 /** The puzzle's "Hỏi bà" button: the same incense pill as the HUD (not a ☰, which
@@ -154,7 +156,7 @@ export function solvedFlash(s: Shell, deps: PuzzleDeps): void {
   s.markSolved();
   setStatus(s.feedback, t("puzzle.solved"), "var(--gold-bright)");
   deps.sound?.("chime");
-  setTimeout(() => s.close(true), 650);
+  setTimeout(() => s.close(true), deps.tuning.ui.puzzleCloseMs);
 }
 export function wrong(s: Shell, deps: PuzzleDeps, key?: string, extra?: string): void {
   setStatus(s.feedback, withNote(t(key ?? "puzzle.wrong") + (extra ? ` ${extra}` : ""), deps), "var(--danger)");

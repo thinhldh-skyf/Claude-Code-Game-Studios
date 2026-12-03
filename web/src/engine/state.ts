@@ -20,19 +20,8 @@ export interface Settings {
   autosave: boolean;
 }
 
-export const defaultSettings: Settings = {
-  locale: "vi",
-  textScale: 1,
-  reduceMotion: false,
-  reduceScare: false,
-  highContrast: false,
-  colorblind: "none",
-  volMaster: 0.8,
-  volMusic: 0.7,
-  volSfx: 0.9,
-  volVoice: 1,
-  autosave: true,
-};
+/** A new player's settings: config/game.yaml's playerDefaults, in the game's default locale. */
+export const newPlayerSettings = (locale: Locale, defaults: Omit<Settings, "locale">): Settings => ({ locale, ...defaults });
 
 const LS = {
   settings: "hn.settings",
@@ -68,8 +57,8 @@ export class GameState {
   solved = new Set<string>();
   playtimeMs = 0;
   incense = 3; // hint currency; seeded from config at new game
-  incenseCap = Infinity; // game.json hint.cap, set at boot (not saved)
-  incenseStart = 3; // game.json hint.incenseStart, set at boot: a save without a count gets it
+  incenseCap = Infinity; // hints.cap from /api/config, set at boot (not saved)
+  incenseStart = 0; // hints.incenseStart from /api/config, set at boot: a save without a count gets it
   held: string | null = null; // item in hand (not saved: a load starts empty-handed)
   env: Record<string, JsonValue> = {}; // runtime switches mirrored from settings
 
@@ -126,13 +115,14 @@ export class GameState {
 
 // Settings persistence (API + localStorage).
 export class SettingsManager {
-  value: Settings = { ...defaultSettings };
+  value!: Settings; // set by load
 
-  async load(): Promise<void> {
+  /** defaults: a new player's settings (newPlayerSettings), under what the player chose. */
+  async load(defaults: Settings): Promise<void> {
     const local = readLS<Partial<Settings>>(LS.settings, {});
     // Until the player chooses, follow the system's "reduce motion" preference.
     const osReduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    this.value = { ...defaultSettings, reduceMotion: osReduce, ...local };
+    this.value = { ...defaults, reduceMotion: defaults.reduceMotion || osReduce, ...local };
     const remote = (await api.getSettings()) as Partial<Settings> | null;
     if (remote && Object.keys(remote).length) this.value = { ...this.value, ...remote };
   }
@@ -153,9 +143,9 @@ export class SettingsManager {
   }
 }
 
-// Save/load across up to N slots. Slot 0 is reserved for autosave.
+// Save/load across the configured number of slots (saves.slots). Slot 0 is the autosave.
 export class SaveManager {
-  constructor(private slots = 6) {}
+  constructor(private slots: number) {}
 
   async write(slot: number, state: SaveState, label: string): Promise<void> {
     writeLS(LS.save(slot), state);

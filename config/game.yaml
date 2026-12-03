@@ -1,0 +1,290 @@
+# Hình Nhân — tunable game settings. The single source of every default.
+#
+# Two places, one truth:
+#   1. This file holds each setting's default and the rules a value must follow.
+#   2. The admin can override a value; overrides live in Postgres (config_overrides).
+#      Resetting a setting in the admin deletes the override, so this default applies.
+# The server merges the two and serves the result at GET /api/config; the game reads
+# that at boot instead of carrying numbers in its code. An override that no longer
+# fits this file's rules (a range tightened later) is ignored and logged.
+#
+# Each setting:
+#   key          unique within its group; the full key is <group>.<key>
+#   type         int | number | bool | enum
+#   default      the value when there is no override
+#   min / max    inclusive bounds (int, number)
+#   step         input step for the admin form (number)
+#   options      allowed values (enum)
+#   unit         shown next to the value in the admin
+#   scope        client (sent to the game) | server (used by the API only) | both
+#   description  what it changes, for the admin form
+#
+# The server refuses to start if this file breaks its own rules.
+
+groups:
+  - id: hints
+    label: Hints and incense
+    settings:
+      - key: incenseStart
+        type: int
+        default: 4
+        min: 0
+        max: 20
+        unit: sticks
+        scope: client
+        description: Incense sticks a new chapter starts with. One stick buys one hint level.
+      - key: perSolve
+        type: int
+        default: 1
+        min: 0
+        max: 5
+        unit: sticks
+        scope: client
+        description: Sticks earned the first time a puzzle is solved (almanac puzzles earn none), never above the cap.
+      - key: cap
+        type: int
+        default: 6
+        min: 1
+        max: 20
+        unit: sticks
+        scope: client
+        description: Most sticks a player can hold.
+      - key: pityCheckMs
+        type: int
+        default: 15000
+        min: 1000
+        max: 120000
+        unit: ms
+        scope: client
+        description: How often the game checks whether a player with no incense is stuck.
+      - key: pityAfterMs
+        type: int
+        default: 240000
+        min: 0
+        max: 1800000
+        unit: ms
+        scope: client
+        description: Play time without progress, with no incense, before a free stick is given.
+      - key: pityGrant
+        type: int
+        default: 1
+        min: 0
+        max: 5
+        unit: sticks
+        scope: client
+        description: Sticks given when a stuck player has none. 0 turns the pity stick off.
+
+  - id: saves
+    label: Saves
+    settings:
+      - key: slots
+        type: int
+        default: 6
+        min: 2
+        max: 20
+        unit: slots
+        scope: both
+        description: Save slots, slot 0 being the autosave. The API accepts slots 0 to slots-1.
+      - key: autosaveDebounceMs
+        type: int
+        default: 400
+        min: 0
+        max: 5000
+        unit: ms
+        scope: client
+        description: Quiet time after a change before the autosave is written.
+      - key: maxBodyKB
+        type: int
+        default: 1024
+        min: 64
+        max: 8192
+        unit: KB
+        scope: server
+        description: Largest save, settings or progress body the API accepts.
+
+  - id: ui
+    label: Pacing and on-screen text
+    settings:
+      - key: tipMs
+        type: int
+        default: 11000
+        min: 2000
+        max: 60000
+        unit: ms
+        scope: client
+        description: How long a one-time tip stays up (it pauses while pointed at or focused).
+      - key: tipMinMs
+        type: int
+        default: 3000
+        min: 0
+        max: 20000
+        unit: ms
+        scope: client
+        description: Least time a tip stays after the pointer or focus leaves it.
+      - key: toastMs
+        type: int
+        default: 2600
+        min: 500
+        max: 15000
+        unit: ms
+        scope: client
+        description: How long a short notice (incense earned, saved) stays up.
+      - key: typewriterMsPerChar
+        type: int
+        default: 18
+        min: 0
+        max: 100
+        unit: ms
+        scope: client
+        description: Dialogue typing speed per character. 0 shows each line at once.
+      - key: puzzleCloseMs
+        type: int
+        default: 650
+        min: 0
+        max: 3000
+        unit: ms
+        scope: client
+        description: Pause on a solved puzzle before it closes.
+      - key: wheelsTypeaheadMs
+        type: int
+        default: 900
+        min: 200
+        max: 3000
+        unit: ms
+        scope: client
+        description: Letter wheels — how long typed letters keep adding up before the search restarts.
+      - key: wheelsNameUpTo
+        type: int
+        default: 2
+        min: 0
+        max: 10
+        unit: columns
+        scope: client
+        description: Letter wheels — a wrong answer names the wrong columns only when this many or fewer are wrong.
+      - key: preloadDelayMs
+        type: int
+        default: 800
+        min: 0
+        max: 10000
+        unit: ms
+        scope: client
+        description: Wait after entering a scene before the next scenes' art is fetched.
+
+  - id: audio
+    label: Audio
+    settings:
+      - key: ambientFactor
+        type: number
+        default: 0.6
+        min: 0
+        max: 1
+        step: 0.05
+        scope: client
+        description: Ambient loops play at this share of the effects volume.
+
+  - id: settingsScreen
+    label: Player settings screen
+    settings:
+      - key: textScaleMin
+        type: number
+        default: 0.85
+        min: 0.5
+        max: 1
+        step: 0.05
+        scope: client
+        description: Smallest text size a player can choose.
+      - key: textScaleMax
+        type: number
+        default: 1.4
+        min: 1
+        max: 2
+        step: 0.05
+        scope: client
+        description: Largest text size a player can choose.
+      - key: textScaleStep
+        type: number
+        default: 0.05
+        min: 0.01
+        max: 0.25
+        step: 0.01
+        scope: client
+        description: Step of the text size slider.
+
+  - id: playerDefaults
+    label: A new player's settings
+    settings:
+      - key: textScale
+        type: number
+        default: 1
+        min: 0.5
+        max: 2
+        step: 0.05
+        scope: client
+        description: Text size before the player changes it.
+      - key: reduceMotion
+        type: bool
+        default: false
+        scope: client
+        description: Reduce motion. A new player follows the system setting until they choose.
+      - key: reduceScare
+        type: bool
+        default: false
+        scope: client
+        description: Softer jump scares and no timed lamp-out.
+      - key: highContrast
+        type: bool
+        default: false
+        scope: client
+        description: High-contrast text and outlines.
+      - key: colorblind
+        type: enum
+        default: none
+        options: [none, protan, deutan, tritan]
+        scope: client
+        description: Colour-blind palette.
+      - key: volMaster
+        type: number
+        default: 0.8
+        min: 0
+        max: 1
+        step: 0.05
+        scope: client
+        description: Master volume.
+      - key: volMusic
+        type: number
+        default: 0.7
+        min: 0
+        max: 1
+        step: 0.05
+        scope: client
+        description: Music volume.
+      - key: volSfx
+        type: number
+        default: 0.9
+        min: 0
+        max: 1
+        step: 0.05
+        scope: client
+        description: Effects volume.
+      - key: volVoice
+        type: number
+        default: 1
+        min: 0
+        max: 1
+        step: 0.05
+        scope: client
+        description: Voice volume (no voice lines yet).
+      - key: autosave
+        type: bool
+        default: true
+        scope: client
+        description: Autosave to slot 0.
+
+# Rules between settings, checked on the defaults at boot and on every override.
+# Form: "<group.key> <= <group.key>" or with "<".
+rules:
+  - hints.incenseStart <= hints.cap
+  - ui.tipMinMs <= ui.tipMs
+  - settingsScreen.textScaleMin < settingsScreen.textScaleMax
+  - settingsScreen.textScaleMin <= playerDefaults.textScale
+  - playerDefaults.textScale <= settingsScreen.textScaleMax

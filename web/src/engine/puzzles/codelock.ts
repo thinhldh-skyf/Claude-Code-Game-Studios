@@ -107,7 +107,7 @@ function stageLock(host: HTMLElement, def: CodeLockPuzzle, deps: PuzzleDeps): Pr
         solved = true;
         setStatus(feedback, t("puzzle.solved"), "var(--gold-bright)");
         deps.sound?.("chime");
-        setTimeout(() => close(true), 650);
+        setTimeout(() => close(true), deps.tuning.ui.puzzleCloseMs);
       } else {
         setStatus(feedback, withNote(t(def.wrongKey ?? "puzzle.wrong"), deps), "var(--danger)");
         deps.onWrong?.(); deps.sound?.("thud");

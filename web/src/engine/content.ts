@@ -1,8 +1,9 @@
 // Loads and caches data-driven content from /content.
-import type { ChapterData, ChapterInfo, GameConfig, Scene } from "./types";
+import type { ChapterData, ChapterInfo, GameConfig, Scene, Tuning } from "./types";
 
 class Content {
   config!: GameConfig;
+  tuning!: Tuning;
   private chapters = new Map<string, ChapterData>();
 
   async loadConfig(): Promise<GameConfig> {
@@ -10,6 +11,14 @@ class Content {
     if (!res.ok) throw new Error("failed to load game.json");
     this.config = (await res.json()) as GameConfig;
     return this.config;
+  }
+
+  /** The tunable settings (config/game.yaml + admin overrides), from the server. */
+  async loadTuning(): Promise<Tuning> {
+    const res = await fetch("/api/config", { cache: "no-store" });
+    if (!res.ok) throw new Error("failed to load /api/config");
+    this.tuning = (await res.json()) as Tuning;
+    return this.tuning;
   }
 
   chapterInfo(id: string): ChapterInfo | undefined {

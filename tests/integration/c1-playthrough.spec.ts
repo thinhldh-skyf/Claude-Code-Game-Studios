@@ -398,8 +398,9 @@ test("while a dialogue is open Tab stays out of the scene behind it", async ({ p
 });
 
 test("a save without an incense count starts with the configured incense", async ({ page }) => {
-  // Regression: older saves without the count loaded 3 sticks; a new game starts with 4.
-  const game = JSON.parse(readFileSync(resolve(process.cwd(), "../content/game.json"), "utf8"));
+  // Regression: older saves without the count loaded 3 sticks; a new game starts with
+  // hints.incenseStart (config/game.yaml, served at /api/config).
+  const config = await (await page.request.get("/api/config")).json();
   await page.goto("/play");
   await page.getByRole("button", { exact: true, name: t("splash.enter") }).waitFor();
   const incense = await page.evaluate(() => {
@@ -407,7 +408,29 @@ test("a save without an incense count starts with the configured incense", async
     st.load({ chapter: "c1", scene: "altar", flags: {}, inventory: {}, seen: [], solved: [], playtimeMs: 0 });
     return st.incense;
   });
-  expect(incense).toBe(game.hint.incenseStart);
+  expect(incense).toBe(config.hints.incenseStart);
+});
+
+test("the game plays by the settings the server sends, not numbers of its own", async ({ page }) => {
+  // config/game.yaml + admin overrides arrive at /api/config; change three of them
+  // on the way in and the game must follow each.
+  const sent = await (await page.request.get("/api/config")).json();
+  const changed = structuredClone(sent);
+  changed.hints.incenseStart = sent.hints.incenseStart + 2;
+  changed.hints.cap = sent.hints.cap + 2;
+  changed.settingsScreen.textScaleMax = 1.8;
+  changed.saves.slots = sent.saves.slots + 2;
+  await page.route("**/api/config", (r) => r.fulfill({ json: changed }));
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __hn: { state: { incense: number } } }).__hn.state.incense)).toBe(changed.hints.incenseStart);
+  const cap = await page.evaluate(() => (window as unknown as { __hn: { state: { incenseCap: number } } }).__hn.state.incenseCap);
+  expect(cap).toBe(changed.hints.cap);
+  const rows = await page.evaluate(() => (window as unknown as { __hn: { saves: { list(): Promise<unknown[]> } } }).__hn.saves.list().then((l) => l.length));
+  expect(rows).toBe(changed.saves.slots);
+  await page.evaluate(() => (window as unknown as { __hn: { showSettings(): void } }).__hn.showSettings());
+  await expect(page.locator("input.set-range").first()).toHaveAttribute("max", "1.8");
 });
 
 // ---- screen readers: what changes is read out ----

@@ -3,6 +3,7 @@ package httpserver
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -54,6 +55,17 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"playerId": pid, "locale": locale, "returning": false, "persisted": s.store.Healthy()})
 }
 
+// handleConfig sends the game its tunable settings: the YAML defaults with the admin's
+// overrides applied, client-scoped only. It needs no session (it is read at boot) and
+// works with the database down (the defaults, or the last values read, apply).
+func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, s.live.Schema.Nested(s.live.Current(), "client"))
+}
+
+// maxBody is the largest JSON body the API accepts for saves, settings and progress.
+func (s *Server) maxBody() int64 { return int64(s.live.Current().Int("saves.maxBodyKB")) << 10 }
+
 // ---- settings ----
 
 func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request, pid uuid.UUID) {
@@ -72,7 +84,7 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request, pid u
 	if !s.dbCheck(w) {
 		return
 	}
-	body, err := readJSONBody(r)
+	body, err := readJSONBody(r, s.maxBody())
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_json", err.Error())
 		return
@@ -102,7 +114,7 @@ func (s *Server) handleGetSave(w http.ResponseWriter, r *http.Request, pid uuid.
 	if !s.dbCheck(w) {
 		return
 	}
-	slot, ok := slotParam(w, r)
+	slot, ok := s.slotParam(w, r)
 	if !ok {
 		return
 	}
@@ -128,12 +140,12 @@ func (s *Server) handlePutSave(w http.ResponseWriter, r *http.Request, pid uuid.
 	if !s.dbCheck(w) {
 		return
 	}
-	slot, ok := slotParam(w, r)
+	slot, ok := s.slotParam(w, r)
 	if !ok {
 		return
 	}
 	var req putSaveReq
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil || len(req.Data) == 0 {
+	if err := json.NewDecoder(io.LimitReader(r.Body, s.maxBody())).Decode(&req); err != nil || len(req.Data) == 0 {
 		writeErr(w, http.StatusBadRequest, "bad_json", "expected {data,label,chapter}")
 		return
 	}
@@ -148,7 +160,7 @@ func (s *Server) handleDeleteSave(w http.ResponseWriter, r *http.Request, pid uu
 	if !s.dbCheck(w) {
 		return
 	}
-	slot, ok := slotParam(w, r)
+	slot, ok := s.slotParam(w, r)
 	if !ok {
 		return
 	}
@@ -177,7 +189,7 @@ func (s *Server) handlePutProgress(w http.ResponseWriter, r *http.Request, pid u
 	if !s.dbCheck(w) {
 		return
 	}
-	body, err := readJSONBody(r)
+	body, err := readJSONBody(r, s.maxBody())
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_json", err.Error())
 		return
@@ -237,17 +249,19 @@ func (s *Server) listUnlock(w http.ResponseWriter, r *http.Request, pid uuid.UUI
 
 // ---- small helpers ----
 
-func slotParam(w http.ResponseWriter, r *http.Request) (int, bool) {
+// slotParam reads {slot}: 0 (the autosave) up to the configured slot count, less one.
+func (s *Server) slotParam(w http.ResponseWriter, r *http.Request) (int, bool) {
+	slots := s.live.Current().Int("saves.slots")
 	n, err := strconv.Atoi(r.PathValue("slot"))
-	if err != nil || n < 0 || n > 99 {
-		writeErr(w, http.StatusBadRequest, "bad_slot", "slot must be 0..99")
+	if err != nil || n < 0 || n >= slots {
+		writeErr(w, http.StatusBadRequest, "bad_slot", fmt.Sprintf("slot must be 0..%d", slots-1))
 		return 0, false
 	}
 	return n, true
 }
 
-func readJSONBody(r *http.Request) (json.RawMessage, error) {
-	b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+func readJSONBody(r *http.Request, limit int64) (json.RawMessage, error) {
+	b, err := io.ReadAll(io.LimitReader(r.Body, limit))
 	if err != nil {
 		return nil, err
 	}

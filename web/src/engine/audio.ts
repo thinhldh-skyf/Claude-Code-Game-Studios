@@ -1,6 +1,7 @@
 // Audio manager. Track ids resolve to files under /content/assets/audio. Missing
 // files fail silently so the game runs before the sound pass is done.
 import type { Settings } from "./state";
+import type { Tuning } from "./types";
 
 export class Audio {
   private music?: HTMLAudioElement;
@@ -8,14 +9,14 @@ export class Audio {
   private cache = new Map<string, HTMLAudioElement>();
   private settings: Settings;
 
-  constructor(settings: Settings) {
+  constructor(settings: Settings, private tuning: Tuning) {
     this.settings = settings;
   }
 
   updateSettings(s: Settings): void {
     this.settings = s;
     if (this.music) this.music.volume = s.volMaster * s.volMusic;
-    if (this.ambient) this.ambient.volume = s.volMaster * s.volSfx * 0.6;
+    if (this.ambient) this.ambient.volume = s.volMaster * s.volSfx * this.tuning.audio.ambientFactor;
   }
 
   private url(id: string, kind: string): string {
@@ -51,7 +52,7 @@ export class Audio {
     if (!track) return;
     const a = this.make(this.url(track, "ambient"));
     a.loop = true;
-    a.volume = this.settings.volMaster * this.settings.volSfx * 0.6;
+    a.volume = this.settings.volMaster * this.settings.volSfx * this.tuning.audio.ambientFactor;
     void a.play().catch(() => {});
     this.ambient = a;
   }

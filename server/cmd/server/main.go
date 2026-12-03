@@ -14,6 +14,7 @@ import (
 
 	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
+	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/httpserver"
 	"github.com/hinhnhan/server/internal/store"
 )
@@ -22,16 +23,28 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
 
 	cfg := config.Load()
-	ctx := context.Background()
+	ctx, cancelRun := context.WithCancel(context.Background())
+	defer cancelRun()
+
+	// A config file that breaks its own rules stops the server: better than serving a
+	// game tuned by a typo.
+	schema, err := gameconfig.Load(cfg.GameConfig)
+	if err != nil {
+		slog.Error("cannot start", "err", err)
+		os.Exit(1)
+	}
 
 	st := store.Open(ctx, cfg.DatabaseURL, cfg.AutoMigrate)
 	defer st.Close()
+	live := gameconfig.NewLive(schema, st.ConfigOverrides)
+	live.Refresh(ctx)
+	go live.Run(ctx, cfg.ConfigRefresh)
 	ca := cache.New(ctx, cfg.RedisAddr, cfg.RedisPass, cfg.RedisDB)
 	defer ca.Close()
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpserver.New(cfg, st, ca).Handler(),
+		Handler:           httpserver.New(cfg, st, ca, live).Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
@@ -39,7 +52,7 @@ func main() {
 		slog.Info("hình nhân server listening",
 			"addr", cfg.Addr, "env", cfg.Env,
 			"postgres", st.Healthy(), "redis", ca.Healthy(),
-			"web", cfg.WebDist, "content", cfg.ContentDir)
+			"web", cfg.WebDist, "content", cfg.ContentDir, "gameConfig", cfg.GameConfig)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("listen failed", "err", err)
 			os.Exit(1)
