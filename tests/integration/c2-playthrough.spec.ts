@@ -414,7 +414,7 @@ test("a save made while the coin close-up is open keeps the coin reachable", asy
   const saved = await page.evaluate(async () => {
     const g = (window as unknown as { __hn: Record<string, any> }).__hn;
     await g.saveToSlot(1);
-    return (await g.saves.read(1)) as { solved: string[]; inventory: Record<string, number> };
+    return ((await g.saves.read(1)) as { save: { solved: string[]; inventory: Record<string, number> } }).save;
   });
   // Either the casts are not in the save yet, or the coin is.
   expect(!saved.solved.includes("divination") || "coin_tu" in saved.inventory).toBe(true);
@@ -452,4 +452,33 @@ test("a goto written with a fade brings the new scene in from black; a cut does 
   await hn(page, (g) => { (g as unknown as { goto(s: string, t?: string): void }).goto("yard", "cut"); });
   await expect.poll(() => scene(page)).toBe("yard");
   await expect(curtain).toHaveCount(0);
+});
+
+// Regression: a save is read back after the content (or the game) changed under it.
+// A scene renamed or cut sent the player to "Thiếu cảnh" with no way on, and a damaged
+// save threw half-way through loading.
+
+const putLocalSave = (page: Page, data: unknown) =>
+  page.evaluate((d) => localStorage.setItem("hn.save.1", JSON.stringify(d)), data);
+const savedAt = new Date().toISOString();
+
+test("a save whose scene was since cut opens at the chapter's start scene", async ({ page }) => {
+  await startC2(page);
+  await putLocalSave(page, { chapter: "c2", scene: "cellar_cut_in_v2", flags: {}, inventory: { comb: 1 }, seen: [], solved: [], playtimeMs: 5, savedAt });
+  await hn(page, (g) => { void (g as unknown as { loadSlot(n: number): Promise<void> }).loadSlot(1); });
+  await expect.poll(() => scene(page)).toBe("intro"); // chapter 2 starts at its intro
+  expect(await has(page, "comb")).toBe(true); // the rest of the save still loaded
+  await expect(page.getByText(t("error.missingScene", { id: "cellar_cut_in_v2" }))).toHaveCount(0);
+});
+
+test("a damaged save is refused with a message and the game keeps running", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await startC2(page);
+  await expect.poll(() => scene(page)).toBe("intro");
+  await putLocalSave(page, { chapter: "c2", scene: "yard", flags: {}, inventory: {}, seen: 5, solved: [], playtimeMs: 0, savedAt });
+  await hn(page, (g) => { void (g as unknown as { loadSlot(n: number): Promise<void> }).loadSlot(1); });
+  await expect(page.getByText(t("error.saveBroken"))).toBeVisible();
+  expect(await scene(page)).toBe("intro");
+  expect(errors).toEqual([]);
 });

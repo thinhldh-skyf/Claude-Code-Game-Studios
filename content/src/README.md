@@ -45,6 +45,19 @@ Commit the source and the built JSON together.
     names;
   - every puzzle's answer points at its own options, tiles, rows or fields and can
     actually be entered.
+  - every `sceneAliases` entry leads to a scene that exists, from an id that is no
+    longer a scene.
 
   Warnings (printed, not fatal): sounds with no file under `content/assets/audio/`,
   scenes no goto leads to, flags a condition reads that nothing sets.
+
+## Renaming or removing a scene after release
+
+Players' saves name the scene they were in. A save whose scene no longer exists opens
+at the chapter's `startScene`, which loses their place. To keep it, list the old id in
+the chapter's `sceneAliases` (`"old_id": "new_id"`). Never reuse an old id for a
+different place.
+
+The save file itself is versioned (`v`, `SAVE_VERSION` in `web/src/engine/saves.ts`).
+A change to its shape bumps the version and adds a migration step there, with a unit
+test in `tests/unit/saves/` that loads a save in the old format.

@@ -247,6 +247,10 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
       }
     }
 
+    for (const [from, to] of Object.entries(data.sceneAliases ?? {})) {
+      if (scenes.has(from)) problems.push(`${ch.id}: sceneAliases ${from} is still a scene, so saves in it never use the alias`);
+      else if (!scenes.has(to)) problems.push(`${ch.id}: sceneAliases ${from} -> ${to}, which is not a scene`);
+    }
     for (const id of Object.keys(data.itemActions ?? {})) if (!items[id]) problems.push(`${ch.id}: itemActions for unknown item ${id}`);
     for (const [id, cc] of Object.entries(data.closeups ?? {})) {
       if (!cc.faces?.length) problems.push(`${ch.id}: closeup ${id} has no faces`);

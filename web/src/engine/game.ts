@@ -21,6 +21,7 @@ import * as screens from "./screens";
 import { showDocument, showKeepsake, showVision } from "./overlays";
 import { showCloseup } from "./closeup";
 import { timerStep } from "./timers";
+import { resolveScene } from "./saves";
 
 /** How long the black takes to lift after a fade / slow-fade goto. */
 const CURTAIN_MS: Record<Transition, number> = { cut: 0, fade: 700, slow: 1600 };
@@ -307,10 +308,17 @@ export class Game implements Runtime {
     if (slot !== 0) this.popView(); // close save screen
   }
   async loadSlot(slot: number): Promise<void> {
-    const s = (await this.saves.read(slot)) as SaveState | null;
-    if (!s) return;
+    const r = await this.saves.read(slot);
+    if (!r) return;
+    if ("error" in r) { this.toast(t(r.error === "newer" ? "error.saveNewer" : "error.saveBroken")); return; }
+    const info = content.chapterInfo(r.save.chapter);
+    const data = info && await content.chapter(info.id).catch(() => undefined);
+    if (!info || !data) { this.toast(t("error.saveBroken")); return; }
+    // Content may have changed since the save: a renamed scene follows its alias, a
+    // removed one opens at the chapter's start.
+    const scene = resolveScene(r.save.scene, { ...data, startScene: info.startScene });
     this.abortFlow();
-    this.state.load(s);
+    this.state.load({ ...r.save, scene });
     this.paused = false;
     this.resetView();
     await this.enterScene(this.state.scene, true);

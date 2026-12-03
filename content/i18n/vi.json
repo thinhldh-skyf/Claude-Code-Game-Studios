@@ -75,6 +75,8 @@
  "puzzle.reveal.hint": "Xoay đèn dầu cho tới khi chữ hiện lên.",
  "error.missingScene": "Thiếu cảnh: {id}",
  "error.missingPuzzle": "Thiếu câu đố: {id}",
+ "error.saveBroken": "Bản lưu này bị hỏng, không mở được.",
+ "error.saveNewer": "Bản lưu này được tạo bởi phiên bản game mới hơn, bản này chưa mở được.",
  "ch.c1.title": "Hình nhân thế mạng",
  "ch.c1.sub": "Minh về làng chịu tang bà và phát hiện một hình nhân mang tên mình.",
  "ch.c2.title": "Sớ cũ",

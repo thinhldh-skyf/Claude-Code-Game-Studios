@@ -75,6 +75,8 @@
  "puzzle.reveal.hint": "Tilt the oil lamp until the writing appears.",
  "error.missingScene": "Missing scene: {id}",
  "error.missingPuzzle": "Missing puzzle: {id}",
+ "error.saveBroken": "This save is damaged and can't be opened.",
+ "error.saveNewer": "This save was made by a newer version of the game and can't be opened here.",
  "ch.c1.title": "The Substitute Effigy",
  "ch.c1.sub": "Minh returns to mourn his grandmother and finds an effigy bearing his own name.",
  "ch.c2.title": "The Old Petition",

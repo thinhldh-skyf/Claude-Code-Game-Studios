@@ -23,3 +23,9 @@ test("each slot takes the server copy, else the local copy, else an empty row", 
     { slot: 3, label: "", chapter: "", savedAt: "" },
   ]);
 });
+
+test("a slot lists the local copy when it was saved after the server's (offline save)", () => {
+  const remote = [{ slot: 1, label: "sân", chapter: "c2", updatedAt: "2026-12-01T10:00:00.000Z" }];
+  const local = { 1: { label: "miếu", chapter: "c2", savedAt: "2026-12-01T11:00:00.000Z" } };
+  assert.equal(slotRows(2, remote, local)[1].label, "miếu");
+});

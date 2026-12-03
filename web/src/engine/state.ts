@@ -2,7 +2,9 @@
 // to Postgres (via the API) or localStorage (fallback).
 import type { JsonValue, Locale } from "./types";
 import { api } from "./api";
-import { slotRows } from "./saves";
+import { SAVE_VERSION, parseSave, pickSave, slotRows, type ParsedSave, type SaveState } from "./saves";
+
+export type { SaveState } from "./saves";
 
 export interface Settings {
   locale: Locale;
@@ -31,17 +33,6 @@ export const defaultSettings: Settings = {
   volVoice: 1,
   autosave: true,
 };
-
-export interface SaveState {
-  chapter: string;
-  scene: string;
-  flags: Record<string, JsonValue>;
-  inventory: Record<string, number>;
-  seen: string[];
-  solved: string[];
-  playtimeMs: number;
-  savedAt: string;
-}
 
 const LS = {
   settings: "hn.settings",
@@ -106,6 +97,7 @@ export class GameState {
 
   toSave(): SaveState {
     return {
+      v: SAVE_VERSION,
       chapter: this.chapter,
       scene: this.scene,
       flags: { ...this.flags, __incense: this.incense },
@@ -117,20 +109,17 @@ export class GameState {
     };
   }
 
+  /** Take over a save that parseSave() accepted (current format, shape checked). */
   load(s: SaveState): void {
     this.chapter = s.chapter;
     this.scene = s.scene;
     this.flags = { ...s.flags };
     this.incense = typeof s.flags.__incense === "number" ? (s.flags.__incense as number) : this.incenseStart;
     delete this.flags.__incense;
-    // Back-compat: older saves stored inventory as a string[] (count 1 each).
-    const inv = s.inventory as unknown;
-    this.inventory = Array.isArray(inv)
-      ? new Map((inv as string[]).map((id) => [id, 1]))
-      : new Map(Object.entries((inv as Record<string, number>) ?? {}));
-    this.seen = new Set(s.seen ?? []);
-    this.solved = new Set(s.solved ?? []);
-    this.playtimeMs = s.playtimeMs ?? 0;
+    this.inventory = new Map(Object.entries(s.inventory));
+    this.seen = new Set(s.seen);
+    this.solved = new Set(s.solved);
+    this.playtimeMs = s.playtimeMs;
     this.held = null;
   }
 }
@@ -176,10 +165,15 @@ export class SaveManager {
     await api.putSave(slot, state, label, state.chapter);
   }
 
-  async read(slot: number): Promise<SaveState | null> {
-    const remote = (await api.getSave(slot)) as SaveState | null;
-    if (remote && remote.chapter !== undefined) return remote;
-    return readLS<SaveState | null>(LS.save(slot), null);
+  /** The slot's save, parsed: the newer of the server's and this browser's copy when
+   *  both are good; a parse error when the only copy there is can't be used; null when
+   *  the slot is empty. */
+  async read(slot: number): Promise<ParsedSave | null> {
+    const present = (r: unknown) => (r && typeof r === "object" && "chapter" in r ? parseSave(r) : null);
+    const remote = present(await api.getSave(slot));
+    const local = present(readLS<unknown>(LS.save(slot), null));
+    const good = pickSave(remote && "save" in remote ? remote.save : null, local && "save" in local ? local.save : null);
+    return good ? { save: good } : remote ?? local;
   }
 
   async list(): Promise<{ slot: number; label: string; chapter: string; savedAt: string }[]> {

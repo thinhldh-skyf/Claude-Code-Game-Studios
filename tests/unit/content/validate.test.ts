@@ -202,3 +202,14 @@ test("flags the engine sets, and note flags from note ops and close-up logs, cou
   const r = check(f, { keys: [], prefixes: [], flags: ["tip:hint"] });
   assert.deepEqual(r.warnings.filter((w) => w.startsWith("flags")), []);
 });
+
+// ---- sceneAliases (old scene id -> current, for saves made before a rename) ----
+
+test("a scene alias must lead to a scene that exists and must not shadow a live one", () => {
+  const f = fixture();
+  f.data.sceneAliases = { porch: "hall", gone: "cellar", yard: "hall" };
+  assert.deepEqual(check(f).problems, [
+    "c9: sceneAliases gone -> cellar, which is not a scene",
+    "c9: sceneAliases yard is still a scene, so saves in it never use the alias",
+  ]);
+});

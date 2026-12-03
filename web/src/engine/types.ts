@@ -65,6 +65,9 @@ export interface ChapterData {
   itemActions?: Record<string, Action[]>;
   /** Close-ups by id, opened by the `closeup` action and re-opened from the journal. */
   closeups?: Record<string, CloseupDef>;
+  /** Scenes renamed or merged since a release: old id -> current id. A save made in an
+   *  old scene opens in its new one (a scene with no alias falls back to startScene). */
+  sceneAliases?: Record<string, string>;
   /** Chapter pages for the journal's family-tree tab. */
   journal?: { family?: { requires?: Cond; titleKey: TextKey; bodyKeys: TextKey[] } };
 }
