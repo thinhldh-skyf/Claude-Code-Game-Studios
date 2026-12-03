@@ -1,0 +1,18 @@
+{
+ "id": "cx",
+ "scenes": {
+  "room": {
+   "id": "room",
+   "type": "scene",
+   "onEnter": [
+    {"op": "give", "item": "lamp"}
+   ],
+   "hotspots": [
+    {"id": "door", "x": 100, "y": 200, "labelKey": "cx.door", "actions": [{"op": "goto", "scene": "room"}], "nav": true}
+   ],
+   "puzzles": {
+    "lock": {"id": "lock", "kind": "choose", "titleKey": "cx.lock", "options": [{"id": "a", "labelKey": "cx.a"}], "answer": "a", "onSolve": []}
+   }
+  }
+ }
+}

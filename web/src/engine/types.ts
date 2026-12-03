@@ -254,6 +254,7 @@ export interface Scene {
   bodyKey?: TextKey;
   bodyKeys?: TextKey[];
   signatureKey?: TextKey;
+  accentKeys?: TextKey[]; // letter paragraphs drawn in red ink
   continueScene?: string;
 }
 

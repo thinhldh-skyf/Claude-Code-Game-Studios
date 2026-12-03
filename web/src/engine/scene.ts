@@ -212,6 +212,7 @@ function renderInventory(deps: SceneDeps): HTMLElement {
 function renderProse(scene: Scene, deps: SceneDeps): HTMLElement {
   const wrap = el("div", { style: "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:80px" });
   const paras = scene.bodyKeys ?? (scene.bodyKey ? [scene.bodyKey] : []);
+  const accent = new Set(scene.accentKeys ?? []);
   const panel = el("div", {
     class: scene.type === "letter" ? "" : "",
     style:
@@ -220,7 +221,7 @@ function renderProse(scene: Scene, deps: SceneDeps): HTMLElement {
         : "max-width:860px;text-align:center;color:var(--cream)",
   }, [
     scene.titleKey ? el("h1", { class: "sr", style: scene.type === "letter" ? "margin:0 0 20px;font-size:34px" : "font-size:48px;margin:0 0 24px;color:var(--cream)" }, t(scene.titleKey)) : null,
-    ...paras.map((p) => el("p", { style: scene.type === "letter" ? "font-size:calc(23px * var(--ui-scale));line-height:1.7;margin:0 0 16px" : "font-size:calc(24px * var(--ui-scale));line-height:1.7;margin:0 0 18px;font-family:var(--serif)" }, t(p))),
+    ...paras.map((p) => el("p", { style: scene.type === "letter" ? `font-size:calc(23px * var(--ui-scale));line-height:1.7;margin:0 0 16px;${accent.has(p) ? "color:#8f2318" : ""}` : "font-size:calc(24px * var(--ui-scale));line-height:1.7;margin:0 0 18px;font-family:var(--serif)" }, t(p))),
     scene.signatureKey ? el("p", { style: "text-align:right;font-size:calc(22px * var(--ui-scale));margin-top:24px" }, t(scene.signatureKey)) : null,
     el("div", { style: "text-align:center;margin-top:30px" }, [
       el("button", { class: "btn", type: "button", onclick: () => scene.continueScene && deps.goto(scene.continueScene) }, t("common.continue")),

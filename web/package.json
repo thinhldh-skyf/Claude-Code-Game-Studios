@@ -8,10 +8,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p ../content/tsconfig.json && node ../tools/content/typecheck.mjs",
+    "content:build": "node ../tools/content/build.mjs",
+    "content:check": "node ../tools/content/build.mjs --check",
     "test:unit": "cd .. && node --test --experimental-strip-types tests/unit/*/*.test.ts",
     "test:e2e": "NODE_PATH=$PWD/node_modules playwright test",
-    "test:all": "npm run typecheck && node ../tools/content/validate.mjs && npm run test:unit && npm run test:e2e"
+    "test:all": "npm run typecheck && npm run content:check && node ../tools/content/validate.mjs && npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

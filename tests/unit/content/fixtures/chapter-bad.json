@@ -1,0 +1,44 @@
+{
+ "id": "cx",
+ "scenes": {
+  "room": {
+   "id": "room",
+   "type": "scene",
+   "onEnter": [
+    {
+     "op": "gve",
+     "item": "lamp"
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "door",
+     "x": 100,
+     "y": 200,
+     "actions": [
+      {
+       "op": "goto",
+       "scene": "room"
+      }
+     ],
+     "nav": true,
+     "lable": "cx.door"
+    }
+   ],
+   "puzzles": {
+    "lock": {
+     "id": "lock",
+     "kind": "choose",
+     "titleKey": "cx.lock",
+     "options": [
+      {
+       "id": "a",
+       "labelKey": "cx.a"
+      }
+     ],
+     "onSolve": []
+    }
+   }
+  }
+ }
+}
