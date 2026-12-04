@@ -117,8 +117,8 @@ func (s *Server) routes() {
 	s.mux.Handle("/", gzipStatic(http.HandlerFunc(s.serveWeb)))
 }
 
-// serveWeb serves the landing page at "/", the game SPA at "/play[/*]", and every
-// other path from the built web directory (Vite output).
+// serveWeb serves the landing page at "/", the game SPA at "/play[/*]", the admin site
+// at "/admin", and every other path from the built web directory (Vite output).
 func (s *Server) serveWeb(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	switch {
@@ -129,6 +129,17 @@ func (s *Server) serveWeb(w http.ResponseWriter, r *http.Request) {
 	case p == "/play" || p == "/play/" || strings.HasPrefix(p, "/play/"):
 		w.Header().Set("Cache-Control", "no-cache")
 		http.ServeFile(w, r, filepath.Join(s.cfg.WebDist, "play.html"))
+	case p == "/admin" || p == "/admin/" || p == "/admin.html":
+		// The admin site: never framed by another page (clickjacking), never indexed,
+		// and no address of it leaks to the sites it links to.
+		h := w.Header()
+		h.Set("Cache-Control", "no-cache")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", "frame-ancestors 'none'")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Robots-Tag", "noindex, nofollow")
+		h.Set("X-Content-Type-Options", "nosniff")
+		http.ServeFile(w, r, filepath.Join(s.cfg.WebDist, "admin.html"))
 	default:
 		if strings.HasPrefix(p, "/assets/") {
 			// Vite output is content-hashed, so it can be cached forever.

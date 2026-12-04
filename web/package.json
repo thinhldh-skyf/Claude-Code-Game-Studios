@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "H\u00ecnh Nh\u00e2n \u2014 web game client (landing + data-driven point-and-click engine)",
+  "description": "Hình Nhân — web game client (landing + data-driven point-and-click engine)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,5 +20,8 @@
     "@playwright/test": "^1.56.1",
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.7"
   }
 }
