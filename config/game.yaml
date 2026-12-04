@@ -369,6 +369,49 @@ groups:
         scope: server
         description: Under this (and not a phone) counts as a tablet; larger is desktop.
 
+  - id: admin
+    label: Admin sign-in
+    settings:
+      - key: sessionHours
+        type: int
+        default: 12
+        min: 1
+        max: 168
+        unit: hours
+        scope: server
+        description: An admin stays signed in this long after their last request.
+      - key: passwordMinLength
+        type: int
+        default: 12
+        min: 8
+        max: 128
+        unit: characters
+        scope: server
+        description: Shortest admin password accepted (first admin, password change).
+      - key: loginMaxFailures
+        type: int
+        default: 5
+        min: 1
+        max: 50
+        unit: tries
+        scope: server
+        description: Wrong passwords, per account and per address, before sign-in is locked.
+      - key: loginLockMinutes
+        type: int
+        default: 15
+        min: 1
+        max: 1440
+        unit: minutes
+        scope: server
+        description: How long sign-in stays locked after too many wrong passwords.
+      - key: bcryptCost
+        type: int
+        default: 12
+        min: 10
+        max: 15
+        scope: server
+        description: Work factor for stored password hashes. Higher is slower to crack and to sign in; applies to passwords set from now on.
+
 # Rules between settings, checked on the defaults at boot and on every override.
 # Form: "<group.key> <= <group.key>" or with "<".
 rules:

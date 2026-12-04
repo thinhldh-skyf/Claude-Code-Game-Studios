@@ -39,6 +39,11 @@ func main() {
 	live := gameconfig.NewLive(schema, st.ConfigOverrides)
 	live.Refresh(ctx)
 	go live.Run(ctx, cfg.ConfigRefresh)
+	v := live.Current()
+	if err := httpserver.BootstrapAdmin(ctx, st, cfg.AdminUser, cfg.AdminPassword, v.Int("admin.passwordMinLength"), v.Int("admin.bcryptCost")); err != nil {
+		slog.Error("cannot create the first admin", "err", err)
+		os.Exit(1)
+	}
 	ca := cache.New(ctx, cfg.RedisAddr, cfg.RedisPass, cfg.RedisDB)
 	defer ca.Close()
 

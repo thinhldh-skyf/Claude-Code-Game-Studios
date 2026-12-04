@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/hinhnhan/server/internal/adminauth"
+	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/store"
@@ -23,7 +25,7 @@ func testServer(t *testing.T, overrides map[string]json.RawMessage) *Server {
 	}
 	live := gameconfig.NewLive(schema, func(context.Context) (map[string]json.RawMessage, error) { return overrides, nil })
 	live.Refresh(context.Background())
-	return &Server{cfg: config.Config{}, store: &store.Store{}, live: live, limit: telemetry.NewLimiter(), mux: http.NewServeMux()}
+	return &Server{cfg: config.Config{}, store: &store.Store{}, live: live, limit: telemetry.NewLimiter(), lockout: adminauth.NewLockout(), cache: cache.NewMemory(), mux: http.NewServeMux()}
 }
 
 func TestConfigEndpointSendsClientSettingsWithOverrides(t *testing.T) {

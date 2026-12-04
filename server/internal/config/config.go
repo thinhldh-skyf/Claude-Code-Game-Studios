@@ -27,6 +27,10 @@ type Config struct {
 	// overrides live in Postgres. ConfigRefresh is how often overrides are re-read.
 	GameConfig    string
 	ConfigRefresh time.Duration
+	// The first admin account, created at boot only while there is none. Set these
+	// in the environment (never in a committed file); they are ignored afterwards.
+	AdminUser     string
+	AdminPassword string
 }
 
 // Load reads the environment (optionally seeded from a .env file) and returns a
@@ -52,6 +56,8 @@ func Load() Config {
 
 		GameConfig:    getenv("HN_GAME_CONFIG", "config/game.yaml"),
 		ConfigRefresh: getdur("HN_CONFIG_REFRESH", 30*time.Second),
+		AdminUser:     getenv("HN_ADMIN_USER", ""),
+		AdminPassword: getenv("HN_ADMIN_PASSWORD", ""),
 	}
 }
 

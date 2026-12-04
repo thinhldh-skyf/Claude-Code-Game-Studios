@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/hinhnhan/server/internal/adminauth"
 	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
@@ -25,11 +26,13 @@ type Server struct {
 	cache *cache.Cache
 	live  *gameconfig.Live // tunable game settings: config/game.yaml + admin overrides
 	limit *telemetry.Limiter
-	mux   *http.ServeMux
+	// lockout counts wrong admin passwords per account and per address.
+	lockout *adminauth.Lockout
+	mux     *http.ServeMux
 }
 
 func New(cfg config.Config, st *store.Store, ca *cache.Cache, live *gameconfig.Live) *Server {
-	s := &Server{cfg: cfg, store: st, cache: ca, live: live, limit: telemetry.NewLimiter(), mux: http.NewServeMux()}
+	s := &Server{cfg: cfg, store: st, cache: ca, live: live, limit: telemetry.NewLimiter(), lockout: adminauth.NewLockout(), mux: http.NewServeMux()}
 	s.routes()
 	return s
 }
@@ -65,6 +68,12 @@ func (s *Server) routes() {
 
 	s.mux.HandleFunc("GET /api/endings", s.withPlayer(s.handleListEndings))
 	s.mux.HandleFunc("POST /api/endings/{ending}", s.withPlayer(s.handleUnlockEnding))
+
+	// Admin (sign-in; the admin pages' data comes in later steps).
+	s.mux.HandleFunc("POST /api/admin/login", s.handleAdminLogin)
+	s.mux.HandleFunc("POST /api/admin/logout", s.withAdmin(adminauth.RoleViewer, s.handleAdminLogout))
+	s.mux.HandleFunc("GET /api/admin/me", s.withAdmin(adminauth.RoleViewer, s.handleAdminMe))
+	s.mux.HandleFunc("POST /api/admin/password", s.withAdmin(adminauth.RoleViewer, s.handleAdminPassword))
 
 	// Landing page + game SPA + built assets.
 	s.mux.Handle("/", gzipStatic(http.HandlerFunc(s.serveWeb)))

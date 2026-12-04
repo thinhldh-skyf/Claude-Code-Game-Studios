@@ -36,13 +36,16 @@ func New(ctx context.Context, addr, pass string, db int) *Cache {
 	if err := rdb.Ping(pctx).Err(); err != nil {
 		slog.Warn("redis unavailable, using in-memory session fallback", "addr", addr, "err", err)
 		_ = rdb.Close()
+		go c.gc() // the map is only used without Redis; expired entries must not pile up
 		return c
 	}
 	slog.Info("redis connected", "addr", addr)
 	c.rdb = rdb
-	go c.gc()
 	return c
 }
+
+// NewMemory is a cache that never tries Redis (tests, single-instance tools).
+func NewMemory() *Cache { return &Cache{mem: make(map[string]memItem)} }
 
 func (c *Cache) Healthy() bool { return c.rdb != nil }
 
