@@ -75,7 +75,8 @@ export function mainMenu(g: Game): void {
 export function chapters(g: Game): void {
   g.resetView();
   const o = overlay(g, { dim: true });
-  const grid = el("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:1080px;max-height:520px;overflow:auto;padding:4px" });
+  // Cards are .panel too: their gold corners sit 3px outside, inside the 4px padding.
+  const grid = el("div", { class: "scroll-y", style: "display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:1080px;max-height:520px;padding:4px" });
   for (const ch of g.chapters()) {
     const unlocked = g.isChapterUnlocked(ch.id);
     const card = el("button", {
@@ -99,7 +100,7 @@ export function chapters(g: Game): void {
 export function settings(g: Game): void {
   const o = overlay(g, { dim: true });
   const s = g.settings.value;
-  const rows = el("div", { style: "display:flex;flex-direction:column;gap:18px;width:720px;max-height:520px;overflow:auto;padding:4px 10px" });
+  const rows = el("div", { class: "scroll-y", style: "display:flex;flex-direction:column;gap:18px;width:720px;max-height:520px;padding:4px 10px" });
 
   let rid = 0;
   // Each control is named by its row's label (screen readers read "Cỡ chữ, slider…").
@@ -150,7 +151,7 @@ export function settings(g: Game): void {
 
 export function saveLoad(g: Game, mode: "save" | "load"): void {
   const o = overlay(g, { dim: true });
-  const list = el("div", { style: "display:flex;flex-direction:column;gap:12px;width:760px;max-height:520px;overflow:auto" });
+  const list = el("div", { class: "scroll-y", style: "display:flex;flex-direction:column;gap:12px;width:760px;max-height:520px;padding:4px" });
   void g.saves.list().then((slots) => {
     clear(list);
     slots.forEach((sl) => {
@@ -214,7 +215,7 @@ export function collection(g: Game): void {
   g.resetView();
   const o = overlay(g, { dim: true });
   const wrap = el("div", { style: "display:flex;flex-direction:column;gap:14px;width:1040px" });
-  const grid = el("div", { style: "display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-height:460px;overflow:auto" });
+  const grid = el("div", { class: "scroll-y", style: "display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-height:460px;padding:4px" });
   const keepsakes = g.config.collection.filter((c) => (c.kind ?? "keepsake") === "keepsake");
   const papers = g.config.collection.filter((c) => c.kind === "paper");
   for (const c of keepsakes) {
@@ -253,7 +254,7 @@ export function journal(g: Game): void {
   const o = overlay(g, { dim: true });
   const wrap = el("div", { style: "width:760px;display:flex;flex-direction:column;gap:14px" });
   const tabs = el("div", { style: "display:flex;gap:8px", role: "tablist" });
-  const body = el("div", { id: "journal-panel", role: "tabpanel", style: "max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 8px 4px 4px" });
+  const body = el("div", { id: "journal-panel", class: "scroll-y", role: "tabpanel", style: "max-height:440px;display:flex;flex-direction:column;gap:10px;padding:4px 8px 4px 4px" });
   const family = g.journalFamily();
   const order: JournalTab[] = ["clues", "family", "canchi", "keepsakes"];
   // A tab pattern: one Tab stop for the row, arrows (and Home/End) move between tabs.

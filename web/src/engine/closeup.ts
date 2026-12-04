@@ -77,12 +77,15 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
       if (f.notesKeys?.length) {
         // The notes give way first when the column runs out of height (large text on a
         // phone): they scroll inside their panel instead of riding up over the ✕.
-        kids.push(el("div", { class: "panel cc-notes", style: "padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0;overflow-y:auto" }, [
+        // The list scrolls, not the panel: the panel's gold corners sit 3px outside it
+        // and would give a scrolling panel a sideways scrollbar.
+        kids.push(el("div", { class: "panel cc-notes", style: "padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0" }, [
           el("span", { class: "lbl" }, t("cc.noticed")),
-          ...f.notesKeys.map((k) => el("div", { style: "display:flex;gap:10px;font-size:calc(15px * var(--ui-scale));line-height:1.45;color:var(--cream-2)" }, [
-            el("span", { "aria-hidden": "true", style: "flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:var(--gold)" }),
-            el("span", {}, t(k)),
-          ])),
+          el("div", { class: "cc-notes-list scroll-y", style: "display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0" },
+            f.notesKeys.map((k) => el("div", { style: "display:flex;gap:10px;font-size:calc(15px * var(--ui-scale));line-height:1.45;color:var(--cream-2)" }, [
+              el("span", { "aria-hidden": "true", style: "flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:var(--gold)" }),
+              el("span", {}, t(k)),
+            ]))),
         ]));
       }
       if (f.sayKey) {
@@ -182,10 +185,10 @@ function drawPaper(p: CloseupPaper): HTMLElement {
   const stone = p.style === "stone";
   const letter = p.style === "letter";
   const box = el("article", {
-    class: "cc-paper" + (stone ? " stone" : letter ? " letter" : ""),
+    class: "cc-paper" + (stone ? " stone" : (letter ? " letter" : "") + " scroll-y on-paper"),
     style: stone
       ? "width:290px;min-height:360px;box-sizing:border-box;padding:34px 20px;border-radius:140px 140px 6px 6px;background:radial-gradient(ellipse at 30% 20%,#b3b0a4,#827e74 70%,#5e5b54);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#15130f"
-      : `width:${letter ? 470 : 500}px;max-height:470px;overflow:auto;box-sizing:border-box;padding:28px 32px;` +
+      : `width:${letter ? 470 : 500}px;max-height:470px;box-sizing:border-box;padding:28px 32px;` +
         (letter
           ? "background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 34px,rgba(60,90,140,.2) 34px 35px),linear-gradient(180deg,#f2ead7,#e3d6ba);background-position:0 30px,0 0;font-family:var(--hand);color:#2b211a;transform:rotate(-.6deg)"
           : "background:linear-gradient(180deg,#efe3c6,#ddcba4);font-family:var(--serif);color:#2a1d10") +

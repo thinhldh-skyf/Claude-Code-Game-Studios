@@ -2070,19 +2070,39 @@
         ],
         "else": [
          {
-          "op": "setFlag",
-          "flag": "workshop_salted",
-          "value": true
-         },
-         {
-          "op": "sound",
-          "sound": "salt"
-         },
-         {
-          "op": "dialogue",
-          "lines": [
+          "op": "if",
+          "cond": {
+           "flag": "workshop_visits",
+           "gte": 2
+          },
+          "then": [
            {
-            "text": "c1.workshop.salted"
+            "op": "setFlag",
+            "flag": "workshop_salted",
+            "value": true
+           },
+           {
+            "op": "sound",
+            "sound": "salt"
+           },
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.workshop.salted"
+             }
+            ]
+           }
+          ],
+          "else": [
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.workshop.red.early",
+              "speaker": "sp.minh"
+             }
+            ]
            }
           ]
          }
@@ -6319,32 +6339,7 @@
      ],
      "sayKey": "c1.cc.red.first"
     }
-   ],
-   "action": {
-    "labelKey": "c1.cc.red.salt",
-    "requires": {
-     "has": "salt"
-    },
-    "actions": [
-     {
-      "op": "setFlag",
-      "flag": "workshop_salted",
-      "value": true
-     },
-     {
-      "op": "sound",
-      "sound": "salt"
-     },
-     {
-      "op": "dialogue",
-      "lines": [
-       {
-        "text": "c1.workshop.salted"
-       }
-      ]
-     }
-    ]
-   }
+   ]
   },
   "red_2": {
    "kind": "look",

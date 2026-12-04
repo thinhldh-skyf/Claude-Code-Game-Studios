@@ -460,7 +460,13 @@ input[type="range"] { accent-color: var(--gold); }
 .pz-body.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 46px), transparent); mask-image: linear-gradient(#000 calc(100% - 46px), transparent); }
 #stage.small .view .opt { min-height: min(calc(40px / var(--fit)), 76px) !important; }
 #stage.small .pz-input { height: min(calc(44px / var(--fit)), 80px) !important; }
-#stage.small .srch { width: 74%; margin: 0 auto; }
+/* The search picture fits the panel: the panel takes its full height, the body is a
+   size container, and the picture is as wide as both its width and its height allow. */
+.panel.pz-search { height: 684px; }
+.pz-body.srch-fit { container-type: size; display: flex; align-items: flex-start; justify-content: center; }
+.srch-fit .srch { flex: none; width: min(100cqw, 100cqh * 16 / 9); }
 .chhdr .st:focus:not(:focus-visible) { outline: none; }
-.cc-notes { scrollbar-width: thin; scrollbar-color: rgba(214,178,104,.45) transparent; }
+/* A list that scrolls up and down only, with a thin gold bar instead of the browser's white one. */
+.scroll-y { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(214,178,104,.45) transparent; }
+.scroll-y.on-paper { scrollbar-color: rgba(60,40,20,.4) transparent; }
 .cc-notes > .lbl { flex: none; }

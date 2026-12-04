@@ -97,7 +97,8 @@ export function showDocument(host: HTMLElement, doc: DocumentDef): Promise<void>
     const finish = dismissable(layer, resolve, ["Escape", "Enter"]);
     const card = el("article", {
       tabindex: "0", // scrolls with the arrow keys when the letter is long
-      style: `width:640px;max-height:560px;overflow:auto;padding:44px 52px;box-shadow:0 40px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:10px;${paper}`,
+      class: "scroll-y on-paper",
+      style: `width:640px;max-height:560px;padding:44px 52px;box-shadow:0 40px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:10px;${paper}`,
     }, [
       doc.titleKey ? el("h2", { style: `margin:0 0 8px;font:700 calc(${fs + 7}px * var(--ui-scale)) var(--serif);` }, t(doc.titleKey)) : null,
       ...doc.bodyKeys.map((k) => el("p", {

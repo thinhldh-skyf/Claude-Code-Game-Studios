@@ -100,6 +100,11 @@ export function search(host: HTMLElement, def: SearchPuzzle, deps: PuzzleDeps): 
         } }) as HTMLButtonElement;
       box.append(b);
     });
+    // The picture keeps 16:9 and fits the room left in the panel, so the body never
+    // scrolls and the lower edge of the dark (where spots sit) is never cut off.
+    s.panel.classList.add("pz-search");
+    s.body.classList.add("srch-fit");
+    s.body.style.overflow = "hidden"; // the inline overflow:auto would beat the stylesheet
     s.body.append(box);
     s.footer.insertBefore(count, s.footer.firstChild);
     s.footer.append(el("button", { class: "btn", type: "button", onclick: () => {
