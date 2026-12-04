@@ -6,10 +6,15 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+
+	"github.com/lib/pq"
 )
 
 // ErrNotFound: no such row.
 var ErrNotFound = errors.New("store: not found")
+
+// ErrExists: a row with that unique name is already there.
+var ErrExists = errors.New("store: already exists")
 
 // Admin is an admin account. PasswordHash is bcrypt and never leaves the server.
 type Admin struct {
@@ -56,6 +61,10 @@ func (s *Store) CreateAdmin(ctx context.Context, username, hash, role string) (i
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO admins (username, password_hash, role) VALUES ($1, $2, $3) RETURNING id`,
 		username, hash, role).Scan(&id)
+	var pe *pq.Error
+	if errors.As(err, &pe) && pe.Code == "23505" {
+		return 0, ErrExists
+	}
 	return id, err
 }
 
@@ -147,4 +156,41 @@ func (s *Store) AuditLog(ctx context.Context, limit int, beforeID int64) ([]Audi
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+// ListAdmins returns every admin account, oldest first.
+func (s *Store) ListAdmins(ctx context.Context) ([]Admin, error) {
+	if s.DB == nil {
+		return nil, ErrUnavailable
+	}
+	rows, err := s.DB.QueryContext(ctx, `SELECT `+adminCols+` FROM admins ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Admin{}
+	for rows.Next() {
+		a, err := scanAdmin(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+// UpdateAdmin changes an account's role and/or disabled flag (nil = leave as is).
+func (s *Store) UpdateAdmin(ctx context.Context, id int64, role *string, disabled *bool) error {
+	if s.DB == nil {
+		return ErrUnavailable
+	}
+	res, err := s.DB.ExecContext(ctx, `
+		UPDATE admins SET role = coalesce($2, role), disabled = coalesce($3, disabled) WHERE id = $1`, id, role, disabled)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

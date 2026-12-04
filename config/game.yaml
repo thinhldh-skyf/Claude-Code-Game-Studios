@@ -412,12 +412,106 @@ groups:
         scope: server
         description: Work factor for stored password hashes. Higher is slower to crack and to sign in; applies to passwords set from now on.
 
+  - id: dashboard
+    label: Admin dashboard
+    settings:
+      - key: defaultRangeDays
+        type: int
+        default: 7
+        min: 1
+        max: 366
+        unit: days
+        scope: server
+        description: The time range the charts and tables show when the admin picks none.
+      - key: maxRangeDays
+        type: int
+        default: 366
+        min: 1
+        max: 3660
+        unit: days
+        scope: server
+        description: Longest time range one query may cover; keeps a report from scanning years of events.
+      - key: maxSeriesPoints
+        type: int
+        default: 1000
+        min: 24
+        max: 10000
+        unit: points
+        scope: server
+        description: Most buckets one chart may ask for (an hourly chart of a year is refused).
+      - key: pageSize
+        type: int
+        default: 50
+        min: 5
+        max: 1000
+        unit: rows
+        scope: server
+        description: Rows per page in the players, sessions and saves tables when the admin asks for no size.
+      - key: maxPageSize
+        type: int
+        default: 200
+        min: 5
+        max: 1000
+        unit: rows
+        scope: server
+        description: Most rows one page may ask for.
+      - key: sessionEventsMax
+        type: int
+        default: 2000
+        min: 100
+        max: 20000
+        unit: events
+        scope: server
+        description: Most events shown for one play session.
+      - key: liveWindowSec
+        type: int
+        default: 90
+        min: 10
+        max: 3600
+        unit: seconds
+        scope: server
+        description: A session counts as playing now if it was heard from within this long (the game sends a heartbeat every telemetry.heartbeatMs).
+      - key: liveTickMs
+        type: int
+        default: 5000
+        min: 1000
+        max: 60000
+        unit: ms
+        scope: server
+        description: How often the realtime page is sent new numbers, events and log lines.
+      - key: liveMaxClients
+        type: int
+        default: 20
+        min: 1
+        max: 500
+        unit: connections
+        scope: server
+        description: Most realtime pages open at once, across all admins.
+      - key: liveEventsPerTick
+        type: int
+        default: 100
+        min: 10
+        max: 1000
+        unit: events
+        scope: server
+        description: Most new events sent to a realtime page per tick.
+      - key: logBufferLines
+        type: int
+        default: 2000
+        min: 100
+        max: 100000
+        unit: lines
+        scope: server
+        description: Server log lines kept in memory for the Logs page. Read when the server starts.
+
 # Rules between settings, checked on the defaults at boot and on every override.
 # Form: "<group.key> <= <group.key>" or with "<".
 rules:
   - hints.incenseStart <= hints.cap
   - ui.tipMinMs <= ui.tipMs
   - settingsScreen.textScaleMin < settingsScreen.textScaleMax
+  - dashboard.defaultRangeDays <= dashboard.maxRangeDays
+  - dashboard.pageSize <= dashboard.maxPageSize
   - settingsScreen.textScaleMin <= playerDefaults.textScale
   - playerDefaults.textScale <= settingsScreen.textScaleMax
   - telemetry.phoneMaxPx <= telemetry.tabletMaxPx

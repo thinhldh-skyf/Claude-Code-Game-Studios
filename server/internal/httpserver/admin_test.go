@@ -35,7 +35,12 @@ func newAdminRig(t *testing.T, overrides map[string]json.RawMessage) *adminRig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	live := gameconfig.NewLive(schema, func(context.Context) (map[string]json.RawMessage, error) { return overrides, nil })
+	// Fixed overrides when given; otherwise the database's, as the real server reads them.
+	src := st.ConfigOverrides
+	if overrides != nil {
+		src = func(context.Context) (map[string]json.RawMessage, error) { return overrides, nil }
+	}
+	live := gameconfig.NewLive(schema, src)
 	live.Refresh(context.Background())
 	if err := BootstrapAdmin(context.Background(), st, "thinh", adminPW, 12, 10); err != nil {
 		t.Fatal(err)

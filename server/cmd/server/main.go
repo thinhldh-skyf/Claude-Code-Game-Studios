@@ -11,16 +11,21 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata" // the admin's charts take any IANA time zone, even on a bare image
 
 	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/httpserver"
+	"github.com/hinhnhan/server/internal/logring"
 	"github.com/hinhnhan/server/internal/store"
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
+	// Every log line also goes to an in-memory ring the admin's Logs page reads. Its
+	// size is dashboard.logBufferLines, set once the overrides are read below.
+	ring := logring.New(1000)
+	slog.SetDefault(slog.New(ring.Handler(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))))
 
 	cfg := config.Load()
 	ctx, cancelRun := context.WithCancel(context.Background())
@@ -40,6 +45,7 @@ func main() {
 	live.Refresh(ctx)
 	go live.Run(ctx, cfg.ConfigRefresh)
 	v := live.Current()
+	ring.Resize(v.Int("dashboard.logBufferLines"))
 	if err := httpserver.BootstrapAdmin(ctx, st, cfg.AdminUser, cfg.AdminPassword, v.Int("admin.passwordMinLength"), v.Int("admin.bcryptCost")); err != nil {
 		slog.Error("cannot create the first admin", "err", err)
 		os.Exit(1)
@@ -65,7 +71,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpserver.New(cfg, st, ca, live).Handler(),
+		Handler:           httpserver.New(cfg, st, ca, live).WithLogs(ring).Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

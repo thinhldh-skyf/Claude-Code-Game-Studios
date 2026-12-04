@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,6 +17,7 @@ import (
 	"github.com/hinhnhan/server/internal/cache"
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
+	"github.com/hinhnhan/server/internal/logring"
 	"github.com/hinhnhan/server/internal/store"
 	"github.com/hinhnhan/server/internal/telemetry"
 )
@@ -28,7 +30,11 @@ type Server struct {
 	limit *telemetry.Limiter
 	// lockout counts wrong admin passwords per account and per address.
 	lockout *adminauth.Lockout
-	mux     *http.ServeMux
+	// logs keeps recent log lines for the admin (nil: none kept).
+	logs *logring.Ring
+	// liveClients counts the open admin realtime streams.
+	liveClients atomic.Int64
+	mux         *http.ServeMux
 }
 
 func New(cfg config.Config, st *store.Store, ca *cache.Cache, live *gameconfig.Live) *Server {
@@ -69,11 +75,43 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/endings", s.withPlayer(s.handleListEndings))
 	s.mux.HandleFunc("POST /api/endings/{ending}", s.withPlayer(s.handleUnlockEnding))
 
-	// Admin (sign-in; the admin pages' data comes in later steps).
+	// Admin. A viewer reads everything but the audit log and the accounts; changes
+	// need the admin role and are written to the audit log.
+	view := func(h adminHandler) http.HandlerFunc { return s.withAdmin(adminauth.RoleViewer, h) }
+	edit := func(h adminHandler) http.HandlerFunc { return s.withAdmin(adminauth.RoleAdmin, h) }
 	s.mux.HandleFunc("POST /api/admin/login", s.handleAdminLogin)
-	s.mux.HandleFunc("POST /api/admin/logout", s.withAdmin(adminauth.RoleViewer, s.handleAdminLogout))
-	s.mux.HandleFunc("GET /api/admin/me", s.withAdmin(adminauth.RoleViewer, s.handleAdminMe))
-	s.mux.HandleFunc("POST /api/admin/password", s.withAdmin(adminauth.RoleViewer, s.handleAdminPassword))
+	s.mux.HandleFunc("POST /api/admin/logout", view(s.handleAdminLogout))
+	s.mux.HandleFunc("GET /api/admin/me", view(s.handleAdminMe))
+	s.mux.HandleFunc("POST /api/admin/password", view(s.handleAdminPassword))
+
+	s.mux.HandleFunc("GET /api/admin/overview", view(s.handleAdminOverview))
+	s.mux.HandleFunc("GET /api/admin/series", view(s.handleAdminSeries))
+	s.mux.HandleFunc("GET /api/admin/funnel", view(s.handleAdminFunnel))
+	s.mux.HandleFunc("GET /api/admin/funnel/{chapter}", view(s.handleAdminScenes))
+	s.mux.HandleFunc("GET /api/admin/puzzles", view(s.handleAdminPuzzles))
+	s.mux.HandleFunc("GET /api/admin/errors", view(s.handleAdminErrors))
+
+	s.mux.HandleFunc("GET /api/admin/players", view(s.handleAdminPlayers))
+	s.mux.HandleFunc("GET /api/admin/players/{id}", view(s.handleAdminPlayer))
+	s.mux.HandleFunc("GET /api/admin/players/{id}/saves/{slot}", view(s.handleAdminSave))
+	s.mux.HandleFunc("DELETE /api/admin/players/{id}/saves/{slot}", edit(s.handleAdminDeleteSave))
+	s.mux.HandleFunc("POST /api/admin/players/{id}/chapters/{chapter}", edit(s.handleAdminUnlockChapter))
+	s.mux.HandleFunc("POST /api/admin/players/{id}/reset", edit(s.handleAdminResetProgress))
+	s.mux.HandleFunc("GET /api/admin/sessions", view(s.handleAdminSessions))
+	s.mux.HandleFunc("GET /api/admin/sessions/{id}/events", view(s.handleAdminSessionEvents))
+	s.mux.HandleFunc("GET /api/admin/saves", view(s.handleAdminSaves))
+
+	s.mux.HandleFunc("GET /api/admin/config", view(s.handleAdminConfig))
+	s.mux.HandleFunc("PUT /api/admin/config/{key}", edit(s.handleAdminConfigSet))
+	s.mux.HandleFunc("DELETE /api/admin/config/{key}", edit(s.handleAdminConfigReset))
+
+	s.mux.HandleFunc("GET /api/admin/logs", view(s.handleAdminLogs))
+	s.mux.HandleFunc("GET /api/admin/live", view(s.handleAdminLive))
+
+	s.mux.HandleFunc("GET /api/admin/audit", edit(s.handleAdminAudit))
+	s.mux.HandleFunc("GET /api/admin/admins", edit(s.handleAdminAdmins))
+	s.mux.HandleFunc("POST /api/admin/admins", edit(s.handleAdminCreateAdmin))
+	s.mux.HandleFunc("PATCH /api/admin/admins/{id}", edit(s.handleAdminUpdateAdmin))
 
 	// Landing page + game SPA + built assets.
 	s.mux.Handle("/", gzipStatic(http.HandlerFunc(s.serveWeb)))
@@ -167,7 +205,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-			w.Header().Set("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
 			w.Header().Set("Vary", "Origin")
 		}
 		if r.Method == http.MethodOptions {
@@ -207,6 +245,10 @@ type statusWriter struct {
 }
 
 func (w *statusWriter) WriteHeader(c int) { w.status = c; w.ResponseWriter.WriteHeader(c) }
+
+// Unwrap lets http.ResponseController reach the real writer (Flush, for the admin's
+// realtime stream).
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 func noCacheIfDev(cfg config.Config, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
