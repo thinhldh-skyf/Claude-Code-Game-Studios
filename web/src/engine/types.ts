@@ -33,6 +33,7 @@ export interface Tuning {
     wheelsTypeaheadMs: number; wheelsNameUpTo: number; preloadDelayMs: number;
   };
   audio: { ambientFactor: number };
+  telemetry: { enabled: boolean; flushMs: number; heartbeatMs: number; maxBatch: number; maxErrorsPerSession: number };
   settingsScreen: { textScaleMin: number; textScaleMax: number; textScaleStep: number };
   playerDefaults: {
     textScale: number; reduceMotion: boolean; reduceScare: boolean; highContrast: boolean;

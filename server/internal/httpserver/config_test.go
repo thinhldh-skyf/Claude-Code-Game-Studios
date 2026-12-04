@@ -10,6 +10,7 @@ import (
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/store"
+	"github.com/hinhnhan/server/internal/telemetry"
 )
 
 // testServer runs on the shipped config/game.yaml with the database down, as the
@@ -22,7 +23,7 @@ func testServer(t *testing.T, overrides map[string]json.RawMessage) *Server {
 	}
 	live := gameconfig.NewLive(schema, func(context.Context) (map[string]json.RawMessage, error) { return overrides, nil })
 	live.Refresh(context.Background())
-	return &Server{cfg: config.Config{}, store: &store.Store{}, live: live, mux: http.NewServeMux()}
+	return &Server{cfg: config.Config{}, store: &store.Store{}, live: live, limit: telemetry.NewLimiter(), mux: http.NewServeMux()}
 }
 
 func TestConfigEndpointSendsClientSettingsWithOverrides(t *testing.T) {

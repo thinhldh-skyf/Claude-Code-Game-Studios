@@ -23,6 +23,7 @@ import { showCloseup } from "./closeup";
 import { timerStep } from "./timers";
 import { resolveScene } from "./saves";
 import { hintFor } from "./hints";
+import { Telemetry, uuid4, type EventType, type TelemetryEvent } from "./telemetry";
 
 /** How long the black takes to lift after a fade / slow-fade goto. */
 const CURTAIN_MS: Record<Transition, number> = { cut: 0, fade: 700, slow: 1600 };
@@ -61,6 +62,8 @@ export class Game implements Runtime {
   saves!: SaveManager; // made at boot, with the configured slot count
   /** The tunable settings: config/game.yaml + admin overrides, from /api/config. */
   tuning!: Tuning;
+  /** Play data for the admin, and the play clock behind the save's playtimeMs. */
+  tel!: Telemetry;
   unlocks = new Unlocks();
 
   // Views (menus/overlays) stacked over the root. viewOpeners runs parallel to
@@ -106,6 +109,7 @@ export class Game implements Runtime {
     this.state.incenseCap = this.tuning.hints.cap;
     this.state.incenseStart = this.tuning.hints.incenseStart;
     this.saves = new SaveManager(this.tuning.saves.slots);
+    this.startTelemetry();
     // The session cookie first: settings, saves and progress are per player, and
     // asked for before it exists they come back 401 on a first visit. The string
     // tables don't need it, so they load alongside; the per-player requests then go
@@ -123,6 +127,7 @@ export class Game implements Runtime {
     window.setInterval(() => this.pityTick(), this.tuning.hints.pityCheckMs);
     window.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Enter" || e.key === " ") this.keyboard = true; }, true);
     window.addEventListener("pointerdown", () => { this.keyboard = false; }, true);
+    this.track("session_start");
     // Esc closes the menu on top (journal, hint, settings, save; pause resumes).
     window.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -231,12 +236,14 @@ export class Game implements Runtime {
     this.abortFlow();
     this.clearTimers();
     this.paused = false; this.currentScene = undefined; this.audio.stopAll(); this.atmo.set(undefined);
+    this.clockSample();
     this.setRoot(() => screens.mainMenu(this));
   }
   showChapters(): void {
     this.abortFlow();
     this.clearTimers();
     this.paused = false; this.currentScene = undefined; this.audio.stopAll(); this.atmo.set(undefined);
+    this.clockSample();
     this.setRoot(() => screens.chapters(this));
   }
   showCollection(): void { this.setRoot(() => screens.collection(this)); }
@@ -256,11 +263,12 @@ export class Game implements Runtime {
   }
   showPause(): void {
     this.paused = true;
+    this.clockSample();
     this.openOverlay(() => screens.pause(this));
     const top = this.viewStack[this.viewStack.length - 1];
     if (top) top.dataset.pause = "1";
   }
-  resume(): void { this.paused = false; this.popView(); }
+  resume(): void { this.paused = false; this.clockSample(); this.popView(); }
 
   // ---- chapters / new game / continue ----
   chapters(): ChapterInfo[] { return [...this.config.chapters].sort((a, b) => a.order - b.order); }
@@ -281,6 +289,7 @@ export class Game implements Runtime {
     this.state.reset();
     this.state.chapter = id;
     this.state.incense = this.tuning.hints.incenseStart;
+    this.track("chapter_start", { chapter: id, scene: undefined });
     this.resetView();
     await this.enterScene(ch.startScene);
   }
@@ -310,11 +319,43 @@ export class Game implements Runtime {
     else await this.newGame();
   }
 
+  // ---- play data ----
+  private startTelemetry(): void {
+    const tm = this.tuning.telemetry;
+    this.tel = new Telemetry({
+      post: (body) => api.events(body),
+      beacon: (body) => navigator.sendBeacon?.("/api/events", new Blob([body], { type: "application/json" })) ?? false,
+      now: () => Date.now(),
+      sessionId: uuid4(crypto.getRandomValues(new Uint8Array(16))),
+      meta: () => ({ locale: i18n.current, viewportW: window.innerWidth, viewportH: window.innerHeight, version: this.config.version }),
+      tuning: this.tuning,
+    });
+    window.setInterval(() => void this.tel.flush(), tm.flushMs);
+    window.setInterval(() => { this.clockSample(); if (this.playing()) this.track("heartbeat"); }, tm.heartbeatMs);
+    document.addEventListener("visibilitychange", () => {
+      this.clockSample();
+      if (document.visibilityState === "hidden") void this.tel.flush();
+    });
+    window.addEventListener("pagehide", () => { this.clockSample(); this.tel.end(); });
+    window.addEventListener("error", (e) => this.tel.error(String(e.message), `${e.filename?.split("/").pop() ?? ""}:${e.lineno ?? 0}`, this.where()));
+    window.addEventListener("unhandledrejection", (e) => this.tel.error(String((e.reason as Error)?.message ?? e.reason), "promise", this.where()));
+    api.onFailure((method, path, status) => this.tel.error(`${method} ${path.replace(/\/\d+$/, "/:n")} → ${status || "network"}`, "api", this.where()));
+  }
+  /** Playing = in a scene, not paused, tab in view: the time that counts as play. */
+  private playing(): boolean { return !!this.currentScene && !this.paused && document.visibilityState === "visible"; }
+  /** Bank the play time since the last sample into the save, then note what comes next. */
+  private clockSample(): void { if (this.tel) this.state.playtimeMs += this.tel.clock.sample(Date.now(), this.playing()); }
+  private where(): Pick<TelemetryEvent, "chapter" | "scene"> {
+    return { chapter: this.state.chapter || undefined, scene: this.state.scene || undefined };
+  }
+  track(type: EventType, f: Omit<TelemetryEvent, "type" | "at"> = {}): void { this.tel?.track(type, { ...this.where(), ...f }); }
+
   // ---- saves ----
   private async refreshSaves(): Promise<void> { this.saveSummaries = await this.saves.list(); }
   async saveToSlot(slot: number): Promise<void> {
     const ch = content.chapterInfo(this.state.chapter);
     const label = `${ch ? t(ch.titleKey) : ""}${this.currentScene?.titleKey ? " · " + t(this.currentScene.titleKey) : ""}`;
+    this.clockSample();
     // Mid-chain, the last consistent state; between chains, the state as it is.
     const snap = this.running > 0 && this.stable ? this.stable : this.state.toSave();
     await this.saves.write(slot, snap, label);
@@ -322,6 +363,7 @@ export class Game implements Runtime {
     if (slot !== 0) this.popView(); // close save screen
   }
   async loadSlot(slot: number): Promise<void> {
+    this.clockSample();
     const r = await this.saves.read(slot);
     if (!r) return;
     if ("error" in r) { this.toast(t(r.error === "newer" ? "error.saveNewer" : "error.saveBroken")); return; }
@@ -400,6 +442,8 @@ export class Game implements Runtime {
       this.atmo.set(scene.ambientFx);
       this.resetView(); // a new scene starts clean: no pause menu or stale layers on top
       this.paused = false;
+      this.clockSample();
+      this.track("scene_enter", restoring ? { data: { restored: true } } : {});
       this.setRoot(() => this.renderCurrentScene());
       this.curtain(transition);
       const a = document.activeElement;
@@ -560,6 +604,8 @@ export class Game implements Runtime {
   goto(scene: string, transition?: Transition): void {
     this.gen++; // supersede any in-flight action chain re-render
     this.state.held = null;
+    // An ending's Continue leaving the chapter: the chapter is finished.
+    if (scene.startsWith("@") && this.currentScene?.continueScene === scene) this.track("chapter_end");
     if (scene === "@menu") { this.showMainMenu(); return; }
     if (scene === "@chapters") { this.showChapters(); return; }
     if (scene === "@next") { void this.nextChapter(); return; }
@@ -610,7 +656,7 @@ export class Game implements Runtime {
       sound: (s) => this.sound(s),
       asset: (r) => content.asset(r),
       // Wrong-attempt consequences (lamp flicker, a flag) run alongside the open puzzle.
-      onWrong: () => { this.tip("hint"); if (def.onWrong) void runActions(def.onWrong, this); },
+      onWrong: () => { this.track("puzzle_wrong", { puzzle: def.id }); this.tip("hint"); if (def.onWrong) void runActions(def.onWrong, this); },
       // The hint tip can't show over a puzzle, so the first wrong answer of the game
       // says it in the puzzle's own feedback line instead.
       wrongNote: () => {
@@ -628,9 +674,11 @@ export class Game implements Runtime {
     const def = this.currentScene?.puzzles?.[id] ?? this.chapterData?.puzzles?.[id];
     if (!def) { this.toast(t("error.missingPuzzle", { id })); return false; }
     this.currentPuzzleId = id;
+    this.track("puzzle_open", { puzzle: id });
     const solved = await this.puzzle(def);
     if (solved) {
       const first = !this.state.solved.has(id);
+      this.track("puzzle_solve", { puzzle: id, data: { first } });
       this.state.solved.add(id);
       // Each puzzle solved for the first time earns incense back, up to the cap.
       const h = this.tuning.hints;
@@ -641,6 +689,7 @@ export class Game implements Runtime {
       await runActions(def.onSolve, this);
       if (first) this.autosave();
     } else {
+      this.track("puzzle_close", { puzzle: id });
       if (def.kind !== "almanac") this.tip("hint");
       await runActions(def.onFail, this);
     }
@@ -814,11 +863,13 @@ export class Game implements Runtime {
     const levels = this.hintLevels(puzzleId);
     const shown = this.hintShown(puzzleId);
     if (shown >= levels.length) return false;
-    if (!this.hintFree(puzzleId)) {
+    const free = this.hintFree(puzzleId);
+    if (!free) {
       if (this.state.incense <= 0) return false;
       this.state.incense--;
     }
     this.state.setFlag(`hintlv:${puzzleId}`, shown + 1);
+    this.track("hint", { puzzle: puzzleId, data: { level: shown + 1, free } });
     // The HUD under the overlay still shows the old count; update it in place.
     this.ui.querySelectorAll<HTMLElement>(".hintpill").forEach((b) => paintIncense(b, this.state.incense, this.tuning.hints.cap));
     return true;

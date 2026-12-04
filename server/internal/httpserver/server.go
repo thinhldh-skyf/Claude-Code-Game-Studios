@@ -16,6 +16,7 @@ import (
 	"github.com/hinhnhan/server/internal/config"
 	"github.com/hinhnhan/server/internal/gameconfig"
 	"github.com/hinhnhan/server/internal/store"
+	"github.com/hinhnhan/server/internal/telemetry"
 )
 
 type Server struct {
@@ -23,11 +24,12 @@ type Server struct {
 	store *store.Store
 	cache *cache.Cache
 	live  *gameconfig.Live // tunable game settings: config/game.yaml + admin overrides
+	limit *telemetry.Limiter
 	mux   *http.ServeMux
 }
 
 func New(cfg config.Config, st *store.Store, ca *cache.Cache, live *gameconfig.Live) *Server {
-	s := &Server{cfg: cfg, store: st, cache: ca, live: live, mux: http.NewServeMux()}
+	s := &Server{cfg: cfg, store: st, cache: ca, live: live, limit: telemetry.NewLimiter(), mux: http.NewServeMux()}
 	s.routes()
 	return s
 }
@@ -45,6 +47,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
 	s.mux.HandleFunc("POST /api/session", s.handleSession)
 	s.mux.HandleFunc("GET /api/config", s.handleConfig)
+	s.mux.HandleFunc("POST /api/events", s.withPlayer(s.handleEvents))
 
 	s.mux.HandleFunc("GET /api/settings", s.withPlayer(s.handleGetSettings))
 	s.mux.HandleFunc("PUT /api/settings", s.withPlayer(s.handlePutSettings))

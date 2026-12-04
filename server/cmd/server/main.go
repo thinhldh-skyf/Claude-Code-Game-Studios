@@ -42,6 +42,22 @@ func main() {
 	ca := cache.New(ctx, cfg.RedisAddr, cfg.RedisPass, cfg.RedisDB)
 	defer ca.Close()
 
+	// Play data older than telemetry.retentionDays is deleted every purgeEveryHours.
+	go func() {
+		for {
+			v := live.Current()
+			days := v.Int("telemetry.retentionDays")
+			if ev, ss, err := st.PurgeTelemetry(ctx, time.Now().AddDate(0, 0, -days)); err == nil && ev+ss > 0 {
+				slog.Info("telemetry purged", "events", ev, "sessions", ss, "olderThanDays", days)
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Duration(v.Int("telemetry.purgeEveryHours")) * time.Hour):
+			}
+		}
+	}()
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpserver.New(cfg, st, ca, live).Handler(),

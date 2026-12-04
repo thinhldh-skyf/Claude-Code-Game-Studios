@@ -48,6 +48,21 @@ jobs:
     defaults:
       run:
         working-directory: server
+    # A throw-away Postgres for the store tests (server/internal/store/store_test.go);
+    # each test makes and drops its own schema. Without HN_TEST_DATABASE_URL they skip.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hn
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: hn_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hn -d hn_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      HN_TEST_DATABASE_URL: postgres://hn:ci-only-not-a-secret@localhost:5432/hn_test?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

@@ -280,6 +280,95 @@ groups:
         scope: client
         description: Autosave to slot 0.
 
+  - id: telemetry
+    label: Play data (sessions and events)
+    settings:
+      - key: enabled
+        type: bool
+        default: true
+        scope: both
+        description: Record play sessions and events. Off, the game sends nothing and the API ignores what arrives.
+      - key: flushMs
+        type: int
+        default: 10000
+        min: 1000
+        max: 120000
+        unit: ms
+        scope: client
+        description: How often the game sends the events it has gathered (also when the batch is full and when the page closes).
+      - key: heartbeatMs
+        type: int
+        default: 30000
+        min: 5000
+        max: 300000
+        unit: ms
+        scope: client
+        description: How often a playing session says it is still alive, with its play time so far.
+      - key: maxBatch
+        type: int
+        default: 50
+        min: 1
+        max: 500
+        unit: events
+        scope: both
+        description: Most events in one send. The game sends early when it has this many; the API refuses larger sends.
+      - key: maxErrorsPerSession
+        type: int
+        default: 20
+        min: 0
+        max: 500
+        unit: errors
+        scope: client
+        description: Most errors one session reports (repeats of the same message count once).
+      - key: maxDataBytes
+        type: int
+        default: 2048
+        min: 128
+        max: 65536
+        unit: bytes
+        scope: server
+        description: Largest extra data one event may carry; larger data is dropped, the event kept.
+      - key: maxEventsPerMinute
+        type: int
+        default: 600
+        min: 10
+        max: 10000
+        unit: events
+        scope: server
+        description: Events one player may send per minute; the rest of that minute is refused (HTTP 429).
+      - key: retentionDays
+        type: int
+        default: 180
+        min: 1
+        max: 3650
+        unit: days
+        scope: server
+        description: Events and sessions not seen for longer than this are deleted.
+      - key: purgeEveryHours
+        type: int
+        default: 6
+        min: 1
+        max: 168
+        unit: hours
+        scope: server
+        description: How often old play data is deleted.
+      - key: phoneMaxPx
+        type: int
+        default: 600
+        min: 300
+        max: 1200
+        unit: px
+        scope: server
+        description: A session whose screen's shorter side is under this counts as a phone.
+      - key: tabletMaxPx
+        type: int
+        default: 900
+        min: 300
+        max: 2000
+        unit: px
+        scope: server
+        description: Under this (and not a phone) counts as a tablet; larger is desktop.
+
 # Rules between settings, checked on the defaults at boot and on every override.
 # Form: "<group.key> <= <group.key>" or with "<".
 rules:
@@ -288,3 +377,5 @@ rules:
   - settingsScreen.textScaleMin < settingsScreen.textScaleMax
   - settingsScreen.textScaleMin <= playerDefaults.textScale
   - playerDefaults.textScale <= settingsScreen.textScaleMax
+  - telemetry.phoneMaxPx <= telemetry.tabletMaxPx
+  - telemetry.flushMs <= telemetry.heartbeatMs

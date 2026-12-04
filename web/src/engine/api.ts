@@ -10,6 +10,9 @@ export interface SaveMeta {
   updatedAt: string;
 }
 
+/** Told of each failed call (not 401: a first visit before its session exists). */
+let onFailure: ((method: string, path: string, status: number) => void) | undefined;
+
 async function req<T>(method: string, path: string, body?: unknown): Promise<T | null> {
   try {
     const res = await fetch(path, {
@@ -18,16 +21,28 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T |
       headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-    if (!res.ok) return null;
+    if (!res.ok) { if (res.status !== 401) onFailure?.(method, path, res.status); return null; }
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) return null;
     return (await res.json()) as T;
   } catch {
+    onFailure?.(method, path, 0);
     return null;
   }
 }
 
 export const api = {
+  /** Report failed calls (the game sends them as play-data errors). */
+  onFailure(fn: (method: string, path: string, status: number) => void): void { onFailure = fn; },
+  /** One batch of play data (telemetry.ts); true if the server stored it or ignores it. */
+  async events(body: string): Promise<boolean> {
+    try {
+      const res = await fetch("/api/events", { method: "POST", credentials: "include", keepalive: true, headers: { "Content-Type": "application/json" }, body });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
   async session(locale: Locale): Promise<{ playerId: string; persisted?: boolean } | null> {
     return req("POST", "/api/session", { locale });
   },

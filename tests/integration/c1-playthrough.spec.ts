@@ -494,3 +494,47 @@ test("chapter select keeps a locked chapter's subtitle hidden", async ({ page })
   for (const c of locked) await expect(page.getByText(t(c.subtitleKey), { exact: true })).toHaveCount(0);
   await page.screenshot({ path: "test-results/evidence/chapter-select-locked.png" });
 });
+
+test("the game reports its play to the server: chapter, scenes, puzzles, hints and play time", async ({ page }) => {
+  // Play data goes to POST /api/events in batches (web/src/engine/telemetry.ts).
+  type Batch = { sessionId: string; meta: { locale: string; viewportW: number; activeMs: number }; events: { type: string; chapter?: string; scene?: string; puzzle?: string; data?: Record<string, unknown> }[] };
+  const sent: Batch[] = [];
+  await page.route("**/api/events", async (r) => { sent.push(JSON.parse(r.request().postData() ?? "{}")); await r.fulfill({ status: 204 }); });
+  await page.goto("/play");
+  await page.getByRole("button", { exact: true, name: t("splash.enter") }).click();
+  await page.getByRole("button", { exact: true, name: t("menu.new") }).click();
+  await expect.poll(() => scene(page)).toBeTruthy();
+  type G = { __hn: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  await page.evaluate(async () => {
+    const g = (window as unknown as G).__hn;
+    void g.enterScene("altar", true); // as if loaded from a save: no arrival lines
+    await new Promise((r) => setTimeout(r, 300));
+    document.querySelectorAll("#ui-layer > .dlg-layer, #ui-layer > .tip").forEach((n) => n.remove());
+    g.running = 0; const root = document.querySelector<HTMLElement>(".scene-root"); if (root) root.inert = false;
+  });
+  void page.evaluate(() => (window as unknown as G).__hn.puzzleById("tablets"));
+  await expect(page.locator(".scrim")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".scrim")).toHaveCount(0);
+  const played = await page.evaluate(async () => {
+    const g = (window as unknown as G).__hn;
+    g.burnIncense("tablets");
+    await new Promise((r) => setTimeout(r, 300));
+    g.showPause(); // banks the play time so far into the save
+    await g.tel.flush();
+    return g.state.playtimeMs as number;
+  });
+
+  const events = sent.flatMap((b) => b.events);
+  const types = events.map((e) => e.type);
+  for (const want of ["session_start", "chapter_start", "scene_enter", "puzzle_open", "puzzle_close", "hint"]) expect(types).toContain(want);
+  expect(events.find((e) => e.type === "chapter_start")?.chapter).toBe("c1");
+  expect(events.find((e) => e.type === "puzzle_open")).toMatchObject({ chapter: "c1", scene: "altar", puzzle: "tablets" });
+  expect(events.find((e) => e.type === "hint")?.data).toMatchObject({ level: 1 });
+  expect(new Set(sent.map((b) => b.sessionId)).size).toBe(1);
+  expect(sent[0].sessionId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  expect(sent[0].meta.locale).toBe("vi");
+  // Saves had playtimeMs 0 forever; now it counts time spent in a scene.
+  expect(played).toBeGreaterThan(200);
+  expect(sent.at(-1)?.meta.activeMs).toBeGreaterThan(200);
+});
