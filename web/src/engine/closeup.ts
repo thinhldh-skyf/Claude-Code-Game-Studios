@@ -21,6 +21,10 @@ export interface CloseupOpts {
   sound?: (id: string) => void;
 }
 
+/** How far a small face may be enlarged to fill the close-up (pictures are ~1.5× their
+ *  card size in the art, so this stays sharp). */
+const FIT_MAX = 1.5;
+
 /** Resolves "action" when the primary button was pressed, else "close". */
 export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpts): Promise<"action" | "close"> {
   return new Promise((resolve) => {
@@ -54,7 +58,7 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
     layer.append(el("div", { style: "position:absolute;left:40px;top:30px;display:flex;flex-direction:column;gap:6px;max-width:780px" }, [
       el("div", { style: "display:flex;gap:10px;align-items:center" }, [
         chip(t("cc.label")), chip(t(def.kind === "take" ? "cc.kind.take" : "cc.kind.look")),
-        def.placeKey ? el("span", { style: "font-size:calc(14px * var(--ui-scale));color:var(--muted-2)" }, t(def.placeKey)) : null,
+        def.placeKey ? el("span", { style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min));color:var(--muted-2)" }, t(def.placeKey)) : null,
       ]),
       el("h1", { class: "sr", style: "margin:0;font-size:calc(40px * min(var(--ui-scale), 1.2));font-weight:700;line-height:1.05;color:var(--cream);text-shadow:0 2px 16px rgba(0,0,0,.8)" }, t(def.titleKey)),
     ]));
@@ -70,8 +74,22 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
       layer.append(el("div", { class: "cc-logged", role: "status" }, [el("span", { style: "color:var(--gold-hi)" }, t("cc.logged")), ` · ${t(opts.logged)}`]));
     }
 
+    // A face smaller than its space (one photo, a short card) is enlarged to fill it, up
+    // to FIT_MAX, so it never sits small in a field of black. Measured in layout px,
+    // so the stage's own scale (a phone) doesn't enter into it.
+    const fit = (): void => {
+      const row = stage.firstElementChild as HTMLElement | null;
+      if (!row?.isConnected) return;
+      row.style.zoom = "";
+      if (def.faces[face].visuals?.some((v) => v.keepSize)) return;
+      const w = row.offsetWidth, h = row.offsetHeight;
+      if (!w || !h) return;
+      const z = Math.min(stage.clientWidth / w, stage.clientHeight / h, FIT_MAX);
+      if (z > 1.04) row.style.zoom = z.toFixed(3);
+    };
     const render = (afterFlip = false): void => {
       stage.replaceChildren(drawFace(def.faces[face], opts));
+      fit();
       const f = def.faces[face];
       const kids: HTMLElement[] = [];
       if (f.notesKeys?.length) {
@@ -82,7 +100,7 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
         kids.push(el("div", { class: "panel cc-notes", style: "padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0" }, [
           el("span", { class: "lbl" }, t("cc.noticed")),
           el("div", { class: "cc-notes-list scroll-y", style: "display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:0" },
-            f.notesKeys.map((k) => el("div", { style: "display:flex;gap:10px;font-size:calc(15px * var(--ui-scale));line-height:1.45;color:var(--cream-2)" }, [
+            f.notesKeys.map((k) => el("div", { style: "display:flex;gap:10px;font-size:max(calc(15px * var(--ui-scale)), var(--fs-min));line-height:1.45;color:var(--cream-2)" }, [
               el("span", { "aria-hidden": "true", style: "flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);background:var(--gold)" }),
               el("span", {}, t(k)),
             ]))),
@@ -102,12 +120,14 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
       }
       let flip: HTMLElement | null = null;
       if (def.faces.length > 1) {
-        flip = el("button", { class: "btn2", type: "button", style: "flex:1", onclick: () => {
+        flip = el("button", { class: "btn2 cc-b2", type: "button", onclick: () => {
           face = (face + 1) % def.faces.length; opts.sound?.("page"); render(true);
         } }, t(f.flipKey ?? "cc.flip"));
         btns.append(flip);
       }
-      const close = el("button", { class: "btn2", type: "button", style: "flex:1", onclick: () => finish("close") }, t("cc.close"));
+      // Lật and Đóng share a line while both labels fit on one line each; when they don't
+      // (a long "Lật về tháng 8", large text) each takes a line of its own, never two.
+      const close = el("button", { class: "btn2 cc-b2", type: "button", onclick: () => finish("close") }, t("cc.close"));
       btns.append(close);
       kids.push(btns);
       side.replaceChildren(...kids);
@@ -121,6 +141,7 @@ export function showCloseup(host: HTMLElement, def: CloseupDef, opts: CloseupOpt
     let focusTarget: HTMLElement | null = null;
     render();
     host.append(layer);
+    fit();
     // The first render runs before the layer is in the page, where focus() does nothing.
     (focusTarget as HTMLElement | null)?.focus({ preventScroll: true });
   });
@@ -136,7 +157,7 @@ function drawFace(f: CloseupFace, opts: CloseupOpts): HTMLElement {
     row.append(paperCard([
       el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:12px" }, [
         el("b", { style: "font:700 calc(22px * var(--ui-scale)) var(--serif);white-space:nowrap" }, t("cal.monthTitle", { m: c.month, y: c.year })),
-        el("span", { style: "font:400 calc(13px * var(--ui-scale)) var(--sans);color:#5a4630;text-align:right" }, c.subtitleKey ? t(c.subtitleKey) : yearName(c.year)),
+        el("span", { style: "font:400 max(calc(13px * var(--ui-scale)), var(--fs-min)) var(--sans);color:#5a4630;text-align:right" }, c.subtitleKey ? t(c.subtitleKey) : yearName(c.year)),
       ]),
       monthGrid(c.year, c.month, { crossUntil: c.crossUntil, circle: c.circle, compact: true }),
       c.noteKey ? el("p", { style: "margin:0;font:400 calc(22px * var(--ui-scale)) var(--hand);color:#8f2318;transform:rotate(-2deg)" }, t(c.noteKey)) : null,
@@ -159,8 +180,11 @@ function drawVisual(v: CloseupVisual, opts: CloseupOpts): HTMLElement {
   }, [
     // Clue pictures are described for screen readers, including a changed state.
     el("img", { src: opts.asset(v.img) ?? "", alt: [v.altKey ? t(v.altKey) : "", v.ghost ? t(`cc.ghost.${v.ghost}`) : ""].filter(Boolean).join(". "),
-      style: `width:100%;height:100%;object-fit:cover;object-position:${v.pos ?? "50% 50%"}` }),
+      style: v.fit === "contain"
+        ? "width:100%;height:100%;object-fit:contain;padding:8%;box-sizing:border-box;filter:drop-shadow(0 18px 22px rgba(0,0,0,.85))"
+        : `width:100%;height:100%;object-fit:cover;object-position:${v.pos ?? "50% 50%"}` }),
   ]);
+  if (v.fit === "contain") card.classList.add("cc-mat");
   if (v.ghost === "eyes") {
     // Two painted eyes with a red glint, on the effigy's blank face.
     card.append(el("span", { "aria-hidden": "true", class: "cc-eyes" }));
@@ -184,18 +208,27 @@ function drawPaper(p: CloseupPaper): HTMLElement {
   const heads = new Set(p.heads ?? []);
   const stone = p.style === "stone";
   const letter = p.style === "letter";
+  // Two columns only while they fit: with large text (or a phone's text floor) the
+  // second column overflowed into a third one, cut off at the edge. One column scrolls.
+  const stageEl = document.getElementById("stage");
+  const tight = !!stageEl?.classList.contains("small") ||
+    parseFloat(getComputedStyle(stageEl ?? document.documentElement).getPropertyValue("--ui-scale-user") || "1") > 1.15;
+  const cols = p.columns && p.columns > 1 && !tight ? p.columns : 1;
   const box = el("article", {
     class: "cc-paper" + (stone ? " stone" : (letter ? " letter" : "") + " scroll-y on-paper"),
+    // A headstone is drawn in CSS (.cc-paper.stone): weathered grain, moss, a carved
+    // border and a plinth; its lines are cut into it.
     style: stone
-      ? "width:290px;min-height:360px;box-sizing:border-box;padding:34px 20px;border-radius:140px 140px 6px 6px;background:radial-gradient(ellipse at 30% 20%,#b3b0a4,#827e74 70%,#5e5b54);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#15130f"
+      ? ""
       : `width:${letter ? 470 : 500}px;max-height:470px;box-sizing:border-box;padding:28px 32px;` +
         (letter
           ? "background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 34px,rgba(60,90,140,.2) 34px 35px),linear-gradient(180deg,#f2ead7,#e3d6ba);background-position:0 30px,0 0;font-family:var(--hand);color:#2b211a;transform:rotate(-.6deg)"
           : "background:linear-gradient(180deg,#efe3c6,#ddcba4);font-family:var(--serif);color:#2a1d10") +
         ";box-shadow:0 34px 70px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:6px" +
-        (p.columns && p.columns > 1 ? `;width:640px;display:block;column-count:${p.columns};column-gap:28px` : ""),
+        (cols > 1 ? `;width:640px;display:block;column-count:${cols};column-gap:28px` : p.columns && p.columns > 1 ? ";width:560px" : ""),
   });
-  if (p.titleKey) box.append(el("b", { style: stone ? "font:600 calc(15px * var(--ui-scale)) var(--serif);letter-spacing:.4em" : "font:700 calc(15px * var(--ui-scale)) var(--sans);letter-spacing:.14em;color:#6a150d;margin-bottom:6px" }, t(p.titleKey)));
+  if (stone) box.append(el("span", { class: "cc-stone-moss", "aria-hidden": "true" }), el("span", { class: "cc-stone-orn", "aria-hidden": "true" }));
+  if (p.titleKey) box.append(el("b", { style: stone ? "font:600 max(calc(15px * var(--ui-scale)), var(--fs-min)) var(--serif);letter-spacing:.4em" : "font:700 max(calc(15px * var(--ui-scale)), var(--fs-min)) var(--sans);letter-spacing:.14em;color:#6a150d;margin-bottom:6px" }, t(p.titleKey)));
   p.lineKeys.forEach((k, i) => {
     const text = t(k);
     if (scraped.has(i)) {
@@ -205,9 +238,9 @@ function drawPaper(p: CloseupPaper): HTMLElement {
     }
     box.append(el("p", {
       style: stone
-        ? `margin:0;font:${i === 0 ? "700 calc(26px * var(--ui-scale))" : "500 calc(17px * var(--ui-scale))"} var(--serif);text-shadow:0 1px 0 rgba(255,255,245,.5),0 -1px 1px rgba(0,0,0,.7)`
+        ? `margin:0;font:${i === 0 ? "700 calc(26px * var(--ui-scale))" : "500 calc(17px * var(--ui-scale))"} var(--serif)`
         : heads.has(i)
-          ? "margin:8px 0 0;font:700 calc(14px * var(--ui-scale)) var(--sans);letter-spacing:.12em;color:#6a150d;text-transform:uppercase"
+          ? "margin:8px 0 0;font:700 max(calc(14px * var(--ui-scale)), var(--fs-min)) var(--sans);letter-spacing:.12em;color:#6a150d;text-transform:uppercase"
           : `margin:0;font-size:calc(${letter ? 21 : 18}px * var(--ui-scale));line-height:1.45;white-space:pre-line`,
     }, text));
   });

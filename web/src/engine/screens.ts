@@ -15,7 +15,7 @@ function langToggle(g: Game): HTMLElement {
   const mk = (loc: Locale, label: string) =>
     el("button", {
       type: "button", class: "langbtn", "aria-pressed": i18n.current === loc,
-      style: `height:44px;min-width:52px;border:none;background:${i18n.current === loc ? "rgba(214,178,104,.22)" : "transparent"};color:${i18n.current === loc ? "#fff3dc" : "var(--muted)"};font:600 calc(14px * var(--ui-scale)) var(--sans);letter-spacing:.1em`,
+      style: `height:44px;min-width:52px;border:none;background:${i18n.current === loc ? "rgba(214,178,104,.22)" : "transparent"};color:${i18n.current === loc ? "#fff3dc" : "var(--muted)"};font:600 max(calc(14px * var(--ui-scale)), var(--fs-min)) var(--sans);letter-spacing:.1em`,
       onclick: () => g.setLocale(loc),
     }, label);
   return el("div", { style: "display:flex;border:1px solid rgba(214,178,104,.45)" }, [mk("vi", "VI"), mk("en", "EN")]);
@@ -46,19 +46,22 @@ export function mainMenu(g: Game): void {
     el("div", { style: "position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,9,.94) 0%,rgba(5,6,9,.6) 36%,rgba(5,6,9,0) 60%)" }),
     el("div", { style: "position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,6,9,.8),rgba(5,6,9,0) 26%)" }),
   );
-  o.append(el("div", { style: "position:absolute;left:80px;top:92px;display:flex;flex-direction:column;gap:16px" }, [
+  // The title on top and the menu at the bottom share one column, so on a short (phone)
+  // stage the menu can never run off the bottom or under the title.
+  const col = el("div", { class: "mm-col" });
+  col.append(el("div", { class: "mm-title" }, [
     el("div", { style: "display:flex;align-items:center;gap:14px" }, [el("span", { style: "width:44px;height:1px;background:var(--gold)" }), el("span", { class: "lbl" }, t("menu.kicker"))]),
     el("div", { style: "display:flex;align-items:flex-start;gap:18px" }, [
-      el("h1", { class: "sr", style: "margin:0;font-weight:700;font-size:112px;line-height:.86;color:var(--cream);text-shadow:0 6px 40px rgba(0,0,0,.7)", html: t("game.title").replace(" ", "<br>") }),
+      el("h1", { class: "sr mm-h1", style: "margin:0;font-weight:700;font-size:112px;line-height:.86;color:var(--cream);text-shadow:0 6px 40px rgba(0,0,0,.7)", html: t("game.title").replace(" ", "<br>") }),
       el("span", { class: "seal", style: "width:52px;height:52px;font-size:calc(26px * var(--ui-scale))" }, "人"),
     ]),
     el("p", { class: "sr", style: "margin:0;font-style:italic;font-size:calc(26px * var(--ui-scale));color:#d8ccb2" }, t("game.tagline")),
   ]));
-  const nav = el("nav", { "aria-label": t("menu.nav"), style: "position:absolute;left:58px;top:430px;width:400px;display:flex;flex-direction:column;gap:2px" });
+  const nav = el("nav", { "aria-label": t("menu.nav"), style: "width:400px;display:flex;flex-direction:column;gap:2px" });
   const link = (label: string, sub: string | null, on: () => void, primary = false) =>
     // Real buttons: Space and Enter both work, and screen readers announce them as such.
     el("button", { type: "button", class: "menu-item", style: `display:flex;align-items:center;gap:16px;min-height:54px;width:100%;padding:0 22px;border:0;text-align:left;background:${primary ? "linear-gradient(90deg,rgba(158,34,22,.85),rgba(158,34,22,0))" : "transparent"};color:${primary ? "#fff3dc" : "#d8ccb2"};font:500 calc(18px * var(--ui-scale)) var(--sans);letter-spacing:.06em;${primary ? "border-left:2px solid var(--gold-bright)" : ""}`, onclick: () => on() },
-      [el("span", { style: `width:8px;${primary ? "height:8px;transform:rotate(45deg);background:var(--gold-bright)" : ""}` }), label, sub ? el("span", { style: "font-size:calc(14px * var(--ui-scale));color:#e9c9b4;letter-spacing:0" }, sub) : null]);
+      [el("span", { style: `width:8px;${primary ? "height:8px;transform:rotate(45deg);background:var(--gold-bright)" : ""}` }), label, sub ? el("span", { style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min));color:#e9c9b4;letter-spacing:0" }, sub) : null]);
   if (hasSave) nav.append(link(t("menu.continue"), g.continueLabel(), () => g.continueGame(), true));
   nav.append(
     link(t("menu.new"), null, () => g.newGame()),
@@ -66,9 +69,10 @@ export function mainMenu(g: Game): void {
     link(t("menu.collection"), null, () => g.showCollection()),
     link(t("menu.settings"), null, () => g.showSettings()),
   );
-  o.append(nav);
+  col.append(nav);
+  o.append(col);
   o.append(el("div", { style: "position:absolute;right:44px;bottom:30px;display:flex;align-items:center;gap:20px" }, [
-    el("span", { style: "font-size:calc(14px * var(--ui-scale));color:#a99c82" }, t("menu.version", { v: g.version() })), langToggle(g),
+    el("span", { style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min));color:#a99c82" }, t("menu.version", { v: g.version() })), langToggle(g),
   ]));
 }
 
@@ -88,7 +92,7 @@ export function chapters(g: Game): void {
       el("span", { class: "seal", style: "width:40px;height:40px;font-size:calc(18px * var(--ui-scale))" }, ch.numeral),
       el("h3", { class: "ttl", style: "font-size:calc(20px * var(--ui-scale))" }, t(ch.titleKey)),
       // A locked chapter keeps its subtitle to itself: those lines name what happens in it.
-      unlocked && ch.subtitleKey ? el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t(ch.subtitleKey)) : null,
+      unlocked && ch.subtitleKey ? el("p", { class: "bd mut", style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min))" }, t(ch.subtitleKey)) : null,
       el("span", { class: "lbl", style: `color:${ch.playable ? "var(--gold)" : "var(--muted)"}` },
         unlocked ? (ch.playable ? t("chapters.play") : t("chapters.preview")) : t("chapters.locked")),
     ]);
@@ -163,7 +167,7 @@ export function saveLoad(g: Game, mode: "save" | "load"): void {
       }, [
         el("div", { class: "center-col", style: "gap:4px" }, [
           el("span", { class: "ttl", style: "font-size:calc(19px * var(--ui-scale))" }, sl.slot === 0 ? t("save.autoslot") : t("save.slot", { n: sl.slot })),
-          el("span", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, empty ? t("save.empty") : `${sl.label || t("save.untitled")} · ${new Date(sl.savedAt).toLocaleString()}`),
+          el("span", { class: "bd mut", style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min))" }, empty ? t("save.empty") : `${sl.label || t("save.untitled")} · ${new Date(sl.savedAt).toLocaleString()}`),
         ]),
         el("span", { class: "lbl" }, empty ? "" : mode === "save" ? t("save.overwrite") : t("save.load")),
       ]));
@@ -225,7 +229,7 @@ export function collection(g: Game): void {
       el("div", { style: "height:96px;display:grid;place-items:center;font-size:40px;color:var(--gold)" },
         icon ? [el("img", { src: icon, alt: "", style: "max-width:100%;max-height:96px;object-fit:contain" })] : got ? "✦" : "？"),
       el("h3", { class: "ttl", style: "font-size:calc(17px * var(--ui-scale))" }, got ? t(c.nameKey) : t("collection.locked")),
-      got && c.descKey ? el("p", { class: "bd mut", style: "font-size:calc(13px * var(--ui-scale))" }, t(c.descKey)) : null,
+      got && c.descKey ? el("p", { class: "bd mut", style: "font-size:max(calc(13px * var(--ui-scale)), var(--fs-min))" }, t(c.descKey)) : null,
     ]));
   }
   const found = papers.filter((c) => g.unlocks.collection.has(c.id)).length;
@@ -290,7 +294,7 @@ export function journal(g: Game): void {
         }, [
           thumb ? el("img", { src: thumb, alt: "", style: "width:64px;height:64px;object-fit:cover;flex:none;border:1px solid rgba(214,178,104,.4)" }) : null,
           text,
-          el("span", { "aria-hidden": "true", style: "margin-left:auto;color:var(--gold);font-size:calc(13px * var(--ui-scale));letter-spacing:.1em" }, t("journal.view")),
+          el("span", { "aria-hidden": "true", style: "margin-left:auto;color:var(--gold);font-size:max(calc(13px * var(--ui-scale)), var(--fs-min));letter-spacing:.1em" }, t("journal.view")),
         ]));
       });
     } else if (journalTab === "family") {
@@ -312,7 +316,7 @@ export function journal(g: Game): void {
           el("div", { class: "center-col", style: "gap:4px" }, [
             el("span", { class: "lbl" }, t("keepsake.label", { n: def?.keepsake ?? "" })),
             el("b", { class: "sr", style: "font-size:calc(20px * var(--ui-scale));color:var(--cream)" }, t(def?.nameKey)),
-            el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t(def?.descKey)),
+            el("p", { class: "bd mut", style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min))" }, t(def?.descKey)),
           ]),
         ]));
       });

@@ -27,7 +27,19 @@ export function el<K extends keyof HTMLElementTagNameMap>(
       node.append(typeof c === "string" ? document.createTextNode(c) : c);
     }
   }
+  // Every scroll area (class "scroll-y") says when more of it is hidden below.
+  if (node.classList.contains("scroll-y")) moreFade(node);
   return node;
+}
+
+/** Fade the lower edge of a scroll area while some of it is hidden below (class
+ *  "more"), so a card or a line cut by the edge reads as "scroll on", not as a broken
+ *  layout. Kept up to date on scroll, on resize and when its content changes. */
+export function moreFade(node: HTMLElement): void {
+  const upd = (): void => { node.classList.toggle("more", node.scrollTop + node.clientHeight < node.scrollHeight - 4); };
+  node.addEventListener("scroll", upd, { passive: true });
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(upd).observe(node);
+  if (typeof MutationObserver !== "undefined") new MutationObserver(upd).observe(node, { childList: true, subtree: true, characterData: true });
 }
 
 export function clear(node: Element): void {

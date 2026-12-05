@@ -35,7 +35,7 @@ export function monthGrid(year: number, month: number, opts: MonthGridOpts = {})
     row.append(node); inRow++;
   };
   for (let i = 0; i < 7; i++) {
-    put(el("span", { role: "columnheader", style: `text-align:center;font:600 calc(12px * var(--ui-scale)) var(--sans);letter-spacing:.08em;color:${i === 6 ? "#a8321f" : "#5a4630"}` }, t(`cal.dow.${i}`)));
+    put(el("span", { role: "columnheader", style: `text-align:center;font:600 max(calc(12px * var(--ui-scale)), var(--fs-min)) var(--sans);letter-spacing:.08em;color:${i === 6 ? "#a8321f" : "#5a4630"}` }, t(`cal.dow.${i}`)));
   }
   const first = new Date(year, month - 1, 1).getDay(); // 0 = Sunday
   const lead = (first + 6) % 7;
@@ -49,13 +49,13 @@ export function monthGrid(year: number, month: number, opts: MonthGridOpts = {})
     const crossed = opts.crossUntil !== undefined && d <= opts.crossUntil;
     const lunar = newMonth ? `${L.day}/${L.month}${L.leap ? "*" : ""}` : String(L.day);
     put(el("div", {
-      role: "cell",
+      role: "cell", class: opts.compact ? undefined : "cal-c",
       "aria-label": t("cal.cell.aria", { d, ld: L.day, lm: L.month }) + (crossed ? t("cal.cell.crossed") : "") + (circled.has(d) ? t("cal.cell.circled") : ""),
-      style: `position:relative;height:calc(${cell - 4}px * min(var(--ui-scale), 1.35));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;` +
+      style: `position:relative;height:calc(${cell - 4}px * min(var(--ui-scale), 1.1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;` +
         `background:rgba(255,250,235,.35);border:1px solid rgba(90,60,30,.18)`,
     }, [
       el("b", { "aria-hidden": "true", style: `font:600 calc(${opts.compact ? 17 : 21}px * min(var(--ui-scale), 1.35))/1 var(--serif);color:${sunday ? "#a8321f" : "#2a1d10"}` }, String(d)),
-      el("span", { "aria-hidden": "true", style: `font:${newMonth ? 700 : 400} calc(${opts.compact ? 11 : 12}px * min(var(--ui-scale), 1.35))/1 var(--sans);color:${newMonth ? "#b0261a" : "#6a5640"}` }, lunar),
+      el("span", { "aria-hidden": "true", style: `font:${newMonth ? 700 : 400} max(calc(${opts.compact ? 11 : 12}px * min(var(--ui-scale), 1.35)), var(--fs-min))/1 var(--sans);color:${newMonth ? "#b0261a" : "#6a5640"}` }, lunar),
       crossed ? el("span", { "aria-hidden": "true", style: "position:absolute;inset:6px;background:linear-gradient(135deg,transparent 46%,rgba(40,30,80,.75) 48%,rgba(40,30,80,.75) 52%,transparent 54%)" }) : null,
       circled.has(d) ? el("span", { "aria-hidden": "true", style: "position:absolute;inset:1px;border:2px solid #b0261a;border-radius:50%;transform:rotate(-8deg)" }) : null,
     ]));
@@ -81,8 +81,8 @@ export function zodiacTable(from = 1912, to = 1990): HTMLElement {
     wrap.append(el("div", { role: "row", style: "display:contents" }, [
       el("span", { role: "cell", style: "font:700 calc(26px * var(--ui-scale))/1.1 'Noto Serif TC', serif;color:#8f2318;text-align:center" }, BRANCH_GLYPH[b]),
       el("b", { role: "cell", style: "font:600 calc(18px * var(--ui-scale)) var(--serif)" }, t(`cal.chi.${b}`)),
-      el("span", { role: "cell", style: "font:400 calc(15px * var(--ui-scale)) var(--sans);color:#5a4630" }, t(`cal.animal.${b}`)),
-      el("span", { role: "cell", style: "font:400 calc(14px * var(--ui-scale)) var(--sans);color:#3a2a18;letter-spacing:.02em" }, years.join(" · ")),
+      el("span", { role: "cell", style: "font:400 max(calc(15px * var(--ui-scale)), var(--fs-min)) var(--sans);color:#5a4630" }, t(`cal.animal.${b}`)),
+      el("span", { role: "cell", style: "font:400 max(calc(14px * var(--ui-scale)), var(--fs-min)) var(--sans);color:#3a2a18;letter-spacing:.02em" }, years.join(" · ")),
     ]));
   }
   return wrap;

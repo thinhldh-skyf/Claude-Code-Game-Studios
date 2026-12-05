@@ -6332,9 +6332,10 @@
      "visuals": [
       {
        "img": "cc/red_effigy.jpg",
-       "w": 170,
-       "h": 300,
-       "pos": "50% 30%"
+       "w": 200,
+       "h": 350,
+       "pos": "50% 30%",
+       "keepSize": true
       }
      ],
      "sayKey": "c1.cc.red.first"
@@ -6350,9 +6351,10 @@
      "visuals": [
       {
        "img": "cc/red_effigy.jpg",
-       "w": 210,
-       "h": 370,
-       "pos": "50% 30%"
+       "w": 240,
+       "h": 420,
+       "pos": "50% 30%",
+       "keepSize": true
       }
      ],
      "sayKey": "c1.cc.red.say"
@@ -6393,9 +6395,10 @@
      "visuals": [
       {
        "img": "cc/red_effigy.jpg",
-       "w": 250,
-       "h": 440,
-       "pos": "50% 30%"
+       "w": 272,
+       "h": 476,
+       "pos": "50% 30%",
+       "keepSize": true
       }
      ],
      "sayKey": "c1.cc.red.say"
@@ -6436,9 +6439,10 @@
      "visuals": [
       {
        "img": "cc/red_effigy.jpg",
-       "w": 210,
-       "h": 370,
-       "pos": "50% 30%"
+       "w": 240,
+       "h": 420,
+       "pos": "50% 30%",
+       "keepSize": true
       }
      ],
      "sayKey": "c1.workshop.red.still"
@@ -6454,9 +6458,10 @@
      "visuals": [
       {
        "img": "cc/red_effigy.jpg",
-       "w": 210,
-       "h": 370,
+       "w": 240,
+       "h": 420,
        "pos": "50% 30%",
+       "keepSize": true,
        "dim": true
       }
      ],
@@ -6472,11 +6477,11 @@
     {
      "visuals": [
       {
-       "img": "cc/desk.jpg",
-       "w": 420,
-       "h": 252,
-       "pos": "100% 50%",
-       "icon": "items/lamp.png"
+       "img": "items/lamp.png",
+       "w": 320,
+       "h": 320,
+       "fit": "contain",
+       "keepSize": true
       }
      ],
      "notesKeys": [
@@ -6550,11 +6555,11 @@
     {
      "visuals": [
       {
-       "img": "cc/desk.jpg",
-       "w": 420,
-       "h": 252,
-       "pos": "0% 100%",
-       "icon": "items/salt.png"
+       "img": "items/salt.png",
+       "w": 320,
+       "h": 320,
+       "fit": "contain",
+       "keepSize": true
       }
      ],
      "notesKeys": [
@@ -6695,8 +6700,8 @@
      "visuals": [
       {
        "img": "cc/steps.jpg",
-       "w": 640,
-       "h": 98
+       "w": 560,
+       "h": 250
       },
       {
        "img": "items/votive_money.png",

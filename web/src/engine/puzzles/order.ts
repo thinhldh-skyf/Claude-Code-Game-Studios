@@ -84,7 +84,7 @@ function swapPuzzle(host: HTMLElement, def: SequencePuzzle, deps: PuzzleDeps): P
               // The name carved down the tablet's face, so no two tablets look alike.
               tile.carveKey ? el("span", { class: "carve", "aria-hidden": "true" }, t(tile.carveKey)) : null]),
           el("b", { class: "sr", style: "font-size:calc(18px * var(--ui-scale));color:var(--ember);white-space:nowrap" }, t(tile.labelKey)),
-          el("span", { class: "lbl", style: "font-size:calc(11px * var(--ui-scale))" }, t(def.slotLabelKey ?? "puzzle.swap.place", { n: i + 1 })),
+          el("span", { class: "lbl", style: "font-size:max(calc(11px * var(--ui-scale)), var(--fs-min))" }, t(def.slotLabelKey ?? "puzzle.swap.place", { n: i + 1 })),
         ]));
       });
     };

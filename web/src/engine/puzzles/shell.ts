@@ -49,12 +49,14 @@ export function shell(host: HTMLElement, def: AnyPuzzle, deps: PuzzleDeps, resol
   if (backdrop) scrim.style.background = `linear-gradient(rgba(5,4,3,.55),rgba(5,4,3,.8)),url('${backdrop}') center/cover`;
   // Never taller than the stage: the body scrolls and the footer (the confirm button)
   // always stays on screen, whatever the puzzle's state or the text size.
-  const panel = el("div", { class: "panel", style: "width:860px;max-width:94%;max-height:684px;padding:26px 32px;display:flex;flex-direction:column;gap:16px" });
+  // It widens with the text size (larger text, wider panel), so rows of choices and the
+  // petition's wheels keep their shape instead of wrapping into towers.
+  const panel = el("div", { class: "panel pz-panel" });
   const head = el("div", { style: "flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px" }, [
     el("div", { class: "center-col", style: "gap:6px" }, [
       el("span", { class: "lbl" }, t(def.kind === "almanac" ? "almanac.label" : "puzzle.label")),
       el("h2", { class: "ttl", id: `pz-${def.id}` }, t(def.titleKey)),
-      def.promptKey ? el("p", { class: "bd mut", style: "max-width:620px" }, t(def.promptKey)) : null,
+      def.promptKey ? el("p", { class: "bd mut pz-prompt" }, t(def.promptKey)) : null,
     ]),
     el("div", { style: "display:flex;gap:8px" }, [
       hintPill(def, deps),

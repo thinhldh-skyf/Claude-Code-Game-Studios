@@ -160,6 +160,13 @@ export function paintIncense(btn: HTMLElement, n: number, cap: number): void {
   btn.innerHTML = `${svg}<span class="hp-txt"><span class="hp-lbl">${t("hud.askGrandma")}</span><span class="hp-pips">${pips}</span></span>`;
 }
 
+/** A pointer that can hover (a mouse), not a touch screen. */
+const canHover = (): boolean => typeof matchMedia !== "function" || matchMedia("(hover: hover)").matches;
+/** Focus that came from the keyboard (or would show a focus ring), not from a tap. */
+function keyboardFocus(node: HTMLElement): boolean {
+  try { return node.matches(":focus-visible"); } catch { return true; }
+}
+
 function renderInventory(deps: SceneDeps): HTMLElement {
   const entries = [...deps.state.inventory.entries()];
   // Smaller slots once the bag fills up, so the bar stays inside the stage.
@@ -188,9 +195,12 @@ function renderInventory(deps: SceneDeps): HTMLElement {
       "aria-pressed": held === id,
       style: "position:relative",
       onclick: () => deps.onItem(id),
-      onmouseenter: () => show(label, t(def?.descKey)),
+      // The floating description is for a mouse hovering or a keyboard moving along the
+      // bar. A finger tapping a slot (which also focuses it) must not leave it floating
+      // over the scene's hotspots.
+      onmouseenter: () => { if (canHover()) show(label, t(def?.descKey)); },
       onmouseleave: hide,
-      onfocus: () => show(label, t(def?.descKey)),
+      onfocus: (e: Event) => { if (keyboardFocus(e.currentTarget as HTMLElement)) show(label, t(def?.descKey)); },
       onblur: hide,
     }, [
       icon ? el("img", { src: icon, alt: "" }) : el("span", { class: "sr", style: "font-size:calc(26px * var(--ui-scale));color:var(--gold)" }, t(def?.nameKey).slice(0, 1)),

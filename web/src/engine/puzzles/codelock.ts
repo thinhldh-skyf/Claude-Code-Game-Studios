@@ -117,7 +117,7 @@ function stageLock(host: HTMLElement, def: CodeLockPuzzle, deps: PuzzleDeps): Pr
     scrim.append(
       el("div", { class: "lockfoot" }, [
         tryBtn, feedback,
-        el("span", { style: "font-size:calc(13px * var(--ui-scale));color:var(--muted);text-shadow:0 1px 6px #000" }, t("puzzle.lock.how")),
+        el("span", { style: "font-size:max(calc(13px * var(--ui-scale)), var(--fs-min));color:var(--muted);text-shadow:0 1px 6px #000" }, t("puzzle.lock.how")),
       ]),
       el("div", { class: "lock-top" }, [
         el("div", { class: "center-col", style: "gap:4px" }, [el("span", { class: "lbl" }, t("puzzle.label")), el("h2", { class: "ttl" }, t(def.titleKey))]),
@@ -129,8 +129,8 @@ function stageLock(host: HTMLElement, def: CodeLockPuzzle, deps: PuzzleDeps): Pr
       ]),
       st.noteKey ? el("div", { class: "panel", style: "position:absolute;left:40px;bottom:30px;width:310px;padding:16px 20px;display:flex;flex-direction:column;gap:6px" }, [
         el("span", { class: "lbl" }, t(st.noteTitleKey ?? "hud.journal")),
-        el("p", { class: "bd", style: "font-size:calc(15px * var(--ui-scale))" }, t(st.noteKey)),
-        st.warnKey ? el("span", { style: "font-size:calc(14px * var(--ui-scale));color:var(--danger)" }, t(st.warnKey)) : null,
+        el("p", { class: "bd", style: "font-size:max(calc(15px * var(--ui-scale)), var(--fs-min))" }, t(st.noteKey)),
+        st.warnKey ? el("span", { style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min));color:var(--danger)" }, t(st.warnKey)) : null,
       ]) : el("span"),
       deps.openAlmanac ? el("button", { class: "btn2", type: "button", style: "position:absolute;right:40px;bottom:30px", onclick: () => deps.openAlmanac!() }, t("puzzle.lock.almanac")) : el("span"),
     );

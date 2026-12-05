@@ -20,11 +20,15 @@ export function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps)
     const live = el("p", { class: "vh", "aria-live": "polite" });
     const say = () => setStatus(live, `${yearName(y)} · ${t("almanac.monthSolar", { m })}`, "");
     const stepper = (label: string, value: string, on: (d: number) => void, aria: string) =>
-      el("div", { style: "display:flex;align-items:center;gap:8px" }, [
-        el("span", { class: "lbl", style: "min-width:54px" }, label),
-        el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.prev", { what: aria }), onclick: () => on(-1) }, "‹"),
-        el("b", { class: "sr", style: "min-width:64px;text-align:center;font-size:calc(24px * var(--ui-scale));color:var(--cream)" }, value),
-        el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.next", { what: aria }), onclick: () => on(1) }, "›"),
+      // The label never shrinks under the ‹ button: when the row is short (a phone, large
+      // text) the ‹ value › group wraps under it instead.
+      el("div", { class: "alm-step" }, [
+        el("span", { class: "lbl" }, label),
+        el("div", { class: "alm-ctl" }, [
+          el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.prev", { what: aria }), onclick: () => on(-1) }, "‹"),
+          el("b", { class: "sr", style: "min-width:64px;text-align:center;font-size:calc(24px * var(--ui-scale));color:var(--cream)" }, value),
+          el("button", { class: "btn2", type: "button", style: "height:40px;width:44px;padding:0", "aria-label": t("almanac.next", { what: aria }), onclick: () => on(1) }, "›"),
+        ]),
       ]);
     const render0 = () => {
       clear(view);
@@ -44,17 +48,17 @@ export function almanac(host: HTMLElement, def: AlmanacPuzzle, deps: PuzzleDeps)
       };
       view.append(el("div", { style: "display:flex;gap:18px 28px;align-items:flex-start;justify-content:center;flex-wrap:wrap" }, [
         paperCard([
-          el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:12px" }, [
+          el("div", { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px" }, [
             el("b", { style: "font:700 calc(18px * var(--ui-scale)) var(--serif);white-space:nowrap" }, t("almanac.head", { name: yearName(y) })),
-            el("span", { style: "font:400 calc(14px * var(--ui-scale)) var(--sans);color:#5a4630" }, t("almanac.monthSolar", { m })),
+            el("span", { style: "font:400 max(calc(14px * var(--ui-scale)), var(--fs-min)) var(--sans);color:#5a4630;white-space:nowrap" }, t("almanac.monthSolar", { m })),
           ]),
           monthGrid(y, m),
         ], 500),
-        el("div", { class: "center-col", style: "gap:14px;width:250px" }, [
+        el("div", { class: "center-col alm-side" }, [
           el("span", { class: "lbl" }, t("almanac.pick")),
           stepper(t("almanac.year"), String(y), (d) => { y = Math.min(def.yearMax, Math.max(def.yearMin, y + d)); deps.sound?.("page"); render(); say(); }, t("almanac.year")),
           stepper(t("almanac.month"), String(m), shift, t("almanac.month")),
-          el("p", { class: "bd mut", style: "font-size:calc(14px * var(--ui-scale))" }, t("almanac.howto")),
+          el("p", { class: "bd mut", style: "font-size:max(calc(14px * var(--ui-scale)), var(--fs-min))" }, t("almanac.howto")),
         ]),
       ]));
     };

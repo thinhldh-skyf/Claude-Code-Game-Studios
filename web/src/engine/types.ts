@@ -156,6 +156,12 @@ export interface CloseupVisual {
   ghost?: "girl" | "eyes" | "facing"; // a state drawn over the picture
   dim?: boolean; // greyed (an earlier state shown for comparison)
   hand?: boolean; // the caption is handwriting copied off the thing, not a label
+  /** "contain": show the whole picture (an item's own art) on a dark lamp-lit mat,
+   *  instead of cropping it to fill the card. */
+  fit?: "contain";
+  /** The size is part of the story (the red effigy comes a step closer each visit):
+   *  the close-up never enlarges this face to fill its space. */
+  keepSize?: boolean;
 }
 /** A readable surface: a letter, an inscription, a register page. */
 export interface CloseupPaper {

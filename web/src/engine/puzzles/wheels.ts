@@ -70,7 +70,7 @@ export function wheels(host: HTMLElement, def: WheelsPuzzle, deps: PuzzleDeps): 
     const render = keepFocus(render0);
     render();
     // How to drive it from the keyboard; it names the controls, not any answer.
-    const keys = el("p", { class: "bd mut", style: "margin:4px 0 0;text-align:center;font-size:calc(13px * var(--ui-scale))" }, t("puzzle.wheels.keys"));
+    const keys = el("p", { class: "bd mut wheelkeys", style: "margin:4px 0 0;text-align:center;font-size:max(calc(13px * var(--ui-scale)), var(--fs-min))" }, t("puzzle.wheels.keys"));
     s.body.append(row, keys, live);
     s.footer.insertBefore(el("button", { class: "btn", type: "button", onclick: () => {
       const badCols = wheelsWrongColumns(def, idx);

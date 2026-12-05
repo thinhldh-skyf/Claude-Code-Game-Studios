@@ -137,7 +137,7 @@ function stageReveal(host: HTMLElement, def: RevealPuzzle, deps: PuzzleDeps): Pr
     const tiltBtn = (d: number, key: string, glyph: string) => el("button", { class: "rb", type: "button", "aria-label": t(key),
       onclick: () => turn(d) }, [el("span", { style: "color:var(--gold);font-size:calc(20px * var(--ui-scale))" }, glyph)]);
     const tiltRow = el("div", { style: "display:flex;gap:12px;align-items:center" }, [tiltBtn(3, "puzzle.well.back", "‹"), knob, tiltBtn(-3, "puzzle.well.in", "›")]);
-    const how = el("span", { style: "width:100%;text-align:right;font-size:calc(15px * var(--ui-scale));color:var(--cream-2);text-shadow:0 1px 6px #000,0 0 2px #000" }, t(st.howKey ?? "puzzle.well.how"));
+    const how = el("span", { style: "width:100%;text-align:right;font-size:max(calc(15px * var(--ui-scale)), var(--fs-min));color:var(--cream-2);text-shadow:0 1px 6px #000,0 0 2px #000" }, t(st.howKey ?? "puzzle.well.how"));
     const hintBtn = hintPill(def, deps);
     scrim.append(
       ...(veil ? [veil] : []), beam, lamp, ref, caption, drag,

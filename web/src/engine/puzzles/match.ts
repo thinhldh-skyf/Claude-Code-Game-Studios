@@ -11,22 +11,24 @@ export function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Pr
   return new Promise((resolve) => {
     const s = shell(host, def, deps, resolve);
     const assign: Record<string, string> = {};
-    const grid = el("div", { style: "display:flex;flex-direction:column;gap:10px" });
+    // One grid for all the rows: the labels take the width of the longest, the arrow
+    // sits right after them, and the choices get the rest (one line at any text size).
+    const grid = el("div", { class: "mrows" });
     const render0 = () => {
       clear(grid);
       def.left.forEach((l) => {
-        const row = el("div", { style: "display:flex;align-items:center;gap:14px" }, [
-          el("div", { class: "bd", style: "width:220px;display:flex;align-items:center;gap:10px" }, [
+        grid.append(
+          el("div", { class: "bd mrow-l" }, [
             l.glyph ? el("span", { class: "pz-glyph", "aria-hidden": "true" }, l.glyph) : null,
             t(l.labelKey),
           ]),
-          el("span", { style: "color:var(--gold)" }, "→"),
-        ]);
-        const choices = el("div", { role: "group", "aria-label": t(l.labelKey), style: "display:flex;gap:8px;flex-wrap:wrap" });
+          el("span", { style: "color:var(--gold)", "aria-hidden": "true" }, "→"),
+        );
+        const choices = el("div", { role: "group", "aria-label": t(l.labelKey), class: "mrow-c" });
         def.right.forEach((r) => {
           const on = assign[l.id] === r.id;
           choices.append(el("button", {
-            class: "opt" + (on ? " on" : ""), style: "width:auto;padding:6px 14px", type: "button",
+            class: "opt" + (on ? " on" : ""), type: "button",
             "aria-pressed": on, "aria-label": `${t(l.labelKey)}: ${t(r.labelKey)}`,
             onclick: () => { assign[l.id] = r.id; render(); },
           }, [
@@ -34,8 +36,7 @@ export function match(host: HTMLElement, def: MatchPuzzle, deps: PuzzleDeps): Pr
             t(r.labelKey),
           ]));
         });
-        row.append(choices);
-        grid.append(row);
+        grid.append(choices);
       });
     };
     const render = keepFocus(render0);
