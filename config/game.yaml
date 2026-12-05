@@ -181,6 +181,14 @@ groups:
         step: 0.05
         scope: client
         description: Ambient loops play at this share of the effects volume.
+      - key: ambientFadeMs
+        type: number
+        default: 1500
+        min: 0
+        max: 6000
+        step: 100
+        scope: client
+        description: Moving to a place with a different sound bed cross-fades over this long.
 
   - id: settingsScreen
     label: Player settings screen

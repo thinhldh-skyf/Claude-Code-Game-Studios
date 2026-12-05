@@ -32,7 +32,7 @@ export interface Tuning {
     tipMs: number; tipMinMs: number; toastMs: number; typewriterMsPerChar: number; puzzleCloseMs: number;
     wheelsTypeaheadMs: number; wheelsNameUpTo: number; preloadDelayMs: number;
   };
-  audio: { ambientFactor: number };
+  audio: { ambientFactor: number; ambientFadeMs: number };
   telemetry: { enabled: boolean; flushMs: number; heartbeatMs: number; maxBatch: number; maxErrorsPerSession: number };
   settingsScreen: { textScaleMin: number; textScaleMax: number; textScaleStep: number };
   playerDefaults: {
@@ -279,6 +279,9 @@ export interface Scene {
   /** Later readings of the clock: the first whose `when` holds replaces clockKey. */
   clockAlt?: { when: Cond; key: TextKey }[];
   ambientFx?: AmbientFx;
+  /** The place's sound bed: a loop under content/assets/audio/ambient/. Left out, the
+   *  bed playing carries on (an intertitle between two scenes); null is silence. */
+  ambient?: string | null;
   onEnter?: Action[];
   hotspots?: Hotspot[];
   puzzles?: Record<string, AnyPuzzle>;

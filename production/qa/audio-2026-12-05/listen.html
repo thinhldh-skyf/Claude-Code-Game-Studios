@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nghe thử âm thanh</title>
+<style>
+  :root { --bg: #f4efe6; --card: #fffaf2; --ink: #2b241c; --muted: #75695a; --line: #e0d5c3; --accent: #9b3b24; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --card: #221c16; --ink: #efe6d8; --muted: #a8998a; --line: #3a3027; --accent: #e07a5a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 4px; }
+  p.lead, p.note { color: var(--muted); margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-size: 18px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+  .id { font-weight: 600; font-family: ui-monospace, monospace; font-size: 15px; }
+  .what { color: var(--muted); font-size: 14px; }
+  .where { font-size: 13px; color: var(--muted); font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nghe thử âm thanh</h1>
+  <p class="lead">30 âm thanh của game, tổng hợp hoàn toàn bằng <code>tools/audio/make_sounds.py</code> (không thu âm, không tải về). Bấm ▶ để nghe; bấm lần nữa để dừng. Nền (ambient) lặp vô hạn như trong game: hãy nghe qua điểm nối ở giây thứ 40.</p>
+  <p class="note">Mở file này trực tiếp trong trình duyệt từ thư mục repo (đường dẫn tương đối tới <code>content/assets/audio</code>), hoặc chơi game ở http://localhost:8080/play.</p>
+
+  <h2>Nền theo nơi chốn (10)</h2>
+  <p class="note">Mỗi cảnh có một nền; sang cảnh cùng nền thì nền không phát lại, sang nền khác thì chuyển mờ 1,5 giây.</p>
+  <div class="grid" id="amb"></div>
+
+  <h2>Tiếng động (20)</h2>
+  <div class="grid" id="sfx"></div>
+</main>
+<script>
+const AMB = [
+  ["pond_night", "Dế, ếch ao, nước vỗ bờ, gió nhẹ", "c1/ferry · c2/pond · c2/pond_thay"],
+  ["village_night", "Dế, gió, lá xào xạc, thỉnh thoảng tiếng ếch xa", "c1/gate · c2/road · c2/yard"],
+  ["banyan_wind", "Gió lớn qua cây đa, lá, cú kêu xa, cành kẽo kẹt", "c1/banyan"],
+  ["house_still", "Trong nhà: không khí tĩnh, dế bên ngoài nghe qua tường", "c1/letter · c1/altar · c1/room"],
+  ["courtyard_clock", "Nhà có đồng hồ quả lắc tích tắc", "c1/courtyard"],
+  ["workshop", "Xưởng hàng mã: giấy phất phơ, gỗ kẽo kẹt", "c1/workshop"],
+  ["well_yard", "Sân giếng: dế, giọt nước rơi vọng lòng giếng", "c1/yard"],
+  ["shrine", "Nhà thờ họ: tĩnh, một tiếng ù trầm rất khẽ", "c2/shrine · c2/inner"],
+  ["dark_inner", "Gian trong tối: ù trầm hơn, rền thấp, kẽo kẹt, nhỏ giọt", "c2/inner_dark"],
+  ["cemetery", "Nghĩa địa: gió hú, lá, dế thưa, cú", "c2/gate · c2/cemetery"],
+];
+const SFX = [
+  ["bell", "Chuông đồng nhỏ trên bàn thờ, ngân dài (thắp hương)"],
+  ["chime", "Giải xong câu đố: hai tiếng kim loại nhẹ đi lên"],
+  ["trumpet", "Kèn đám ma vọng từ xa (c1, đèn)"],
+  ["sting", "Tín hiệu rợn: tiếng trầm, hơi thở, nốt cao trượt chua (dùng nhiều nên không chói)"],
+  ["thud", "Sai: tiếng gõ gỗ đục"],
+  ["wood", "Đổi chỗ hai thẻ gỗ (câu đố sắp xếp)"],
+  ["coin", "Ba đồng xu gieo quẻ rơi lên khay đồng"],
+  ["static", "Nhiễu radio khi vặn núm một nấc"],
+  ["tape", "Cho băng cassette vào, bấm phát, mô-tơ chạy"],
+  ["winch", "Tời giếng: dây và gỗ kẽo kẹt"],
+  ["unlock", "Mở ổ khoá cổng cũ"],
+  ["drawer", "Kéo ngăn tủ thuốc gỗ"],
+  ["bamboo", "Gõ vào khung tre hình nhân"],
+  ["click", "Tiếng tách nhỏ (pin, hộp đồ nghề, bàn)"],
+  ["page", "Lật một trang sổ"],
+  ["paper", "Giấy sột soạt"],
+  ["rustle", "Có gì đó động sau lưng: vải và lá khô"],
+  ["salt", "Rắc nắm muối hột xuống đất"],
+  ["step", "Hai bước chân trên đường đất"],
+  ["pickup", "Nhặt đồ vật (mặc định của nút cận cảnh)"],
+];
+let playing = null;
+function card(kind, id, what, where) {
+  const d = document.createElement("div");
+  d.className = "card";
+  const b = document.createElement("button");
+  b.textContent = "▶";
+  b.setAttribute("aria-pressed", "false");
+  b.setAttribute("aria-label", "Phát " + id);
+  const a = new Audio(`../../../content/assets/audio/${kind}/${id}.mp3`);
+  a.loop = kind === "ambient";
+  a.onended = () => { b.textContent = "▶"; b.setAttribute("aria-pressed", "false"); };
+  b.onclick = () => {
+    if (playing && playing.a !== a) { playing.a.pause(); playing.b.textContent = "▶"; playing.b.setAttribute("aria-pressed", "false"); }
+    if (a.paused) { a.currentTime = kind === "ambient" ? a.currentTime : 0; a.play(); b.textContent = "■"; b.setAttribute("aria-pressed", "true"); playing = { a, b }; }
+    else { a.pause(); b.textContent = "▶"; b.setAttribute("aria-pressed", "false"); }
+  };
+  const t = document.createElement("div");
+  t.innerHTML = `<div class="id">${id}</div><div class="what">${what}</div>` + (where ? `<div class="where">${where}</div>` : "");
+  d.append(b, t);
+  return d;
+}
+for (const [id, what, where] of AMB) document.getElementById("amb").append(card("ambient", id, what, where));
+for (const [id, what] of SFX) document.getElementById("sfx").append(card("sfx", id, what));
+</script>
+</body>
+</html>

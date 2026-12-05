@@ -7,6 +7,7 @@
    "bg": "bg/c2_road.jpg",
    "bgBlur": 8,
    "titleKey": "ch.c2.title",
+   "ambient": null,
    "bodyKeys": [
     "c2.intro.01",
     "c2.intro.02"
@@ -27,6 +28,7 @@
     "fog": 0.14,
     "tint": "rgba(16,24,52,.28)"
    },
+   "ambient": "village_night",
    "onEnter": [
     {
      "op": "if",
@@ -176,6 +178,7 @@
     "fog": 0.14,
     "tint": "rgba(16,24,52,.28)"
    },
+   "ambient": "village_night",
    "onEnter": [
     {
      "op": "if",
@@ -288,6 +291,7 @@
     "fog": 0.06,
     "tint": "rgba(40,10,6,.18)"
    },
+   "ambient": "shrine",
    "onEnter": [
     {
      "op": "if",
@@ -706,6 +710,7 @@
     "vignette": 0.8,
     "tint": "rgba(4,4,10,.3)"
    },
+   "ambient": "dark_inner",
    "onEnter": [
     {
      "op": "if",
@@ -991,6 +996,7 @@
     "fog": 0.04,
     "tint": "rgba(40,14,4,.2)"
    },
+   "ambient": "shrine",
    "onEnter": [
     {
      "op": "if",
@@ -1497,6 +1503,7 @@
     "fog": 0.3,
     "tint": "rgba(14,24,56,.3)"
    },
+   "ambient": "cemetery",
    "onEnter": [
     {
      "op": "if",
@@ -1584,6 +1591,7 @@
     "fog": 0.34,
     "tint": "rgba(14,24,56,.3)"
    },
+   "ambient": "cemetery",
    "onEnter": [
     {
      "op": "setFlag",
@@ -2055,6 +2063,7 @@
     "fog": 0.22,
     "tint": "rgba(14,22,48,.25)"
    },
+   "ambient": "pond_night",
    "onEnter": [
     {
      "op": "if",
@@ -2221,6 +2230,7 @@
     "vignette": 0.5,
     "fog": 0.12
    },
+   "ambient": "pond_night",
    "onEnter": [
     {
      "op": "setFlag",
@@ -2274,6 +2284,7 @@
    "chapterLabelKey": "c2.label",
    "titleKey": "c2.sum.title",
    "clockKey": "c2.sum.clock",
+   "ambient": null,
    "onEnter": [
     {
      "op": "closeup",
@@ -2307,6 +2318,7 @@
    "bg": "bg/c2_reflection.jpg",
    "bgBlur": 6,
    "titleKey": "c2.end.title",
+   "ambient": null,
    "bodyKeys": [
     "c2.end.01",
     "c2.end.02",

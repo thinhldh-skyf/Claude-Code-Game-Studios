@@ -6,6 +6,7 @@
    "type": "letter",
    "bg": "bg/altar.jpg",
    "bgBlur": 14,
+   "ambient": "house_still",
    "bodyKeys": [
     "c1.letter.p1",
     "c1.letter.p2",
@@ -39,11 +40,8 @@
     "vignette": 0.55,
     "fog": 0.18
    },
+   "ambient": "pond_night",
    "onEnter": [
-    {
-     "op": "ambient",
-     "track": "pond_night"
-    },
     {
      "op": "if",
      "cond": {
@@ -423,6 +421,7 @@
     "fog": 0.12,
     "tint": "rgba(20,30,60,.35)"
    },
+   "ambient": "banyan_wind",
    "onEnter": [
     {
      "op": "if",
@@ -544,6 +543,7 @@
     "dust": 20,
     "vignette": 0.5
    },
+   "ambient": "village_night",
    "onEnter": [
     {
      "op": "if",
@@ -759,6 +759,7 @@
     "dust": 50,
     "vignette": 0.55
    },
+   "ambient": "house_still",
    "onEnter": [
     {
      "op": "if",
@@ -1814,6 +1815,7 @@
     "dust": 70,
     "vignette": 0.6
    },
+   "ambient": "workshop",
    "onEnter": [
     {
      "op": "if",
@@ -2698,6 +2700,7 @@
     "vignette": 0.6,
     "tint": "rgba(40,60,110,.12)"
    },
+   "ambient": "house_still",
    "onEnter": [
     {
      "op": "if",
@@ -3771,6 +3774,7 @@
     "vignette": 0.6,
     "tint": "rgba(20,40,80,.16)"
    },
+   "ambient": "well_yard",
    "onEnter": [
     {
      "op": "if",
@@ -4450,6 +4454,7 @@
     "dust": 25,
     "vignette": 0.6
    },
+   "ambient": "courtyard_clock",
    "onEnter": [
     {
      "op": "if",
@@ -5027,6 +5032,7 @@
    "bg": "bg/courtyard.jpg",
    "bgBlur": 6,
    "titleKey": "c1.end.title",
+   "ambient": null,
    "bodyKeys": [
     "c1.end.02",
     "c1.end.03",

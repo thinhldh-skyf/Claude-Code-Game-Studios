@@ -296,6 +296,9 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
     if ((n.op === "music" || n.op === "ambient") && n.track) audio.add(`${n.op}/${n.track}`);
     if (n.faces && n.action) audio.add(`sfx/${n.action.sound ?? "pickup"}`); // a close-up's button (closeup.ts default)
   });
+  for (const { data } of chapters) for (const sc of Object.values(data.scenes ?? {})) {
+    if (typeof sc.ambient === "string") audio.add(`ambient/${sc.ambient}`); // the scene's bed (game.ts enterScene)
+  }
   const silent = [...audio].filter((a) => !exists(`audio/${a}.mp3`)).sort();
   if (silent.length) warnings.push(`audio: ${silent.length} of ${audio.size} sounds have no file under content/assets/audio: ${silent.join(", ")}`);
 

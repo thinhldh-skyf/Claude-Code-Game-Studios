@@ -440,6 +440,7 @@ export class Game implements Runtime {
       this.state.seen.add(`scene:${sceneId}`);
       this.atmo.setMotion(!this.settings.value.reduceMotion);
       this.atmo.set(scene.ambientFx);
+      if (scene.ambient !== undefined) this.audio.playAmbient(scene.ambient);
       this.resetView(); // a new scene starts clean: no pause menu or stale layers on top
       this.paused = false;
       this.clockSample();
