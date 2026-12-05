@@ -3054,11 +3054,30 @@
        },
        "then": [
         {
-         "op": "dialogue",
-         "lines": [
+         "op": "if",
+         "cond": {
+          "flag": "page_joined"
+         },
+         "then": [
           {
-           "text": "c1.room.cabinet.done",
-           "speaker": "sp.minh"
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.room.cabinet.joined",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.room.cabinet.done",
+             "speaker": "sp.minh"
+            }
+           ]
           }
          ]
         }
