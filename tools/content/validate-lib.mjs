@@ -216,6 +216,8 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
       // a hotspot whose 46px ring reaches below y=596 hides under it.
       for (const h of scene.hotspots ?? []) if (h.y > 550) problems.push(`${ch.id}/${sid}: hotspot ${h.id} at y=${h.y} sits under the inventory bar (max 550)`);
       if (scene.bg && !asset(scene.bg)) problems.push(`${ch.id}/${sid}: bg missing ${scene.bg}`);
+      for (const b of scene.bgAlt ?? []) if (!asset(b.bg)) problems.push(`${ch.id}/${sid}: bgAlt missing ${b.bg}`);
+      for (const l of scene.layers ?? []) if (!asset(l.img)) problems.push(`${ch.id}/${sid}: layer missing ${l.img}`);
       if (scene.continueScene && !scene.continueScene.startsWith("@") && !scenes.has(scene.continueScene)) problems.push(`${ch.id}/${sid}: continueScene ${scene.continueScene} missing`);
       if (scene.continueScene?.startsWith("@") && !["@menu", "@chapters", "@next"].includes(scene.continueScene)) problems.push(`${ch.id}/${sid}: continueScene ${scene.continueScene} is not @menu, @chapters or @next`);
       walk(scene, (n, path) => {

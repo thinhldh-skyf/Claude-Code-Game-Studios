@@ -134,6 +134,7 @@ export type Action =
   | { op: "if"; cond: Cond; then: Action[]; else?: Action[] }
   | { op: "shake" }
   | { op: "flicker" }
+  | { op: "refresh" } // repaint the scene mid-chain (a layer follows a flag just set)
   | { op: "wait"; ms: number }
   | { op: "save" }
   | { op: "vision"; img?: string; text?: TextKey; speaker?: TextKey; soft?: boolean; ghost?: "face" }
@@ -258,6 +259,11 @@ export interface Hotspot {
   changedWhen?: Cond;
 }
 
+export interface SceneLayer {
+  img: string;
+  when?: Cond;
+}
+
 export interface SceneTimer {
   id: string;
   afterMs: number;
@@ -269,6 +275,14 @@ export interface Scene {
   id: string;
   type?: "scene" | "letter" | "intertitle" | "inspect" | "flashback";
   bg?: string;
+  /** Later states of the place: the first whose `when` holds replaces bg (the clock at 00:00). */
+  bgAlt?: { when: Cond; bg: string }[];
+  /** Transparent pictures the size of the background, drawn over it in order, each while
+   *  its `when` holds (the red effigy's four places, the frame taken apart or standing). */
+  layers?: SceneLayer[];
+  /** Height in px of the dark band that seats the inventory bar (default 330). Shorter
+   *  where the picture tells the story low in the frame (the red effigy fallen). */
+  bottomScrim?: number;
   bgBlur?: number;
   bgFilter?: string; // CSS filter for the background (e.g. dusk art graded to night)
   dim?: number;

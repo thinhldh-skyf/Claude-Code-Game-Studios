@@ -18,6 +18,12 @@
    "id": "road",
    "type": "scene",
    "bg": "bg/c2_road.jpg",
+   "layers": [
+    {
+     "img": "bg/c2_road_layer_vet_chan.webp"
+    }
+   ],
+   "bottomScrim": 150,
    "chapterNumeral": "II",
    "chapterLabelKey": "c2.label",
    "titleKey": "c2.road.title",
@@ -159,8 +165,23 @@
      "hintKey": "c2.road.hs.cem.hint",
      "nav": true,
      "requires": {
-      "flag": "visited_gate"
+      "any": [
+       {
+        "flag": "visited_gate"
+       },
+       {
+        "solved": "translate"
+       }
+      ]
      }
+    }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "visited_gate"
+     },
+     "key": "c2.road.clock2"
     }
    ]
   },
@@ -232,7 +253,7 @@
       }
      ],
      "hintKey": "c2.yard.hs.urn.hint",
-     "kind": "take"
+     "kind": "look"
     },
     {
      "id": "table",
@@ -246,7 +267,7 @@
       }
      ],
      "hintKey": "c2.yard.hs.table.hint",
-     "kind": "take"
+     "kind": "look"
     },
     {
      "id": "door",
@@ -275,12 +296,28 @@
      ],
      "nav": true
     }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "visited_gate"
+     },
+     "key": "c2.yard.clock2"
+    }
    ]
   },
   "shrine": {
    "id": "shrine",
    "type": "scene",
    "bg": "bg/c2_shrine.jpg",
+   "layers": [
+    {
+     "img": "bg/c2_shrine_layer_cua_he.webp",
+     "when": {
+      "solved": "divination"
+     }
+    }
+   ],
    "chapterNumeral": "II",
    "chapterLabelKey": "c2.label",
    "titleKey": "c2.shrine.title",
@@ -334,7 +371,15 @@
       }
      ],
      "hintKey": "c2.shrine.hs.desk.hint",
-     "kind": "take"
+     "kind": "take",
+     "hintAlt": [
+      {
+       "when": {
+        "has": "flashlight"
+       },
+       "key": "c2.shrine.hs.desk.hint2"
+      }
+     ]
     },
     {
      "id": "altar",
@@ -400,22 +445,49 @@
      "labelKey": "c2.shrine.hs.bench",
      "actions": [
       {
-       "op": "setFlag",
-       "flag": "seen_bench",
-       "value": true
-      },
-      {
-       "op": "closeup",
-       "id": "bench"
+       "op": "if",
+       "cond": {
+        "flag": "seen_luc"
+       },
+       "then": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c2.bench.empty",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "setFlag",
+         "flag": "seen_bench",
+         "value": true
+        },
+        {
+         "op": "closeup",
+         "id": "bench"
+        }
+       ]
       }
      ],
      "hintKey": "c2.shrine.hs.bench.hint",
-     "kind": "look"
+     "kind": "look",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "seen_luc"
+       },
+       "key": "c2.shrine.hs.bench.hint2"
+      }
+     ]
     },
     {
      "id": "inner_door",
-     "x": 250,
-     "y": 190,
+     "x": 410,
+     "y": 200,
      "labelKey": "c2.shrine.hs.inner",
      "actions": [
       {
@@ -497,7 +569,81 @@
        },
        "key": "c2.shrine.hs.inner.hint2"
       }
-     ]
+     ],
+     "use": {
+      "flashlight": [
+       {
+        "op": "if",
+        "cond": {
+         "solved": "divination"
+        },
+        "then": [
+         {
+          "op": "if",
+          "cond": {
+           "solved": "search"
+          },
+          "then": [
+           {
+            "op": "goto",
+            "scene": "inner"
+           }
+          ],
+          "else": [
+           {
+            "op": "if",
+            "cond": {
+             "has": "flashlight"
+            },
+            "then": [
+             {
+              "op": "goto",
+              "scene": "inner_dark"
+             }
+            ],
+            "else": [
+             {
+              "op": "if",
+              "cond": {
+               "has": "lamp_mieu"
+              },
+              "then": [
+               {
+                "op": "dialogue",
+                "lines": [
+                 {
+                  "text": "c2.inner.nolight2",
+                  "speaker": "sp.minh"
+                 }
+                ]
+               }
+              ],
+              "else": [
+               {
+                "op": "dialogue",
+                "lines": [
+                 {
+                  "text": "c2.inner.nolight",
+                  "speaker": "sp.minh"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "closeup",
+          "id": "sign"
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "exit",
@@ -601,6 +747,9 @@
        "value": true
       },
       {
+       "op": "refresh"
+      },
+      {
        "op": "dialogue",
        "lines": [
         {
@@ -694,12 +843,25 @@
       "flag": "met_do"
      }
     }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "visited_gate"
+     },
+     "key": "c2.shrine.clock2"
+    }
    ]
   },
   "inner_dark": {
    "id": "inner_dark",
    "type": "scene",
    "bg": "bg/c2_inner.jpg",
+   "layers": [
+    {
+     "img": "bg/c2_inner_ban_viet_so.webp"
+    }
+   ],
    "bgFilter": "brightness(.1) saturate(.5)",
    "chapterNumeral": "II",
    "chapterLabelKey": "c2.label",
@@ -986,6 +1148,12 @@
    "id": "inner",
    "type": "scene",
    "bg": "bg/c2_inner.jpg",
+   "layers": [
+    {
+     "img": "bg/c2_inner_ban_viet_so.webp"
+    }
+   ],
+   "bottomScrim": 200,
    "chapterNumeral": "II",
    "chapterLabelKey": "c2.label",
    "titleKey": "c2.inner.title",
@@ -1064,95 +1232,33 @@
         {
          "op": "closeup",
          "id": "padlock"
+        },
+        {
+         "op": "setFlag",
+         "flag": "chest_open",
+         "value": true
+        },
+        {
+         "op": "sound",
+         "sound": "drawer"
+        },
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c2.chest.open"
+          }
+         ]
+        },
+        {
+         "op": "puzzle",
+         "puzzle": "chest"
         }
        ]
       }
      ],
      "hintKey": "c2.inner.hs.chest.hint",
      "kind": "use",
-     "use": {
-      "chest_key": [
-       {
-        "op": "if",
-        "cond": {
-         "flag": "lock_oiled"
-        },
-        "then": [
-         {
-          "op": "setFlag",
-          "flag": "chest_open",
-          "value": true
-         },
-         {
-          "op": "take",
-          "item": "chest_key"
-         },
-         {
-          "op": "sound",
-          "sound": "drawer"
-         },
-         {
-          "op": "dialogue",
-          "lines": [
-           {
-            "text": "c2.chest.open"
-           }
-          ]
-         },
-         {
-          "op": "puzzle",
-          "puzzle": "chest"
-         }
-        ],
-        "else": [
-         {
-          "op": "dialogue",
-          "lines": [
-           {
-            "text": "c2.chest.rusty",
-            "speaker": "sp.minh"
-           }
-          ]
-         }
-        ]
-       }
-      ],
-      "lamp_mieu": [
-       {
-        "op": "if",
-        "cond": {
-         "flag": "lock_oiled"
-        },
-        "then": [
-         {
-          "op": "dialogue",
-          "lines": [
-           {
-            "text": "c2.chest.oiled",
-            "speaker": "sp.minh"
-           }
-          ]
-         }
-        ],
-        "else": [
-         {
-          "op": "setFlag",
-          "flag": "lock_oiled",
-          "value": true
-         },
-         {
-          "op": "dialogue",
-          "lines": [
-           {
-            "text": "c2.chest.oil",
-            "speaker": "sp.minh"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
      "hintAlt": [
       {
        "when": {
@@ -1166,32 +1272,56 @@
      "id": "scroll",
      "x": 350,
      "y": 540,
-     "labelKey": "c2.inner.hs.scroll",
+     "labelKey": "c2.inner.hs.desk",
      "actions": [
       {
        "op": "if",
        "cond": {
-        "solved": "translate"
+        "solved": "chest"
        },
        "then": [
         {
-         "op": "closeup",
-         "id": "translated"
+         "op": "if",
+         "cond": {
+          "solved": "translate"
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "translated"
+          }
+         ],
+         "else": [
+          {
+           "op": "puzzle",
+           "puzzle": "translate"
+          }
+         ]
         }
        ],
        "else": [
         {
-         "op": "puzzle",
-         "puzzle": "translate"
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c2.inner.desk",
+           "speaker": "sp.minh"
+          }
+         ]
         }
        ]
       }
      ],
-     "hintKey": "c2.inner.hs.scroll.hint",
-     "requires": {
-      "solved": "chest"
-     },
-     "kind": "use"
+     "hintKey": "c2.inner.hs.desk.hint",
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "solved": "chest"
+       },
+       "key": "c2.inner.hs.desk.hint2"
+      }
+     ]
     },
     {
      "id": "book",
@@ -1487,6 +1617,14 @@
       "flag": "visited_cemetery"
      }
     }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "flag": "visited_gate"
+     },
+     "key": "c2.inner.clock2"
+    }
    ]
   },
   "gate": {
@@ -1527,6 +1665,9 @@
         {
          "text": "c2.gate.enter2",
          "speaker": "sp.minh"
+        },
+        {
+         "text": "c2.gate.incense"
         }
        ]
       }
@@ -1651,11 +1792,30 @@
        "value": true
       },
       {
-       "op": "dialogue",
-       "lines": [
+       "op": "if",
+       "cond": {
+        "flag": "note:c2.note.gsign"
+       },
+       "then": [
         {
-         "text": "c2.cem.enter",
-         "speaker": "sp.minh"
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c2.cem.enter",
+           "speaker": "sp.minh"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c2.cem.enter0",
+           "speaker": "sp.minh"
+          }
+         ]
         }
        ]
       }
@@ -1721,19 +1881,19 @@
    ],
    "hotspots": [
     {
-     "id": "duc",
+     "id": "lua",
      "x": 805,
      "y": 300,
-     "labelKey": "c2.cem.hs.duc",
+     "labelKey": "c2.cem.hs.lua",
      "actions": [
       {
        "op": "setFlag",
-       "flag": "seen_duc",
+       "flag": "seen_lua",
        "value": true
       },
       {
        "op": "closeup",
-       "id": "grave_duc"
+       "id": "grave_lua"
       }
      ],
      "kind": "look"
@@ -1998,14 +2158,14 @@
       {
        "id": "man",
        "labelKey": "c2.ledger.man",
-       "answer": "14/7",
+       "answer": "13/6",
        "format": "dm",
        "placeholderKey": "c2.ledger.ph"
       },
       {
        "id": "nhi",
        "labelKey": "c2.ledger.nhi",
-       "answer": "20/12",
+       "answer": "15/12",
        "format": "dm",
        "placeholderKey": "c2.ledger.ph"
       }
@@ -2122,7 +2282,7 @@
         },
         {
          "text": "c2.009",
-         "speaker": "sp.do",
+         "speaker": "sp.unknown",
          "choices": [
           {
            "text": "c2.009a.1",
@@ -2132,7 +2292,7 @@
              "lines": [
               {
                "text": "c2.do.since",
-               "speaker": "sp.do"
+               "speaker": "sp.unknown"
               }
              ]
             },
@@ -2151,7 +2311,7 @@
              "lines": [
               {
                "text": "c2.do.two",
-               "speaker": "sp.do"
+               "speaker": "sp.unknown"
               }
              ]
             },
@@ -2170,7 +2330,7 @@
              "lines": [
               {
                "text": "c2.010",
-               "speaker": "sp.do"
+               "speaker": "sp.unknown"
               }
              ]
             },
@@ -2206,7 +2366,23 @@
       }
      ],
      "hintKey": "c2.pond.hs.effigy.hint",
-     "kind": "look"
+     "kind": "look",
+     "use": {
+      "salt": [
+       {
+        "op": "sound",
+        "sound": "salt"
+       },
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c2.pond.salt"
+         }
+        ]
+       }
+      ]
+     }
     }
    ],
    "hintPlan": [
@@ -2287,8 +2463,22 @@
    "ambient": null,
    "onEnter": [
     {
-     "op": "closeup",
-     "id": "minh_notebook"
+     "op": "if",
+     "cond": {
+      "flag": "keepsake_2"
+     },
+     "then": [
+      {
+       "op": "closeup",
+       "id": "minh_notebook"
+      }
+     ],
+     "else": [
+      {
+       "op": "closeup",
+       "id": "minh_notebook_1"
+      }
+     ]
     },
     {
      "op": "setFlag",
@@ -2641,7 +2831,7 @@
    "logKey": "c2.note.stele"
   },
   "urn": {
-   "kind": "take",
+   "kind": "look",
    "titleKey": "c2.cc.urn.title",
    "placeKey": "c2.cc.stele.place",
    "faces": [
@@ -2660,40 +2850,10 @@
      ],
      "sayKey": "c2.urn.say"
     }
-   ],
-   "action": {
-    "labelKey": "c2.cc.urn.take",
-    "requires": {
-     "all": [
-      {
-       "lacks": "chest_key"
-      },
-      {
-       "not": {
-        "flag": "chest_open"
-       }
-      }
-     ]
-    },
-    "actions": [
-     {
-      "op": "give",
-      "item": "chest_key"
-     },
-     {
-      "op": "dialogue",
-      "lines": [
-       {
-        "text": "c2.urn.key",
-        "speaker": "sp.minh"
-       }
-      ]
-     }
-    ]
-   }
+   ]
   },
   "table": {
-   "kind": "take",
+   "kind": "look",
    "titleKey": "c2.cc.table.title",
    "placeKey": "c2.cc.stele.place",
    "faces": [
@@ -2712,28 +2872,7 @@
      ],
      "sayKey": "c2.000b"
     }
-   ],
-   "action": {
-    "labelKey": "c2.cc.table.take",
-    "requires": {
-     "all": [
-      {
-       "lacks": "lamp_mieu"
-      },
-      {
-       "not": {
-        "flag": "lock_oiled"
-       }
-      }
-     ]
-    },
-    "actions": [
-     {
-      "op": "give",
-      "item": "lamp_mieu"
-     }
-    ]
-   }
+   ]
   },
   "desk": {
    "kind": "take",
@@ -3050,33 +3189,39 @@
    ],
    "logKey": "c2.note.gsign"
   },
-  "grave_duc": {
+  "grave_lua": {
    "kind": "look",
-   "titleKey": "c2.cc.g.duc.title",
-   "placeKey": "c2.cc.g.duc.place",
+   "titleKey": "c2.cc.g.lua.title",
+   "placeKey": "c2.cc.g.lua.place",
    "faces": [
     {
      "visuals": [
       {
-       "img": "cc/c2_grave_duc.jpg",
-       "w": 300,
-       "h": 400,
-       "altKey": "c2.cc.g.duc.alt"
-      },
-      {
-       "img": "cc/c2_grave_duc_text.jpg",
-       "w": 352,
-       "h": 202
+       "img": "cc/c2_grave_lua.jpg",
+       "w": 282,
+       "h": 376,
+       "pos": "50% 30%",
+       "altKey": "c2.cc.g.lua.alt"
       }
      ],
+     "paper": {
+      "style": "stone",
+      "titleKey": "c2.cc.g.lua.t",
+      "lineKeys": [
+       "c2.cc.g.lua.p1",
+       "c2.cc.g.lua.p2",
+       "c2.cc.g.lua.p3",
+       "c2.cc.g.lua.p4"
+      ]
+     },
      "notesKeys": [
-      "c2.cc.g.duc.n1",
-      "c2.cc.g.duc.n2"
+      "c2.cc.g.lua.n1",
+      "c2.cc.g.lua.n2"
      ],
-     "sayKey": "c2.006d"
+     "sayKey": "c2.grave.lua"
     }
    ],
-   "logKey": "c2.note.g.duc",
+   "logKey": "c2.note.g.lua",
    "action": {
     "labelKey": "c2.cc.light",
     "sound": "bell",
@@ -5015,6 +5160,53 @@
     }
    ],
    "logKey": "c1.note.letter"
+  },
+  "minh_notebook_1": {
+   "kind": "look",
+   "titleKey": "c2.cc.mnb.title",
+   "placeKey": "c2.cc.mnb.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/c2_minh_notebook.jpg",
+       "w": 560,
+       "h": 429,
+       "altKey": "c2.cc.mnb.alt"
+      }
+     ],
+     "notesKeys": [
+      "c2.cc.mnb.n1b",
+      "c2.cc.mnb.n2"
+     ],
+     "sayKey": "c2.015",
+     "flipKey": "c2.cc.mnb.flip"
+    },
+    {
+     "paper": {
+      "style": "paper",
+      "titleKey": "c2.mnb.t",
+      "lineKeys": [
+       "c2.mnb.1",
+       "c2.mnb.2",
+       "c2.mnb.3",
+       "c2.mnb.4",
+       "c2.mnb.5",
+       "c2.mnb.6",
+       "c2.mnb.7",
+       "c2.mnb.8",
+       "c2.mnb.9",
+       "c2.mnb.10"
+      ]
+     },
+     "sayKey": "c2.015"
+    }
+   ],
+   "action": {
+    "labelKey": "c2.cc.mnb.next",
+    "sound": "page",
+    "actions": []
+   }
   }
  }
 }

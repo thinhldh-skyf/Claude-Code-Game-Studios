@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát phi lý</title>
+<style>
+  :root { --bg: #f4efe6; --card: #fffaf2; --ink: #2b241c; --muted: #6f6355; --line: #e0d5c3; --accent: #9b3b24; --ok: #2f6b45; --warn: #a06a12; --code: #f0e8da; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --card: #221c16; --ink: #efe6d8; --muted: #a8998a; --line: #3a3027; --accent: #e07a5a; --ok: #7fbf8f; --warn: #e0b060; --code: #2b241c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stat b { display: block; font-size: 26px; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .card h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); margin-right: 6px; vertical-align: 2px; }
+  .tag.major { color: var(--accent); border-color: var(--accent); }
+  .tag.ok { color: var(--ok); border-color: var(--ok); }
+  .rec { color: var(--ok); }
+  code { background: var(--code); padding: 0 4px; border-radius: 4px; font-size: 14px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px; white-space: pre-wrap; word-break: break-word; font-size: 13.5px; line-height: 1.5; position: relative; }
+  .copy { position: absolute; top: 6px; right: 6px; font: 12px system-ui; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .muted { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  .tblwrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>Rà soát phi lý · Chương 1 &amp; 2</h1>
+<p class="lead">5/12/2026 · đọc toàn bộ nội dung, câu đố, đồ vật, gợi ý và hình của hai chương, đối chiếu với 4 tài liệu thiết kế. Mọi điểm dưới đây đã được kiểm lại trên dữ liệu thật.</p>
+
+<div class="stats">
+  <div class="stat"><b>0</b><span>lỗi chặn (kẹt game)</span></div>
+  <div class="stat"><b>~45</b><span>chỗ sửa bằng chữ / dữ liệu (nhóm A)</span></div>
+  <div class="stat"><b>6</b><span>chỗ cần bạn quyết (nhóm B)</span></div>
+  <div class="stat"><b>16</b><span>hình cần làm trong Figma (nhóm C)</span></div>
+</div>
+
+<div class="card">
+  <h3><span class="tag ok">đã sửa</span>Cập nhật 5/12 tối: đã sửa vào game</h3>
+  <ul>
+    <li><b>Nhóm A:</b> đã sửa toàn bộ phần chữ và dữ liệu (riêng A15 "muối giữa nó và bàn" bỏ, vì canon mới giữ "rắc ở ngưỡng cửa xưởng").</li>
+    <li><b>Nhóm B</b> theo lựa chọn của bạn: B2 áo xanh · B3 giữ 00:00, sớ ghi "đêm mười hai", câu cuối "còn hai đêm nữa là Rằm" · B4 thêm câu "bà làm hai con" khi vớt hình nhân · B5 bến đò là <b>sông</b>. B1 theo <b>canon mới</b>: mộ ông chỉ ở gốc đa; mộ thứ sáu trong nghĩa địa là <b>cô Phạm Thị Lụa</b>.</li>
+    <li><b>Canon "Tiêu chuẩn chất lượng & rà soát (5/12)":</b>
+      <ul>
+        <li>nghĩa địa thắp theo lượt Lụa 15/2 → Mận 13/6 (8/7/1968) → Lực 15/7 → Tảo 18/8 → Nhị 15/12 (20/1/1962) → Cẩn 21/12; đã kiểm mọi ngày âm bằng lịch của engine;</li>
+        <li>bát muối gạo đặt cạnh đài;</li>
+        <li>dựng khung bằng đèn bão trên bàn dán (không cần mang đèn dầu từ buồng);</li>
+        <li>rương chỉ móc khóa hờ (bỏ chìa trong lư hương và dầu đèn);</li>
+        <li>hậu cung có "Bàn viết sớ";</li>
+        <li>lá sớ Kỷ Mùi là bản lưu của thầy Độ;</li>
+        <li>115 câu gợi ý viết lại theo giọng bà, ba bậc.</li>
+      </ul>
+    </li>
+    <li><b>Kiểm tra:</b> validator sạch; 123 test unit và 61 test e2e đều qua; ảnh bằng chứng nằm trong <code>production/qa/evidence/logic-fix-2026-12-05/</code>.</li>
+    <li><b>Chưa làm:</b> cập nhật tài liệu thiết kế (B6), và các hình trong nhóm C (C14–C17 đã cập nhật theo canon mới).</li>
+  </ul>
+</div>
+
+<h2>Tóm tắt</h2>
+<ul>
+  <li><b>Không có chỗ nào làm kẹt game.</b> Mọi đồ vật cần thiết đều không thể mất trước khi dùng; mọi câu đố đều có đường giải.</li>
+  <li><b>Mọi đáp án đều suy ra được từ manh mối trong game</b> (cổng 0503, bài vị, bát hương, tủ 12 ngăn, băng 214, dán giấy, giếng 120°, sớ, xin quẻ, rương, dịch sớ, thứ tự thắp mộ). Mọi ngày âm, can chi, nạp âm, vòng ngũ hành đều đúng (đã chạy lại bằng bộ lịch của engine).</li>
+  <li><b>Cái sai nằm ở "lớp vỏ":</b> chữ tả một cảnh mà hình không có, chữ nói trước điều Minh chưa thể biết, gợi ý không đổi theo tiến trình, vài mâu thuẫn giữa hai chương (mộ ông, màu áo chú rể) và một số hình vẽ sai từ đầu (đồng hồ, bát hương).</li>
+  <li><b>Ảnh nền không bao giờ đổi theo tiến trình</b> — engine chưa có "lớp hình theo trạng thái". Đây là gốc của cảm giác "đã làm mà chẳng thấy gì thay đổi".</li>
+</ul>
+
+<h2>Tài liệu thiết kế</h2>
+<div class="card">
+  <h3>Đường dẫn: cả 4 đều mở được</h3>
+  <ul>
+    <li><b>Game Bible (10 chương)</b> — 2 tab: nội dung + <b>Prompt art</b> (hướng dẫn phong cách vẽ, 79 câu lệnh mẫu).</li>
+    <li><b>Thoại, câu đố &amp; hệ thống</b> — <b>có thay đổi từ 1/12</b>: chỉ phần Chương 2 (thêm "bản làm lại 2/12" và "mở rộng 2/12 tối"); không câu nào cũ bị sửa.</li>
+    <li><b>GDD Chương 1</b> — <b>không đổi</b> từ 1/12.</li>
+    <li><b>Canvas thiết kế</b> — 164 tệp; có phiên bản mới hơn lần đồng bộ trước.</li>
+  </ul>
+  <h3>Game lệch tài liệu, và bên nào đúng</h3>
+  <div class="tblwrap"><table>
+    <tr><th>Chỗ lệch</th><th>Tài liệu</th><th>Game</th><th>Bên đúng</th></tr>
+    <tr><td>Ngày mộ bà Mận, cụ Nhị</td><td>8/7/1968 → 13/6; 20/1/1962 → 15/12</td><td>1/9/1963 → 14/7; 8/2/1958 → 20/12 (có bẫy sát ngày)</td><td>Game (tài liệu cần cập nhật; dòng "bẫy theo ngày dương" trong tài liệu còn sai với chính ngày của nó)</td></tr>
+    <tr><td>Câu đố dịch sớ</td><td>bảng 8 từ hai chữ</td><td>tra từng chữ, tự ghép nghĩa, 9 lựa chọn</td><td>Game (tài liệu cần cập nhật)</td></tr>
+    <tr><td>Tủ 12 ngăn</td><td>khắc hình con vật</td><td>chỉ khắc chữ Hán — nhưng câu thoại vẫn nói "ngăn khắc con trâu"</td><td>Game (sửa câu thoại; tài liệu cập nhật)</td></tr>
+    <tr><td>Đèn pin</td><td>mang từ Ch1 sang</td><td>Ch1 bóng đèn cháy, chỉ lấy pin; Ch2 lấy đèn pin của thầy Độ</td><td>Game</td></tr>
+    <tr><td>Con áo đỏ ở xưởng</td><td>lần quay lại thứ 3 đứng ở cửa</td><td>lần thứ 5 (dán sai cũng tính một lần)</td><td>Cả hai được; nhưng hình không đổi nên người chơi không thấy</td></tr>
+    <tr><td>Tên bà</td><td>Bible: Lê Thị Nhàn</td><td>Trần Thị Nhàn (theo GDD)</td><td>Game (Bible cần sửa)</td></tr>
+    <tr><td>Màu chú rể giấy (CH-17)</td><td>Prompt art: áo đỏ, mũ đỏ</td><td>áo xanh, mũ đen, đai đỏ — nhưng bóng dưới ao Ch2 lại mặc áo đỏ</td><td><b>Cần bạn quyết</b> (B2)</td></tr>
+  </table></div>
+  <p class="muted">Prompt art còn để Chương 1 bản cũ (lịch bloc, chìa sắt, chữ trên mặt nước, chỉnh đồng hồ, tủ vẽ chim hoa). Chưa có câu lệnh cho: gốc đa, đường lên miếu, sân miếu, cổng nghĩa địa, bóng dưới ao, mọi cận cảnh, lịch vạn niên, sổ mẫu, trang sổ, pin, đèn pin thầy Độ, chìa rương, đèn miếu.</p>
+</div>
+
+<h2>Nhóm A · Sửa ngay bằng chữ và dữ liệu</h2>
+<p class="muted">Những chỗ này không cần hình mới và không đổi hướng thiết kế. Mình sửa luôn trong đợt này.</p>
+
+<h3>Chương 1</h3>
+<ol>
+  <li><b>Nửa dưới trang giấu mất dòng "Nó ở dưới giếng."</b> Cầm nửa dưới đọc không thấy, ghép mới thấy. → Dòng đó là chữ bà viết <i>đè lên chỗ rách</i>, ghép hai nửa mới đọc được (nói rõ trong lời dẫn).</li>
+  <li><b>Trang đã ghép vẫn ghi "(nửa trên)".</b> → Tiêu đề riêng cho trang đầy đủ.</li>
+  <li><b>Mô tả "Trang sổ bị xé" lộ đáp án lá sớ</b> (Quý Sửu, mệnh Mộc) mà trang không hề ghi. → Chỉ ghi những gì trang có.</li>
+  <li><b>Chú rể vừa "mũ đen" vừa "khăn xếp đỏ"</b> — hai thứ đội đầu. → Bỏ "khăn xếp đỏ"; bóng dưới giếng đội mũ đen của chú rể.</li>
+  <li><b>Tủ 12 ngăn chỉ khắc chữ Hán, nhưng câu mở ngăn nói "ngăn khắc con trâu".</b> → "Ngăn 丑 bật ra".</li>
+  <li><b>Câu đố dán giấy nói "trang ghi tên đã bị xé"</b> ngay lúc người chơi đang cầm nửa trang ghi tên. → "Tên người được thế ghi ở nửa trang sổ trong túi".</li>
+  <li><b>Không có manh mối nào nói đốt ở sân đình</b>, vậy mà Minh tự biết. → Nửa dưới trang ghi thêm "đốt ở sân đình".</li>
+  <li><b>Lịch vạn niên dự phòng chỉ hiện ra <i>sau</i> khi đã mở được ổ khoá cần nó.</b> → Bấm vào ổ khoá là thấy lịch kẹp sau đó (nếu chưa có), rồi mới giải.</li>
+  <li><b>Lắp băng khi đài chưa có pin</b>: chữ nói "Minh lắp băng, bấm Play" nhưng băng vẫn trong túi, sau đó đài lại báo "trong khe không có băng". → "Minh định lắp băng thì thấy đài không có pin".</li>
+  <li><b>Hộp đồ nghề nói "đài trong buồng bà cần hai viên pin"</b> dù người chơi có thể chưa từng thấy cái đài. → Chỉ nói vậy khi đã thấy đài hết pin.</li>
+  <li><b>Hình nhân bến đò "quay mặt theo Minh" hai lần</b> (lúc lấy tờ tiền, rồi lúc lên bờ lại nói như mới). → Sửa câu sau thành nó đã đứng sát mép nước.</li>
+  <li><b>"Mình chỉ rời gian thờ một lát"</b> hiện cả khi người chơi chưa rời đi. → "Mình chỉ quay đi một lát".</li>
+  <li><b>Bậu cửa sổ "chẳng có gì lạ"</b> rồi sau lại có vết dao cũ và chữ bút chì của bà. → "Minh chưa để ý gì".</li>
+  <li><b>Bàn thờ vong "sau tiếng gõ ở gương"</b> — cảnh gương không có tiếng gõ nào. → "sau chuyện ở gương soi".</li>
+  <li><b>Muối rắc "ngang ngưỡng cửa"</b> trong khi con áo đỏ đang đứng trong xưởng chắn trước bàn. → "rắc một vệt muối giữa nó và bàn dán".</li>
+  <li><b>Nhãn băng "Đoạn 1 — chuyện ông"</b> nhưng đoạn 1 là lời chào và lời dặn. → "lời dặn".</li>
+  <li><b>Hai lý do khác nhau cho bàn thờ vong</b> ("chưa mãn tang" và "chưa đủ trăm ngày"). → Thống nhất "chưa đủ trăm ngày".</li>
+  <li><b>Gợi ý tủ chỉ vào mục Gia phả trong sổ</b> — mục này còn trống nếu chưa mở hòm. → Chỉ rõ cuốn gia phả trong hòm gỗ gian thờ.</li>
+  <li><b>Đồng hồ chạy lùi</b>: đã 23:40 ở sân đình, quay về sân giếng vẫn 22:40, trong nhà 22:25. → Thêm giờ theo tiến trình.</li>
+  <li><b>Gợi ý cũ không đổi</b>: "Lối sang xưởng · Mở sau khi thắp hương" sau khi đã mở; "Sớ trắng, bút lông" sau khi đã viết; "Ba nén đang cháy" mấy tiếng sau. → Thêm gợi ý theo trạng thái.</li>
+  <li><b>Sai người nói</b>: "Bên dưới, chữ bà run run…" là lời dẫn nhưng gán cho Minh; câu vào làng xưng "mình" nhưng không gán cho Minh.</li>
+  <li><b>Bộ sưu tập: ba hình nhân giấy dùng chung một tên và mô tả.</b> → Mỗi con một mô tả riêng (đã có sẵn chữ).</li>
+  <li><b>Chữ tả sai hình, sửa chữ cho khớp</b>: hũ muối "dưới gầm bàn" (hình: gầm giường); "lá sớ trắng" (hình: giấy đỏ); mặt hình nhân dở "trắng trơn" (hình: đã có mũi, môi — chỉ chưa có mắt).</li>
+  <li><b>Đã sửa lúc trước</b>: câu khi bấm lại tủ đã mở; câu báo dán sai (thêm tiếng sột soạt).</li>
+</ol>
+
+<h3>Chương 2</h3>
+<ol>
+  <li><b>Không đi bộ ra nghĩa địa được</b> cho đến khi bấm nút "Ra nghĩa địa" trên lá sớ đã dịch, dù gốc đa nói rõ đường ra đồng Vạn ở ngay sau. → Mở lối khi đã dịch xong sớ.</li>
+  <li><b>Hình nhân con ở hai nơi cùng lúc</b>: sau nghĩa địa, bàn thầy vẫn có "hình nhân chưa vẽ mắt" trong khi nó đã đứng ở mộ bé Lực. → Bàn trống sau khi đã thấy ở mộ.</li>
+  <li><b>Cận cảnh bàn hàng mã trích sổ thầy Độ</b> trước khi người chơi đọc sổ, rồi lại hỏi "Thầy làm cho ai?". → Chỉ trích khi đã đọc sổ.</li>
+  <li><b>Minh biết trước "giỗ trước thắp trước"</b> khi chưa đọc biển ở cổng; ghi chú "không mộ nào mất năm 1979" hiện khi mới xem một mộ. → Gắn với việc đã đọc biển / đã xem đủ sáu mộ.</li>
+  <li><b>Bia cụ Cẩn tự mâu thuẫn</b> ("bia chỉ khắc ngày dương" cạnh ghi chú "con cháu khắc thêm: giỗ 21 tháng Chạp"); câu ở cổng nói mọi bia chỉ có ngày dương trong khi bốn mộ có sẵn ngày giỗ. → Sửa hai câu cho khớp.</li>
+  <li><b>Muối gạo được phát nhưng không dùng được ở đâu</b>, kể cả với con áo đỏ ở ao. → Thêm phản hồi khi rắc muối vào hình nhân ở ao.</li>
+  <li><b>Con áo đỏ ở ao là con trong xưởng bà</b> (cùng hình) nhưng Minh hỏi "Ai dựng nó ở đây?". → Minh nhận ra nó.</li>
+  <li><b>Giọng ở ao bị gọi tên "Thầy Độ"</b> khi Minh chưa gặp, chỉ nghe tiếng dép sau lưng. → Gọi là giọng người lạ cho tới khi thầy hiện ra.</li>
+  <li><b>Minh quên suy luận ở Ch1</b>: "Giáp Ngọ 1954… nhà mình có ai sinh năm ấy đâu?" trong khi Ch1 đã đoán người bị cạo tên tuổi Ngọ. → Minh nối hai chuyện lại.</li>
+  <li><b>"Sau lưng, cửa hậu cung kẹt một tiếng"</b> — cửa ở sau ban thờ, tức trước mặt người đang khấn. → "Sau ban thờ…".</li>
+  <li><b>Thắp thêm nến rồi đồng hồ lại ghi "nến sắp tàn".</b> → "nến mới thắp".</li>
+  <li><b>Đồng hồ không chạy</b> khi quay lại đường, sân miếu, trong miếu sau nghĩa địa (vẫn 00:12–00:24). → Thêm giờ theo tiến trình.</li>
+  <li><b>"Kỷ vật: 2 / 10" luôn hiện</b> dù đồng xu là đồ không bắt buộc. → Đếm đúng theo việc đã nhặt.</li>
+  <li><b>Dùng đèn pin vào cửa hậu cung bị báo "không dùng được"</b> trong khi bấm tay thì được. → Nhận cả đèn pin.</li>
+  <li><b>"Sáu bó sớ" cất trong rương</b> — sớ thật đốt xong là hết. → "sáu bó bản lưu sớ của thầy".</li>
+  <li><b>Hương ở đâu ra</b>: ở nghĩa địa bấm "Thắp một nén" bao nhiêu lần cũng được nhưng Minh không mang hương. → Minh lấy một bó hương ở miếu mang theo.</li>
+  <li><b>Gợi ý cũ không đổi sau khi nhặt</b>: đèn dầu ở bàn sân miếu, tro lư hương "có gì cứng", "Cuốn sổ, đèn pin". → Đổi theo trạng thái.</li>
+  <li><b>Chữ tả sai hình, sửa chữ cho khớp</b>: "buộc đầy vải đỏ" ở gốc đa; khay xu "trên ban thờ" (hình: trên bàn thầy); "đèn pin" trên bàn (không vẽ); "khoanh đỏ" trên lá sớ; mộ bà Mận "mái ngói đổ" (hình: mái còn nguyên); "mấy quả cam" ở mộ ông Đức (hình: hoa vạn thọ).</li>
+</ol>
+
+<h2>Nhóm B · Cần bạn quyết</h2>
+<p class="muted">Những chỗ này đổi câu chuyện hoặc cần làm lại hình, nên mình không tự chọn. Mỗi mục có một đề xuất.</p>
+
+<div class="card"><h3><span class="tag major">lớn</span>B1 · Mộ ông ở đâu?</h3>
+<p>Ch1: mộ ông dưới gốc đa đầu làng, bia đá xám tròn nhỏ, không ảnh. Ch2: lại có câu "Mộ ông nằm dưới rễ cây đa này" nhưng cảnh đường không có mộ, còn trong nghĩa địa có mộ ông Phạm Văn Đức bằng đá đen, mái ngói, ảnh sứ.</p>
+<p class="rec">Đề xuất: giữ cả hai, giải thích bằng <b>cải táng</b> — mộ dưới gốc đa là mộ cũ, sau bốc cốt sang nghĩa địa đồng Vạn; bỏ câu "Mộ ông nằm dưới rễ cây đa này" ở Ch2.</p></div>
+
+<div class="card"><h3><span class="tag major">lớn</span>B2 · Áo chú rể màu gì?</h3>
+<p>Ch1 (câu đố dán giấy, trang sổ, hình nhân dưới giếng): <b>áo xanh</b>, mũ đen, đai đỏ. Ch2 (bóng dưới ao, câu "mặc thêm áo cưới đỏ") và Bible (CH-17): <b>áo đỏ</b>.</p>
+<p class="rec">Đề xuất: giữ <b>áo xanh</b> (đáp án câu đố Ch1 dựa trên mệnh Mộc); sửa câu Ch2 thành "áo chú rể" và vẽ lại bóng dưới ao màu xanh (C15); cập nhật Bible.</p></div>
+
+<div class="card"><h3><span class="tag major">lớn</span>B3 · Đốt sau nửa đêm mà sớ ghi ngày 12</h3>
+<p>Viết sớ xong đồng hồ nhảy 00:00 rồi mới đốt. 00:00 ngày 3/9/1998 đã là 13/7 âm (và theo lệ, giờ Tý từ 23:00 đã sang ngày mới); cuối chương lại nói "còn ba đêm nữa là Rằm".</p>
+<p class="rec">Đề xuất: giữ nhịp 00:00 (cảnh rợn hay); ghi rõ trên sớ "đêm 12 tháng Bảy" và sửa câu cuối thành "còn hai đêm nữa là Rằm". (Cách khác: bỏ cú nhảy 00:00, đốt lúc 23:40–23:59.)</p></div>
+
+<div class="card"><h3><span class="tag major">lớn</span>B4 · Hình nhân tự dựng ở xưởng không được dùng</h3>
+<p>Người chơi mất hai câu đố để dựng khung và dán giấy chú rể, rồi lúc đốt lại dùng hình nhân ướt vớt từ giếng; không câu nào nói con ở xưởng đi đâu.</p>
+<p class="rec">Đề xuất: thêm một câu khi vớt hình nhân lên — nó giống hệt con Minh vừa dán: "bà làm hai con; con này bà đã thả xuống giếng từ trước". (Cách khác: đốt chính con ở xưởng.)</p></div>
+
+<div class="card"><h3>B5 · Bến đò: sông hay ao?</h3>
+<p>Ông lái đò nói "Sang sông", hình nhân "quay mặt ra sông", nhưng điểm bấm lại là "Mặt ao", và thư bà dặn "đừng đi qua ao" trong khi Minh buộc phải qua bằng đò. Ảnh bến đò cũng là ảnh gốc của cảnh bờ ao Ch2.</p>
+<p class="rec">Đề xuất: đổi chữ ở bến đò thành <b>sông</b> (mặt sông, bến sông); "ao" chỉ dùng cho ao sau nhà và bờ ao Ch2. Cảnh bờ ao Ch2 vẫn dùng chung ảnh — chấp nhận được vì đã chỉnh thành giờ trước bình minh.</p></div>
+
+<div class="card"><h3>B6 · Có cập nhật tài liệu thiết kế không?</h3>
+<p>Tài liệu đang lệch game ở: ngày hai mộ, câu đố dịch sớ, tủ chữ Hán, đèn pin, tên bà trong Bible, màu chú rể, và Prompt art còn bản Chương 1 cũ.</p>
+<p class="rec">Đề xuất: mình đề xuất sửa trong tài liệu dưới dạng "gợi ý" (bạn duyệt từng chỗ), không sửa thẳng.</p></div>
+
+<h2>Nhóm C · Hình cần làm trong Figma</h2>
+<div class="card">
+  <h3>Cách làm để hình mới khớp hình cũ</h3>
+  <ol>
+    <li><b>Sửa từ ảnh gốc, đừng vẽ mới.</b> Đính kèm ảnh hiện có (đường dẫn ghi ở mỗi mục) và dùng chức năng sửa ảnh, chỉ đổi đúng phần cần đổi. Vẽ mới sẽ lệch góc máy và ánh sáng.</li>
+    <li><b>Đồ vật đổi trạng thái độc lập thì làm riêng thành lớp PNG nền trong</b> (ví dụ ở xưởng: khung tre, hình nhân trên bàn, con áo đỏ đi được ba chỗ). Nếu làm ảnh nguyên khung thì số tổ hợp sẽ nổ ra. Với mỗi cảnh như vậy cần một <b>"ảnh nền sạch"</b> (đã xoá các vật đó) + từng vật một lớp.</li>
+    <li>Kích thước: ảnh nền <b>1536×864</b>; cận cảnh giữ đúng kích thước ảnh cũ; đồ trong túi 1024×1024 nền trong.</li>
+    <li>Khi có hình, mình thêm vào engine một <b>"lớp hình theo trạng thái"</b> (hiện/ẩn theo tiến trình) — việc nhỏ, làm trong một buổi.</li>
+  </ol>
+  <h3>Khối phong cách dán vào cuối mọi câu lệnh (lấy từ tab Prompt art)</h3>
+  <pre>Painterly digital painting with subtle Đông Hồ woodblock texture, palette of ink black, lacquer red, aged gold and cold moonlit blue, volumetric haze, fine film grain, uneasy stillness, high detail, 16:9. No text, no letters, no watermark, no people.</pre>
+  <h3>Negative prompt chung</h3>
+  <pre>text, letters, readable writing, watermark, logo, signature, modern objects, smartphone, plastic chairs, motorbike, car, electric wires, anime, cartoon, chibi, 3d render, CGI look, oversaturated, neon colors, blurry, lowres, jpeg artifacts, extra fingers, deformed hands, extra limbs, duplicate figures, Japanese architecture, Chinese imperial palace, Korean hanok, Western gothic, gore, blood splatter</pre>
+  <p class="muted">Mọi câu lệnh sửa ảnh dưới đây bắt đầu bằng: <i>"Use the attached image as the base. Keep the camera, composition, lighting, colours and every other object exactly the same. Change only:"</i> — đã viết sẵn trong từng khối.</p>
+</div>
+
+<h3>Chương 1</h3>
+
+<div class="card"><h3><span class="tag major">sai từ đầu</span>C1 · Gian thờ: bỏ ba nén hương vẽ sẵn ở bát giữa</h3>
+<p>Ảnh <code>bg/altar.jpg</code> và <code>bg/altar_tablets.jpg</code> vẽ sẵn ba nén đang cháy ở bát giữa to, trong khi đáp án là bát nhỏ bên phải → hình đang dẫn sai. Làm thêm một lớp "ba nén cháy ở bát phải" cho sau khi thắp.</p>
+<pre>Use the attached image as the base. Keep the camera, composition, lighting, colours and every other object exactly the same. Change only: remove the three burning red incense sticks and their smoke from the large central bronze incense burner on the ancestral altar, so the burner holds only old grey ash and a few burnt-out stubs. No incense is lit anywhere on the altar.
+[style block]</pre>
+<pre>Layer, transparent background, matching the attached altar image: three thin red incense sticks standing upright in the small bronze bowl on the right side of the altar, tips glowing orange, thin straight ribbons of smoke rising. Same perspective, scale and warm oil-lamp light as the altar image.
+[style block]</pre></div>
+
+<div class="card"><h3><span class="tag major">sai từ đầu</span>C2 · Sân đình: đồng hồ quả lắc chỉ 23:40 và 00:00</h3>
+<p>Ảnh <code>bg/petition_table.jpg</code> (và cận cảnh đồng hồ cắt từ ảnh này) đang chỉ khoảng 5 giờ, trong khi chữ và câu đố sớ dựa vào 23:40.</p>
+<pre>Use the attached image as the base. Keep the camera, composition, lighting, colours and every other object exactly the same. Change only: the hands of the tall wooden pendulum clock on the right — hour hand just before the 12, minute hand pointing at the 8 (the clock reads 11:40). Roman numerals stay as faint marks, not readable text.
+[style block]</pre>
+<pre>Same edit, second version: both clock hands overlap exactly on the 12 (the clock reads midnight).
+[style block]</pre></div>
+
+<div class="card"><h3>C3 · Xưởng hàng mã: ảnh nền sạch + 3 lớp</h3>
+<p>Ảnh <code>bg/workshop.jpg</code> đang vẽ khung tre đã dựng sẵn, không có hình nhân trên bàn, con áo đỏ cố định ở cuối xưởng. Cần: nền sạch; khung tre 2 trạng thái; hình nhân trên bàn 2 trạng thái; con áo đỏ 4 trạng thái.</p>
+<pre>Use the attached image as the base. Keep the camera, composition, lighting, colours and every other object exactly the same. Change only: remove the tall bamboo effigy frame standing left of centre and remove the red-robed effigy standing at the far end of the aisle; fill in the wall, floor and paper effigies behind them so nothing looks erased.
+[style block]</pre>
+<pre>Layer, transparent background, matching the attached workshop image (same perspective, scale and lantern light): a life-size bamboo effigy frame taken apart into four separate pieces — a head cage, a shoulders-and-arms piece, a torso cage and a legs piece — two leaning against the wall and two lying on the floor where the frame would stand.
+[style block]</pre>
+<pre>Layer, transparent background, same as above: the same bamboo effigy frame fully assembled and standing upright, life-size, lashed joints tight, empty, no paper yet.
+[style block]</pre>
+<pre>Layer, transparent background, matching the workbench in the front-left of the attached workshop image: a small bamboo effigy body lying on the workbench beside the open pattern book (not covering the book), bare bamboo ribs, no paper.
+[style block]</pre>
+<pre>Layer, same position: the same small effigy now fully pasted as a Vietnamese paper groom — green paper robe, black paper hat, red paper sash, white paper face with no eyes painted. Handmade votive paper look, slightly wrinkled, glue sheen.
+[style block]</pre>
+<pre>Four layers, transparent background, of the same life-size red-robed paper effigy (red mandarin robe with gold embroidery, winged black hat, white paper face, painted beard) as in the attached image, scaled for the workshop aisle:
+1) far end of the aisle near the back door (as now);
+2) halfway down the aisle, a little larger;
+3) in the foreground just behind the workbench, head tilted down toward the bench;
+4) fallen face down on the aisle floor at position 3, one sleeve torn open.
+[style block]</pre></div>
+
+<div class="card"><h3>C4 · Buồng bà: ngăn Sửu mở, ngăn Ngọ rỉ nước</h3>
+<p>Ảnh <code>bg/room.jpg</code>, tủ 12 ngăn bên trái (3 cột × 4 hàng, đọc theo thứ tự con giáp từ trái sang phải, trên xuống dưới: ngăn 丑 là hàng 1 cột giữa, ngăn 午 là hàng 3 cột trái).</p>
+<pre>Layer, transparent background, matching the twelve-drawer red lacquer medicine cabinet on the left of the attached image: the drawer in the top row, middle column, pulled a third of the way out, empty inside, its brass ring pull hanging. Same perspective and warm lamp light.
+[style block]</pre>
+<pre>Layer, same cabinet: the drawer in the third row, left column, closed but dark with damp, a thin trickle of water seeping from its lower edge and a small wet stain on the floor below.
+[style block]</pre></div>
+
+<div class="card"><h3>C5 · Bến đò: ông lái đò, hòn đá, hình nhân quay mặt</h3>
+<p>Ảnh <code>bg/menu.jpg</code>: điểm "Ông lái đò" nằm trên mặt nước trống (không có người); "Hòn đá đường lên bến" là mặt nước có bèo; hình nhân đang quay mặt về phía người xem — cần thêm bản "quay mặt ra sông" cho lúc trước khi lấy tờ tiền.</p>
+<pre>Use the attached image as the base. Keep everything else exactly the same. Change only: an old Vietnamese ferryman sits at the stern of the small wooden boat by the bamboo jetty — thin, in a faded brown áo bà ba and a worn conical hat, holding a long bamboo pole, face mostly in shadow. Add a flat grey stone on the muddy path in the lower left foreground.
+[style block, "no people" removed]</pre>
+<pre>Layer, transparent background: the same red-robed paper groom effigy standing among the bamboo on the right, but turned away, facing the water (we see its back).
+[style block]</pre></div>
+
+<div class="card"><h3>C6 · Giếng sau nhà: bỏ đèn và bát muối vẽ sẵn</h3>
+<p><code>bg/well.jpg</code> vẽ sẵn một ngọn đèn dầu trên thành giếng (trong khi Minh đang cầm đèn); <code>bg/well_view.jpg</code> vẽ sẵn bát muối trên thành giếng trước khi rắc.</p>
+<pre>Use the attached image as the base. Keep everything else exactly the same. Change only: remove the small oil lamp sitting on the brick rim of the well (and its glow on the water).
+[style block]</pre>
+<pre>Use the attached image (well_view) as the base. Change only: remove the bowl of salt from the well rim. Then a second version: a thin unbroken ring of white rice-salt sprinkled all around the rim.
+[style block]</pre></div>
+
+<div class="card"><h3>C7 · Buồng bà: gương soi và cửa sổ nhìn ra giếng</h3>
+<p>Điểm "Gương soi" nằm trên một cái rương, không có gương; cửa sổ nhìn ra trăng và mái đình, trong khi chữ nói nhìn thẳng ra giếng.</p>
+<pre>Use the attached image (room) as the base. Keep everything else exactly the same. Change only: on the chest at the right edge, a small old standing mirror in a dark wooden frame, its glass dim and slightly foggy; through the lattice window, instead of the temple roof, the brick well of the back yard in moonlight with its wooden windlass.
+[style block]</pre></div>
+
+<div class="card"><h3>C8 · Đồ trong túi: ba hình trang sổ khác nhau</h3>
+<p>Nửa trên, nửa dưới và trang đã ghép đang dùng chung <code>items/torn_page.png</code>, nên trong túi có hai ô giống hệt nhau.</p>
+<pre>Single object game inventory item, centered, three-quarter top view, the object filling 75% of the frame: the TOP half of an old handwritten pattern-book page, aged paper, a heading line of ink strokes at the top, a small ink sketch of a paper groom figure, the bottom edge torn raggedly. Warm oil-lamp light from the upper left, soft shadow beneath, isolated on a transparent background, clear silhouette readable at small size. Painterly digital painting, Vietnamese folk horror game, palette of aged paper, ink black, lacquer red, high detail. No readable text, no letters, no watermark.</pre>
+<pre>Same, but the BOTTOM half: torn raggedly along the TOP edge, several lines of ink strokes, a trembling ink line running right across the tear.</pre>
+<pre>Same, but the two halves laid together into one full page, the ragged tear meeting in the middle, held by a strip of old rice-paper tape.</pre></div>
+
+<h3>Chương 2</h3>
+
+<div class="card"><h3>C9 · Trong miếu: cửa hậu cung sau ban thờ</h3>
+<p><code>bg/c2_shrine.jpg</code>: điểm "Cửa hậu cung · sau ban thờ · biển treo" nằm trên khám thờ tượng, không có cửa, không có biển. Cần cửa đóng + lớp cửa hé.</p>
+<pre>Use the attached image as the base. Keep everything else exactly the same. Change only: behind the altar on the left, a narrow dark wooden door into the inner sanctum, closed, with a small blank wooden sign hanging on a cord from its frame.
+[style block]</pre>
+<pre>Layer, transparent background: the same door standing ajar, a thin strip of candle glow from inside.
+[style block]</pre></div>
+
+<div class="card"><h3>C10 · Hậu cung: rương sơn đỏ, lá sớ, điểm tìm</h3>
+<p><code>bg/c2_inner.jpg</code>: lá sớ cháy nằm sẵn trên bàn từ đầu (dù phải mở rương mới có); cận cảnh <code>cc/c2_padlock.jpg</code> là hai rương nâu, không có khoá — mà câu đố cần nhỏ dầu vào ổ khoá gỉ; hai đèn dầu trên ban thờ đang cháy trong khi câu đố tìm dấu vết nói "cạn từ lâu"; điểm "nền gạch" và vệt chân lại nằm trên mặt bàn.</p>
+<pre>Use the attached image as the base. Keep everything else exactly the same. Change only: remove the open burnt scroll from the table (bare wooden tabletop there); the two small oil lamps on the altar are cold and unlit, dry, with dust; show a strip of old brick floor in the lower left in front of the table, with faint small bare wet footprints leading toward the curtain.
+[style block]</pre>
+<pre>Close-up, matching the scene's candlelight: an old red-lacquered wooden chest, paint cracked, closed with a heavy rusted iron padlock. Second version: lid open, six rolled bundles of paper inside, each tied with string and a small blank wooden tag.
+[style block]</pre></div>
+
+<div class="card"><h3>C11 · Đường lên miếu: vải đỏ ở gốc đa, vệt chân trần</h3>
+<pre>Use the attached image (c2_road / c2_banyan) as the base. Keep everything else exactly the same. Change only: many faded red cloth strips tied around the aerial roots and low branches of the banyan, some fluttering.
+[style block]</pre>
+<pre>Use the attached image (c2_footprints) as the base. Change only: a trail of small bare wet footprints, a child's size, crossing the puddles toward the temple.
+[style block]</pre></div>
+
+<div class="card"><h3>C12 · Nghĩa địa: mộ bà Mận mái ngói sụp một góc</h3>
+<pre>Use the attached image (c2_grave_man, and the matching grave in c2_cemetery) as the base. Keep everything else exactly the same. Change only: one corner of the small tiled roof over the grave has collapsed, broken tiles on the ground, moss, no fresh offerings.
+[style block]</pre></div>
+
+<div class="card"><h3>C13 · Bóng dưới ao (tuỳ quyết định B2)</h3>
+<pre>Use the attached image (c2_reflection) as the base. Keep everything else exactly the same. Change only: the reflected groom's robe is green paper with a red sash, not red.
+[style block]</pre></div>
+
+<div class="card"><h3><span class="tag major">canon mới</span>C14 · Nghĩa địa: mộ ảnh sứ thành mộ cô Lụa</h3>
+<p>Ngôi mộ cao có ảnh sứ trong <code>bg/c2_cemetery.jpg</code> và cận cảnh <code>cc/c2_grave_duc.jpg</code> / <code>cc/c2_grave_duc_text.jpg</code> đang vẽ ảnh một ông cụ và khắc tên "Phạm Văn Đức". Tạm thời game chỉ cắt phần chân mộ (bát hương, hoa vạn thọ) và hiện chữ bia bằng tấm bia vẽ sẵn của engine.</p>
+<pre>Use the attached image (c2_grave_duc) as the base. Keep the camera, composition, lighting, colours and every other object exactly the same. Change only: the oval porcelain photo now shows a solemn teenage Vietnamese girl of the 1940s, hair in one long braid, in black and white; the stele is weathered pebble-dash cement, the carved letters shallow with faded red paint, too worn to read.
+[style block]</pre>
+<pre>Same edit on the matching tall grave in the attached cemetery background (c2_cemetery): the porcelain photo shows the same girl, no readable letters.
+[style block]</pre></div>
+
+<div class="card"><h3><span class="tag major">canon mới</span>C15 · Buồng bà: bát muối gạo cạnh đài</h3>
+<p>Điểm bấm đã chuyển sang cạnh cái đài; ảnh <code>bg/room.jpg</code> chưa có bát ở đó.</p>
+<pre>Layer, transparent background, matching the desk with the cassette radio in the attached room image: a small blue-glazed Bát Tràng bowl heaped with coarse white salt mixed with rice grains, sitting on the desk just left of the radio. Same perspective and warm oil-lamp light.
+[style block]</pre></div>
+
+<div class="card"><h3><span class="tag major">canon mới</span>C16 · Hậu cung: rương khóa móc hờ, bàn viết sớ</h3>
+<p>Cận cảnh <code>cc/c2_padlock.jpg</code> không có ổ khóa nào; trên bàn hậu cung cần nghiên mực và bút lông (thay cho lá sớ nằm sẵn).</p>
+<pre>Close-up, matching the scene's candlelight: an old red-lacquered wooden chest, paint cracked; an iron padlock hangs from the hasp, its shackle only hooked through, not snapped shut.
+[style block]</pre>
+<pre>Use the attached image (c2_inner) as the base. Change only: on the table, an inkstone with wet black ink and a calligraphy brush laid across it, a few blank sheets of paper; no scroll.
+[style block]</pre></div>
+
+<div class="card"><h3>C17 · Cận cảnh trang sổ khi đã ghép</h3>
+<p>Gộp với C8: trang đã ghép cần thấy rõ một dòng chữ run run viết <i>đè ngang chỗ rách</i>, hai nửa dòng khớp nhau.</p></div>
+
+<div class="card"><h3>Còn lại (nhỏ, làm sau cũng được)</h3>
+<ul>
+  <li>Xưởng: không có "hình nhân mẫu áo xanh" ở góc trái, "năm cuộn giấy" là chồng giấy phẳng, không có hộp đồ nghề; ô màu Mộc trên tường màu lam trong khi câu đố là xanh lá.</li>
+  <li>Gian thờ: "bàn thờ vong kê tạm bên trái" là cái bàn trống có hũ; bó hương "trên bàn thờ" nằm trên cột.</li>
+  <li>Cổng: chữ "khắc nguệch ngoạc dưới ổ khoá" vẽ thành chữ đúc ngay ngắn.</li>
+  <li>Sân đình: điểm "Bậc thềm đình" nằm ở chân cột.</li>
+  <li>Hốc cây: gợi ý "bìa đỏ" nhưng cận cảnh là tờ giấy trắng.</li>
+</ul></div>
+
+<h2>Việc tiếp theo</h2>
+<ol>
+  <li>Mình sửa toàn bộ <b>nhóm A</b>, chạy lại toàn bộ test, chụp lại các màn đổi chữ.</li>
+  <li>Bạn chọn các mục <b>nhóm B</b> (mình sẽ hỏi ngay sau báo cáo này), mình sửa theo.</li>
+  <li>Bạn làm hình <b>nhóm C</b> trong Figma; có hình là mình thêm "lớp hình theo trạng thái" vào engine và gắn vào.</li>
+</ol>
+</main>
+<script>
+document.querySelectorAll("pre").forEach((p) => {
+  const b = document.createElement("button");
+  b.className = "copy"; b.textContent = "Chép";
+  b.onclick = () => {
+    const style = document.querySelector("pre").innerText.replace(/Chép$|Đã chép$/, "").trim();
+    const t = p.innerText.replace(/Chép$|Đã chép$/, "").trim().replace("[style block]", style).replace('[style block, "no people" removed]', style.replace(", no people", ""));
+    navigator.clipboard?.writeText(t).then(() => { b.textContent = "Đã chép"; setTimeout(() => (b.textContent = "Chép"), 1500); });
+  };
+  p.appendChild(b);
+});
+</script>
+</body>
+</html>

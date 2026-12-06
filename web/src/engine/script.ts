@@ -1,6 +1,6 @@
 // The tiny scripting layer that makes the game data-driven: condition evaluation
 // and sequential (async) execution of action lists authored in the chapter JSON.
-import type { Action, AnyPuzzle, Cond, DialogueLine, DocumentDef, JsonValue, TextKey, Transition } from "./types";
+import type { Action, AnyPuzzle, Cond, DialogueLine, DocumentDef, JsonValue, Scene, TextKey, Transition } from "./types";
 import type { GameState } from "./state";
 
 // The engine services an action list can call. The Game orchestrator implements it.
@@ -14,6 +14,8 @@ export interface Runtime {
   music(track: string | null): void;
   ambient(track: string | null): void;
   fx(kind: "shake" | "flicker"): void;
+  /** Repaint the scene now, mid-chain, so a layer follows a flag the chain just set. */
+  refresh?(): void;
   note(key: TextKey): void;
   give(item: string): void;
   take(item: string): void;
@@ -130,6 +132,9 @@ export async function runActions(actions: Action[] | undefined, rt: Runtime): Pr
       case "flicker":
         rt.fx("flicker");
         break;
+      case "refresh":
+        rt.refresh?.();
+        break;
       case "wait":
         await delay(a.ms);
         break;
@@ -156,4 +161,14 @@ export async function runActions(actions: Action[] | undefined, rt: Runtime): Pr
         break;
     }
   }
+}
+
+/** The background a scene shows now: the first bgAlt whose `when` holds, else bg. */
+export function sceneBg(scene: Scene, state: GameState): string | undefined {
+  return scene.bgAlt?.find((b) => evalCond(b.when, state))?.bg ?? scene.bg;
+}
+
+/** The transparent layers drawn over a scene's background now, bottom first. */
+export function sceneLayers(scene: Scene, state: GameState): string[] {
+  return (scene.layers ?? []).filter((l) => !l.when || evalCond(l.when, state)).map((l) => l.img);
 }

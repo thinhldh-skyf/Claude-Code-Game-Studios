@@ -4,7 +4,7 @@ import type {
   Action, AnyPuzzle, ChapterData, ChapterInfo, DialogueLine, DocumentDef, GameConfig, Hotspot, ItemDef, Locale, Scene, TextKey, Transition, Tuning,
 } from "./types";
 import type { Runtime } from "./script";
-import { evalCond, runActions } from "./script";
+import { evalCond, runActions, sceneBg, sceneLayers } from "./script";
 import { content } from "./content";
 import { i18n, t } from "./i18n";
 import { api } from "./api";
@@ -414,8 +414,12 @@ export class Game implements Runtime {
     const ch = this.state.chapter;
     window.setTimeout(() => {
       for (const id of ids) void content.scene(ch, id).then((s) => {
-        const src = content.asset(s?.bg);
-        if (src) new Image().src = src;
+        if (!s) return;
+        // What the scene would show on arrival: its current background and layers.
+        for (const ref of [sceneBg(s, this.state), ...sceneLayers(s, this.state)]) {
+          const src = content.asset(ref);
+          if (src) new Image().src = src;
+        }
       });
     }, this.tuning.ui.preloadDelayMs);
   }
@@ -697,6 +701,7 @@ export class Game implements Runtime {
     return solved;
   }
   sound(id: string): void { this.audio.playSfx(id); }
+  refresh(): void { if (this.viewStack.length === 0) this.renderCurrentScene(); }
   music(track: string | null): void { this.audio.playMusic(track); }
   ambient(track: string | null): void { this.audio.playAmbient(track); }
   // Reduce-scare drops scripted shakes and lamp flickers as well as the ones on lines.
@@ -765,7 +770,7 @@ export class Game implements Runtime {
     this.ui.querySelector(":scope > .tip")?.remove();
     const r = await this.modal(() => showCloseup(this.ui, def, {
       asset: (ref) => content.asset(ref),
-      bg: content.asset(def.bg ?? this.currentScene?.bg),
+      bg: content.asset(def.bg ?? this.currentBg()),
       allowAction: !!def.action && evalCond(def.action.requires, this.state),
       logged,
       reduceMotion: this.settings.value.reduceMotion,
@@ -796,7 +801,7 @@ export class Game implements Runtime {
     this.running++;
     try {
       await this.modal(() => showCloseup(this.ui, def, {
-        asset: (ref) => content.asset(ref), bg: content.asset(def.bg ?? this.currentScene?.bg),
+        asset: (ref) => content.asset(ref), bg: content.asset(def.bg ?? this.currentBg()),
         allowAction: false, reduceMotion: this.settings.value.reduceMotion, sound: (s) => this.sound(s),
       }));
     } finally { this.release(); }
@@ -804,7 +809,7 @@ export class Game implements Runtime {
   closeupThumb(id: string): string | undefined {
     const def = this.chapterData?.closeups?.[id];
     const img = def?.faces.find((f) => f.visuals?.length)?.visuals?.[0].img;
-    return content.asset(img ?? def?.bg ?? this.currentScene?.bg);
+    return content.asset(img ?? def?.bg ?? this.currentBg());
   }
   async unlockCollectible(id: string): Promise<void> { await this.unlocks.unlockCollectible(id); }
   unlockChapter(id: string): void { this.unlockedChapters.add(id); void this.saveProgress(); }
@@ -829,6 +834,10 @@ export class Game implements Runtime {
   async save(): Promise<void> { await this.saveToSlot(0); }
 
   // ---- helpers used by screens ----
+  /** The current scene's background as it looks now (a close-up blurs it behind itself). */
+  private currentBg(): string | undefined {
+    return this.currentScene ? sceneBg(this.currentScene, this.state) : undefined;
+  }
   menuBg(): string { return content.asset("bg/menu.jpg")!; }
   journalFamily(): { titleKey: TextKey; bodyKeys: TextKey[] } | undefined {
     const f = this.chapterData?.journal?.family;

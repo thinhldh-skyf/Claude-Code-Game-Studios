@@ -4,7 +4,7 @@ import type { Hotspot, ItemDef, Scene } from "./types";
 import type { GameState } from "./state";
 import { t } from "./i18n";
 import { el, clear } from "./dom";
-import { evalCond } from "./script";
+import { evalCond, sceneBg, sceneLayers } from "./script";
 
 export interface SceneDeps {
   state: GameState;
@@ -35,18 +35,25 @@ export function renderScene(host: HTMLElement, scene: Scene, deps: SceneDeps): v
   clear(host);
   const stage = el("div", { style: "position:absolute;inset:0", class: deps.reduceMotion() ? "" : "fade" });
 
-  // background
-  const bgUrl = deps.asset(scene.bg);
+  // background, then its layers: each layer is the background's size and is laid out
+  // the same way (cover, centred, same filter), so it lands on the same pixels.
+  const bgUrl = deps.asset(sceneBg(scene, deps.state));
+  const filter = scene.bgFilter ? `filter:${scene.bgFilter};` : scene.bgBlur ? `filter:blur(${scene.bgBlur}px) brightness(.4);` : "";
   const bg = el("div", {
     style:
       "position:absolute;inset:0;background:#0b0807;background-size:cover;background-position:center;" +
       (bgUrl ? `background-image:url('${bgUrl}');` : "background:radial-gradient(ellipse at 50% 40%,#1a1008,#0b0807);") +
-      (scene.bgFilter ? `filter:${scene.bgFilter};` : scene.bgBlur ? `filter:blur(${scene.bgBlur}px) brightness(.4);` : ""),
+      filter,
   });
   stage.append(bg);
+  for (const layer of sceneLayers(scene, deps.state)) {
+    const url = deps.asset(layer);
+    if (url) stage.append(el("div", { class: "bg-layer", "data-layer": layer, "aria-hidden": "true",
+      style: `position:absolute;inset:0;background:url('${url}') center/cover no-repeat;${filter}` }));
+  }
   // vignette + top/bottom scrims to seat UI
   stage.append(el("div", { style: "position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(rgba(6,4,3,.85),rgba(6,4,3,0))" }));
-  stage.append(el("div", { style: "position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(rgba(6,4,3,0),rgba(6,4,3,.94) 62%)" }));
+  stage.append(el("div", { class: "bottom-scrim", style: `position:absolute;left:0;right:0;bottom:0;height:${scene.bottomScrim ?? 330}px;background:linear-gradient(rgba(6,4,3,0),rgba(6,4,3,.94) 62%)` }));
 
   if (scene.type === "letter" || scene.type === "intertitle" || scene.type === "flashback") {
     stage.append(renderProse(scene, deps));

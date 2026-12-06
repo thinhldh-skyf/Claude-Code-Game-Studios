@@ -25,6 +25,11 @@
    "id": "ferry",
    "type": "scene",
    "bg": "bg/menu.jpg",
+   "layers": [
+    {
+     "img": "bg/menu_layer_ong_lai_do.webp"
+    }
+   ],
    "chapterNumeral": "I",
    "chapterLabelKey": "c1.label",
    "titleKey": "c1.ferry.title",
@@ -440,7 +445,8 @@
        "op": "dialogue",
        "lines": [
         {
-         "text": "c1.road_enter.01"
+         "text": "c1.road_enter.01",
+         "speaker": "sp.minh"
         }
        ]
       }
@@ -589,6 +595,37 @@
         }
        ],
        "else": [
+        {
+         "op": "if",
+         "cond": {
+          "not": {
+           "has": "calendar"
+          }
+         },
+         "then": [
+          {
+           "op": "give",
+           "item": "calendar"
+          },
+          {
+           "op": "sound",
+           "sound": "paper"
+          },
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.gate.almanac_found",
+             "speaker": "sp.minh"
+            }
+           ]
+          },
+          {
+           "op": "note",
+           "text": "c1.note.almanac"
+          }
+         ]
+        },
         {
          "op": "puzzle",
          "puzzle": "gate_lock"
@@ -746,6 +783,14 @@
    "id": "altar",
    "type": "scene",
    "bg": "bg/altar.jpg",
+   "layers": [
+    {
+     "img": "bg/altar_huong_chay_bat_nho.webp",
+     "when": {
+      "flag": "incense_done"
+     }
+    }
+   ],
    "chapterNumeral": "I",
    "chapterLabelKey": "c1.label",
    "titleKey": "c1.altar.title",
@@ -1084,6 +1129,22 @@
      "hintAlt": [
       {
        "when": {
+        "any": [
+         {
+          "flag": "radio_done"
+         },
+         {
+          "flag": "colors_done"
+         },
+         {
+          "flag": "page_joined"
+         }
+        ]
+       },
+       "key": "c1.altar.hs.bowls.hint3"
+      },
+      {
+       "when": {
         "flag": "incense_done"
        },
        "key": "c1.altar.hs.bowls.hint2"
@@ -1386,7 +1447,15 @@
       }
      ],
      "nav": true,
-     "hintKey": "c1.altar.hs.to_workshop.hint"
+     "hintKey": "c1.altar.hs.to_workshop.hint",
+     "hintAlt": [
+      {
+       "when": {
+        "flag": "incense_done"
+       },
+       "key": "c1.altar.hs.to_workshop.hint2"
+      }
+     ]
     },
     {
      "id": "to_yard",
@@ -1754,6 +1823,24 @@
    "clockAlt": [
     {
      "when": {
+      "solved": "petition"
+     },
+     "key": "c1.house.clock.8"
+    },
+    {
+     "when": {
+      "flag": "court_intro"
+     },
+     "key": "c1.house.clock.7"
+    },
+    {
+     "when": {
+      "flag": "well_pulled"
+     },
+     "key": "c1.house.clock.6"
+    },
+    {
+     "when": {
       "flag": "page_joined"
      },
      "key": "c1.house.clock.5"
@@ -1801,7 +1888,157 @@
   "workshop": {
    "id": "workshop",
    "type": "scene",
-   "bg": "bg/workshop.jpg",
+   "bg": "bg/workshop_clean.jpg",
+   "layers": [
+    {
+     "img": "bg/ws_layer_khung_thao_roi.webp",
+     "when": {
+      "not": {
+       "flag": "frame_done"
+      }
+     }
+    },
+    {
+     "img": "bg/ws_layer_khung_da_dung.webp",
+     "when": {
+      "flag": "frame_done"
+     }
+    },
+    {
+     "img": "bg/ws_layer_hinh_nhan_ban_tran.webp",
+     "when": {
+      "not": {
+       "flag": "colors_done"
+      }
+     }
+    },
+    {
+     "img": "bg/ws_layer_hinh_nhan_ban_da_dan.webp",
+     "when": {
+      "flag": "colors_done"
+     }
+    },
+    {
+     "img": "bg/ws_layer_ao_do_1_cuoi_xuong.webp",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "flag": "colors_done"
+        }
+       },
+       {
+        "not": {
+         "flag": "workshop_salted"
+        }
+       },
+       {
+        "not": {
+         "flag": "workshop_visits",
+         "gte": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "img": "bg/ws_layer_ao_do_2_giua_loi.webp",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "flag": "colors_done"
+        }
+       },
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "flag": "workshop_salted"
+           },
+           {
+            "not": {
+             "flag": "red_salted_near"
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "not": {
+             "flag": "workshop_salted"
+            }
+           },
+           {
+            "all": [
+             {
+              "flag": "workshop_visits",
+              "gte": 2
+             },
+             {
+              "not": {
+               "flag": "workshop_visits",
+               "gte": 5
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "img": "bg/ws_layer_ao_do_3_sat_cua.webp",
+     "when": {
+      "all": [
+       {
+        "not": {
+         "flag": "colors_done"
+        }
+       },
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "flag": "workshop_salted"
+           },
+           {
+            "flag": "red_salted_near"
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "not": {
+             "flag": "workshop_salted"
+            }
+           },
+           {
+            "flag": "workshop_visits",
+            "gte": 5
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "img": "bg/ws_layer_ao_do_4_do_sap.webp",
+     "when": {
+      "flag": "colors_done"
+     }
+    }
+   ],
+   "bottomScrim": 150,
    "chapterNumeral": "I",
    "chapterLabelKey": "c1.label",
    "titleKey": "c1.workshop.title",
@@ -1828,6 +2065,9 @@
       {
        "op": "incFlag",
        "flag": "workshop_visits"
+      },
+      {
+       "op": "refresh"
       }
      ]
     },
@@ -2079,6 +2319,20 @@
           },
           "then": [
            {
+            "op": "if",
+            "cond": {
+             "flag": "workshop_visits",
+             "gte": 5
+            },
+            "then": [
+             {
+              "op": "setFlag",
+              "flag": "red_salted_near",
+              "value": true
+             }
+            ]
+           },
+           {
             "op": "setFlag",
             "flag": "workshop_salted",
             "value": true
@@ -2112,7 +2366,160 @@
        }
       ]
      },
-     "kind": "look"
+     "kind": "look",
+     "requires": {
+      "not": {
+       "flag": "colors_done"
+      }
+     }
+    },
+    {
+     "id": "red_down",
+     "x": 740,
+     "y": 545,
+     "labelKey": "c1.workshop.hs.red",
+     "actions": [
+      {
+       "op": "if",
+       "cond": {
+        "flag": "colors_done"
+       },
+       "then": [
+        {
+         "op": "closeup",
+         "id": "red_fallen"
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "flag": "workshop_salted"
+         },
+         "then": [
+          {
+           "op": "closeup",
+           "id": "red_still"
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "flag": "workshop_visits",
+            "gte": 5
+           },
+           "then": [
+            {
+             "op": "closeup",
+             "id": "red_3"
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "flag": "workshop_visits",
+              "gte": 2
+             },
+             "then": [
+              {
+               "op": "closeup",
+               "id": "red_2"
+              }
+             ],
+             "else": [
+              {
+               "op": "closeup",
+               "id": "red_1"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "use": {
+      "salt": [
+       {
+        "op": "if",
+        "cond": {
+         "flag": "colors_done"
+        },
+        "then": [
+         {
+          "op": "dialogue",
+          "lines": [
+           {
+            "text": "c1.workshop.red.fallen",
+            "speaker": "sp.minh"
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "op": "if",
+          "cond": {
+           "flag": "workshop_visits",
+           "gte": 2
+          },
+          "then": [
+           {
+            "op": "if",
+            "cond": {
+             "flag": "workshop_visits",
+             "gte": 5
+            },
+            "then": [
+             {
+              "op": "setFlag",
+              "flag": "red_salted_near",
+              "value": true
+             }
+            ]
+           },
+           {
+            "op": "setFlag",
+            "flag": "workshop_salted",
+            "value": true
+           },
+           {
+            "op": "sound",
+            "sound": "salt"
+           },
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.workshop.salted"
+             }
+            ]
+           }
+          ],
+          "else": [
+           {
+            "op": "dialogue",
+            "lines": [
+             {
+              "text": "c1.workshop.red.early",
+              "speaker": "sp.minh"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "kind": "look",
+     "requires": {
+      "flag": "colors_done"
+     }
     },
     {
      "id": "frame",
@@ -2145,6 +2552,10 @@
            "speaker": "sp.minh"
           }
          ]
+        },
+        {
+         "op": "puzzle",
+         "puzzle": "frame"
         }
        ]
       }
@@ -2410,6 +2821,9 @@
        "value": true
       },
       {
+       "op": "refresh"
+      },
+      {
        "op": "sound",
        "sound": "bamboo"
       },
@@ -2490,6 +2904,10 @@
        ]
       },
       {
+       "op": "sound",
+       "sound": "rustle"
+      },
+      {
        "op": "if",
        "cond": {
         "not": {
@@ -2511,6 +2929,9 @@
        "value": true
       },
       {
+       "op": "refresh"
+      },
+      {
        "op": "give",
        "item": "page_top"
       },
@@ -2519,13 +2940,34 @@
        "sound": "rustle"
       },
       {
-       "op": "dialogue",
-       "lines": [
+       "op": "if",
+       "cond": {
+        "flag": "workshop_salted"
+       },
+       "then": [
         {
-         "text": "c1.colors_done.01"
-        },
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.colors_done.01"
+          },
+          {
+           "text": "c1.colors_done.02"
+          }
+         ]
+        }
+       ],
+       "else": [
         {
-         "text": "c1.colors_done.02"
+         "op": "dialogue",
+         "lines": [
+          {
+           "text": "c1.colors_done.01b"
+          },
+          {
+           "text": "c1.colors_done.02"
+          }
+         ]
         }
        ]
       },
@@ -2638,6 +3080,24 @@
    "clockAlt": [
     {
      "when": {
+      "solved": "petition"
+     },
+     "key": "c1.house.clock.8"
+    },
+    {
+     "when": {
+      "flag": "court_intro"
+     },
+     "key": "c1.house.clock.7"
+    },
+    {
+     "when": {
+      "flag": "well_pulled"
+     },
+     "key": "c1.house.clock.6"
+    },
+    {
+     "when": {
       "flag": "page_joined"
      },
      "key": "c1.house.clock.5"
@@ -2686,6 +3146,38 @@
    "id": "room",
    "type": "scene",
    "bg": "bg/room.jpg",
+   "layers": [
+    {
+     "img": "bg/room_layer_cua_so_nhin_ra_gieng.webp"
+    },
+    {
+     "img": "bg/room_layer_guong_soi.webp"
+    },
+    {
+     "img": "bg/room_layer_ngan_ngo_ri_nuoc.webp"
+    },
+    {
+     "img": "bg/room_layer_ngan_suu_mo.webp",
+     "when": {
+      "solved": "cabinet"
+     }
+    },
+    {
+     "img": "bg/room_layer_bat_muoi_canh_dai.webp",
+     "when": {
+      "all": [
+       {
+        "lacks": "salt"
+       },
+       {
+        "not": {
+         "flag": "salt_taken"
+        }
+       }
+      ]
+     }
+    }
+   ],
    "chapterNumeral": "I",
    "chapterLabelKey": "c1.label",
    "titleKey": "c1.room.title",
@@ -3170,8 +3662,8 @@
     },
     {
      "id": "salt",
-     "x": 760,
-     "y": 540,
+     "x": 320,
+     "y": 430,
      "labelKey": "c1.room.hs.salt",
      "actions": [
       {
@@ -3730,6 +4222,24 @@
    "clockAlt": [
     {
      "when": {
+      "solved": "petition"
+     },
+     "key": "c1.house.clock.8"
+    },
+    {
+     "when": {
+      "flag": "court_intro"
+     },
+     "key": "c1.house.clock.7"
+    },
+    {
+     "when": {
+      "flag": "well_pulled"
+     },
+     "key": "c1.house.clock.6"
+    },
+    {
+     "when": {
       "flag": "page_joined"
      },
      "key": "c1.house.clock.5"
@@ -4006,7 +4516,40 @@
          "lines": [
           {
            "text": "c1.well_pull.01"
-          },
+          }
+         ]
+        },
+        {
+         "op": "if",
+         "cond": {
+          "flag": "colors_done"
+         },
+         "then": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.well_pull.twin",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ],
+         "else": [
+          {
+           "op": "dialogue",
+           "lines": [
+            {
+             "text": "c1.well_pull.book",
+             "speaker": "sp.minh"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "dialogue",
+         "lines": [
           {
            "text": "c1.well_pull.02",
            "speaker": "sp.minh"
@@ -4453,12 +4996,40 @@
       "flag": "chapter_done"
      }
     }
+   ],
+   "clockAlt": [
+    {
+     "when": {
+      "solved": "petition"
+     },
+     "key": "c1.yard.clock.4"
+    },
+    {
+     "when": {
+      "flag": "court_intro"
+     },
+     "key": "c1.yard.clock.3"
+    },
+    {
+     "when": {
+      "flag": "well_pulled"
+     },
+     "key": "c1.yard.clock.2"
+    }
    ]
   },
   "courtyard": {
    "id": "courtyard",
    "type": "scene",
    "bg": "bg/courtyard.jpg",
+   "bgAlt": [
+    {
+     "when": {
+      "solved": "petition"
+     },
+     "bg": "bg/courtyard_0000.jpg"
+    }
+   ],
    "chapterNumeral": "I",
    "chapterLabelKey": "c1.label",
    "titleKey": "c1.court.title",
@@ -4535,7 +5106,15 @@
       }
      ],
      "hintKey": "c1.court.hs.table.hint",
-     "kind": "use"
+     "kind": "use",
+     "hintAlt": [
+      {
+       "when": {
+        "solved": "petition"
+       },
+       "key": "c1.court.hs.table.hint2"
+      }
+     ]
     },
     {
      "id": "steps",
@@ -5004,6 +5583,9 @@
      "wrongKey": "c1.petition.wrong",
      "onSolve": [
       {
+       "op": "refresh"
+      },
+      {
        "op": "give",
        "item": "petition"
       },
@@ -5048,7 +5630,7 @@
   "end": {
    "id": "end",
    "type": "intertitle",
-   "bg": "bg/courtyard.jpg",
+   "bg": "bg/courtyard_0000.jpg",
    "bgBlur": 6,
    "titleKey": "c1.end.title",
    "ambient": null,
@@ -5127,8 +5709,7 @@
        "speaker": "sp.minh"
       },
       {
-       "text": "c1.cabinet_done.03",
-       "speaker": "sp.minh"
+       "text": "c1.cabinet_done.03"
       }
      ]
     },
@@ -5192,7 +5773,8 @@
        "style": "page",
        "bodyKeys": [
         "c1.page.top.1",
-        "c1.page.top.2"
+        "c1.page.top.2",
+        "c1.page.torn"
        ]
       }
      }
@@ -5233,7 +5815,8 @@
        "style": "page",
        "bodyKeys": [
         "c1.page.bot.1",
-        "c1.page.bot.2"
+        "c1.page.bot.2",
+        "c1.page.torn"
        ]
       }
      }
@@ -5242,17 +5825,8 @@
   ],
   "page_full": [
    {
-    "op": "document",
-    "doc": {
-     "style": "page",
-     "bodyKeys": [
-      "c1.page.top.1",
-      "c1.page.top.2",
-      "c1.page.bot.1",
-      "c1.page.bot.2",
-      "c1.page.bot.3"
-     ]
-    }
+    "op": "closeup",
+    "id": "page13"
    }
   ],
   "comb": [
@@ -6437,6 +7011,11 @@
     "actions": [
      {
       "op": "setFlag",
+      "flag": "red_salted_near",
+      "value": true
+     },
+     {
+      "op": "setFlag",
       "flag": "workshop_salted",
       "value": true
      },
@@ -6787,7 +7366,7 @@
     {
      "visuals": [
       {
-       "img": "bg/petition_table.jpg",
+       "img": "bg/petition_table_0000.jpg",
        "w": 300,
        "h": 375,
        "pos": "84% 40%"
@@ -6960,13 +7539,68 @@
       "sound": "click"
      },
      {
-      "op": "dialogue",
-      "lines": [
+      "op": "if",
+      "cond": {
+       "flag": "seen_radio_dead"
+      },
+      "then": [
        {
-        "text": "c1.toolbox.02",
-        "speaker": "sp.minh"
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.toolbox.02",
+          "speaker": "sp.minh"
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "op": "dialogue",
+        "lines": [
+         {
+          "text": "c1.toolbox.02b",
+          "speaker": "sp.minh"
+         }
+        ]
        }
       ]
+     }
+    ]
+   }
+  },
+  "page13": {
+   "kind": "look",
+   "titleKey": "c1.cc.page13.title",
+   "placeKey": "c1.cc.page13.place",
+   "faces": [
+    {
+     "visuals": [
+      {
+       "img": "cc/trang13_da_ghep.jpg",
+       "w": 560,
+       "h": 315,
+       "altKey": "c1.cc.page13.alt"
+      }
+     ]
+    }
+   ],
+   "action": {
+    "labelKey": "c1.cc.page13.read",
+    "sound": "paper",
+    "actions": [
+     {
+      "op": "document",
+      "doc": {
+       "style": "page",
+       "bodyKeys": [
+        "c1.page.full.1",
+        "c1.page.top.2",
+        "c1.page.bot.1",
+        "c1.page.bot.2",
+        "c1.page.bot.3"
+       ]
+      }
      }
     ]
    }

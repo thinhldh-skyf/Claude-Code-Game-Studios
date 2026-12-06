@@ -179,17 +179,17 @@
     "page_top": {
       "nameKey": "item.page_top.name",
       "descKey": "item.page_top.desc",
-      "icon": "items/torn_page.png"
+      "icon": "items/page_top.webp"
     },
     "page_bottom": {
       "nameKey": "item.page_bottom.name",
       "descKey": "item.page_bottom.desc",
-      "icon": "items/torn_page.png"
+      "icon": "items/page_bottom.webp"
     },
     "page_full": {
       "nameKey": "item.page_full.name",
       "descKey": "item.page_full.desc",
-      "icon": "items/torn_page.png"
+      "icon": "items/page_full.webp"
     },
     "salt": {
       "nameKey": "item.salt.name",
@@ -317,15 +317,15 @@
       "id": "paper_c1_2",
       "chapter": "c1",
       "kind": "paper",
-      "nameKey": "c1.hidden.01",
-      "descKey": "c1.hidden.01"
+      "nameKey": "c1.hidden.02",
+      "descKey": "c1.hidden.02"
     },
     {
       "id": "paper_c1_3",
       "chapter": "c1",
       "kind": "paper",
-      "nameKey": "c1.hidden.01",
-      "descKey": "c1.hidden.01"
+      "nameKey": "c1.hidden.03",
+      "descKey": "c1.hidden.03"
     },
     {
       "id": "paper_c2_1",

@@ -109,13 +109,12 @@ test("chapter 2 can be played from its start to the ending", async ({ page }) =>
     await goTo(page, "gate", "yard");
   });
 
-  await test.step("yard: stele, the key in the ash, the oil lamp", async () => {
+  await test.step("yard: stele, warm ash in the urn, the table", async () => {
     await shot(page, "02-yard");
     await look(page, "stele");
-    await takeFrom(page, "urn");
-    await takeFrom(page, "table");
-    expect(await has(page, "chest_key")).toBe(true);
-    expect(await has(page, "lamp_mieu")).toBe(true);
+    await look(page, "urn");
+    await look(page, "table");
+    expect(await has(page, "chest_key")).toBe(false); // canon 5/12: the chest is only hooked shut, no key
     await goTo(page, "door", "shrine");
   });
 
@@ -183,17 +182,15 @@ test("chapter 2 can be played from its start to the ending", async ({ page }) =>
     await settle(page);
   });
 
-  await test.step("inner sanctum: oil the lock, open the chest, translate", async () => {
+  await test.step("inner sanctum: the desk, unhook the chest, translate", async () => {
     await shot(page, "05-inner");
-    await look(page, "chest");
-    await use(page, "chest_key", "chest"); // rusted shut
-    expect(await flag(page, "chest_open")).toBeNull();
-    await use(page, "lamp_mieu", "chest");
-    expect(await flag(page, "lock_oiled")).toBe(true);
-    expect(await has(page, "lamp_mieu")).toBe(true); // oiling the lock does not use the lamp up
-    await page.locator(`.invbar .slot[data-item="chest_key"]`).click();
-    await ring(page, "chest").click();
+    await hs(page, "scroll"); // before the chest: just the master's petition desk
+    expect(await hn(page, (g) => g.state.solved.has("translate"))).toBe(false);
+    await ring(page, "chest").click(); // the padlock close-up: only hooked through
+    await expect(page.locator(".closeup")).toBeVisible();
+    await page.keyboard.press("Escape");
     await settle(page);
+    expect(await flag(page, "chest_open")).toBe(true);
     await expect(puzzle(page)).toBeVisible();
     await puzzle(page).getByRole("button", { exact: true, name: t("c2.chest.b2") }).click();
     await expect(feedback(page)).toContainText(t("c2.chest.trap2").slice(0, 12));
@@ -329,7 +326,7 @@ test("at phone size every chapter 2 hotspot ring can be clicked", async ({ page 
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const ui = document.getElementById("ui-layer")!;
     const strip = () => ui.querySelectorAll(":scope > .dlg-layer, :scope > .scrim, :scope > .closeup, :scope > [role=dialog]:not(.view), :scope > .tip").forEach((n) => n.remove());
-    for (const id of ["letter", "comb", "calendar", "salt", "lamp_mieu", "flashlight", "chest_key", "coin_tu"]) g.state.inventory.set(id, 1);
+    for (const id of ["letter", "comb", "calendar", "salt", "flashlight", "coin_tu"]) g.state.inventory.set(id, 1);
     const covered: string[] = [];
     for (const id of scenes) {
       void g.enterScene(id, true); await sleep(200); strip(); g.running = 0;

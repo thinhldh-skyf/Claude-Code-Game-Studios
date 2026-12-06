@@ -11,8 +11,8 @@ export const C2 = {
   translate: { l1: "the", l2: "quy", l3: "sieu", l4: "giap" },
   /** The dark sanctum: the four signs of someone there tonight (the rest are decoys). */
   search: ["candle_l", "curtain_r", "chest", "floor"],
-  ledger: { man: "14/7", nhi: "20/12" },
-  ledgerOneWrong: { man: "14/7", nhi: "8/2" }, // the solar date left in
+  ledger: { man: "13/6", nhi: "15/12" },
+  ledgerOneWrong: { man: "13/6", nhi: "20/1" }, // the solar date left in
   /** Graves in lunar death-day order; the solar order would start with "can". */
-  graves: ["duc", "man", "luc", "tao", "nhi", "can"],
+  graves: ["lua", "man", "luc", "tao", "nhi", "can"],
 };

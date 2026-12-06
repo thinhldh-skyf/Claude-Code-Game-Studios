@@ -236,3 +236,31 @@ test("the chapter 2 pond has its own pre-dawn art, with no moon in the sky", asy
   await page.waitForTimeout(300);
   await shot(page, "05-pond-before-dawn");
 });
+
+// ---- the paper groom finished: the red effigy's fall depends on the salt ----
+// Thoại doc (5/12): salted → it falls face down at the salt line; not salted → it falls
+// to the floor. The top half of page 13 drops from its sleeve either way.
+for (const salted of [true, false]) {
+  test(`pasting the last sheet drops the red effigy ${salted ? "at the salt line" : "on the floor"}`, async ({ page }) => {
+    await newGame(page);
+    await settle(page);
+    await hn(page, (g, s) => {
+      g.state.setFlag("frame_done", true);
+      g.state.setFlag("workshop_visits", 3);
+      if (s) g.state.setFlag("workshop_salted", true);
+      void g.enterScene("workshop");
+    }, salted);
+    await settle(page);
+    await page.locator("#ui-layer > .tip button").click().catch(() => {}); // the first-run tip would cover the line
+    await hn(page, (g) => { void g.runChain(g.currentScene.puzzles.paper.onSolve); });
+    const dlg = page.locator("#ui-layer > .dlg-layer");
+    const line = t(salted ? "c1.colors_done.01" : "c1.colors_done.01b");
+    await expect(dlg).toContainText(line);
+    await expect(dlg).toBeVisible();
+    await page.waitForTimeout(4000); // let the line finish typing out before the shot
+    await shot(page, salted ? "red-falls-salted" : "red-falls-unsalted");
+    await settle(page);
+    expect(await hn(page, (g) => g.state.inventory.has("page_top"))).toBe(true);
+    expect(await hn(page, (g) => g.state.getFlag("colors_done"))).toBe(true);
+  });
+}
