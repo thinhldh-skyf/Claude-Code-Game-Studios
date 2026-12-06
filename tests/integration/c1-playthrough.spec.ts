@@ -76,9 +76,22 @@ const feedback = (page: Page) => puzzle(page).locator("[role=status]").first();
 async function confirm(page: Page): Promise<void> {
   await puzzle(page).locator(".pz-foot .btn").click();
 }
-async function solved(page: Page, id: string): Promise<void> {
-  await expect.poll(() => page.evaluate((p) => (window as unknown as { __hn: { state: { solved: Set<string> } } }).__hn.state.solved.has(p), id)).toBe(true);
+async function solved(page: Page, id: string, timeout = 5000): Promise<void> {
+  await expect.poll(() => page.evaluate((p) => (window as unknown as { __hn: { state: { solved: Set<string> } } }).__hn.state.solved.has(p), id), { timeout }).toBe(true);
   await settle(page);
+}
+/** Grandma's tape deck: fast-forward to just short of the reading, stop, press play and
+ *  let the tape run into the message; it is solved once the message has played out. */
+async function playTape(page: Page, at: number): Promise<void> {
+  const deck = page.locator("#ui-layer > .deckstage");
+  const key = (k: string) => deck.locator(`.dk-key[data-key="${k}"]`);
+  const counter = async () => Number(await deck.getAttribute("data-counter"));
+  await key("ff").click();
+  await expect.poll(counter, { timeout: 30_000, intervals: [20] }).toBeGreaterThanOrEqual(at - 6);
+  await key("stop").click();
+  expect(await counter()).toBeLessThanOrEqual(at + 4); // past that, play would miss the message
+  await key("play").click();
+  await expect.poll(() => deck.count(), { timeout: 60_000 }).toBe(0);
 }
 
 // ---- the playthrough ----
@@ -210,10 +223,7 @@ test("chapter 1 can be played from a new game to the ending", async ({ page }) =
   await test.step("room: power the radio, play part 3, the comb and the mirror, the sill", async () => {
     await use(page, "batteries", "radio");
     await use(page, "cassette", "radio");
-    const tape = String(C1.tape).padStart(3, "0");
-    const steps: [string, number][] = [["puzzle.counter.fwd100", Number(tape[0])], ["puzzle.counter.fwd10", Number(tape[1])], ["puzzle.counter.fwd1", Number(tape[2])]];
-    for (const [key, n] of steps) for (let k = 0; k < n; k++) await puzzle(page).getByRole("button", { exact: true, name: t(key) }).click();
-    await confirm(page);
+    await playTape(page, C1.tape);
     await solved(page, "cassette");
     await use(page, "comb", "mirror");
     expect(await flag(page, "mirror_done")).toBe(true);
@@ -451,8 +461,11 @@ test("puzzles read out the tape counter and the almanac page, and show the incen
 
   await open("room", "cassette");
   await expect(puzzle(page).locator(".hintpill")).toHaveAttribute("aria-label", /\d/); // "…, còn 4 nén"
-  await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.counter.fwd10") }).click();
-  await expect(puzzle(page).locator("[aria-live]").filter({ hasText: "010" })).toHaveCount(1);
+  await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.deck.ff") }).click();
+  await page.waitForTimeout(300);
+  await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.deck.stop") }).click();
+  const reads = new RegExp(t("puzzle.deck.at", { n: "\\d{3}" }).replace(/\./g, "\\."));
+  await expect(puzzle(page).locator("[aria-live]").filter({ hasText: reads })).toHaveCount(1);
   await page.keyboard.press("Escape");
 
   await open("gate", "almanac");

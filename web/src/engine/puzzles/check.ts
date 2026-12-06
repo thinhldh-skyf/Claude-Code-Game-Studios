@@ -4,7 +4,7 @@
 // what the player still has to do; it never says what the right answer is.
 import type {
   AssemblePuzzle, ChoosePuzzle, CodeLockPuzzle, CounterPuzzle, DivinationPuzzle, FormField, FormPuzzle,
-  IncensePuzzle, MatchPuzzle, RotatePuzzle, SearchPuzzle, SequencePuzzle, TextKey, WheelsPuzzle,
+  IncensePuzzle, MatchPuzzle, RotatePuzzle, SearchPuzzle, SequencePuzzle, TapeLine, TextKey, WheelsPuzzle,
 } from "../types";
 
 /** Solved, or not with the line to say (undefined: the generic "puzzle.wrong"). */
@@ -16,6 +16,44 @@ const no = (key?: TextKey): Verdict => ({ ok: false, key });
 
 export const codeOpens = (def: CodeLockPuzzle, digits: number[]): boolean => digits.join("") === def.solution;
 export const counterAt = (def: CounterPuzzle, pos: number): boolean => pos === def.solution;
+
+// ---- the tape deck: what plays where ----
+
+/** One recorded stretch of the tape. The last one is the solution. */
+export interface TapeSegment { start: number; lines: TapeLine[]; solve: boolean }
+
+/** The tape's recorded stretches in counter order: each stop, then the solution. */
+export function tapeSegments(def: CounterPuzzle): TapeSegment[] {
+  const note = (text: TextKey) => def.deck?.notes?.find((n) => n.lineKey === text)?.noteKey;
+  const stops = def.stops.map((s) => ({ start: s.value, lines: s.lineKeys.map((text) => ({ text, noteKey: note(text) })), solve: false }));
+  const sol = { start: def.solution, lines: def.deck?.solveLines ?? [], solve: true };
+  return [...stops, sol].sort((a, b) => a.start - b.start);
+}
+
+/** The stretch PLAY starts at this reading: within `within` counts after its start. */
+export const segmentAt = (segs: TapeSegment[], pos: number, within: number): number =>
+  segs.findIndex((s) => pos >= s.start && pos <= s.start + within);
+
+/** The stretch winding passes through, so garbled words leak out (-1: blank tape). */
+export const garbleAt = (segs: TapeSegment[], pos: number, before: number, after: number): number =>
+  segs.findIndex((s) => pos >= s.start - before && pos <= s.start + after);
+
+/** The counter one step on, held between 0 and the tape's end. */
+export const windTape = (pos: number, by: number, end: number): number => Math.max(0, Math.min(end, pos + by));
+
+/** "Bà: Minh à…" → the speaker and the words; a line without a short name before a
+ *  colon has no speaker. */
+export function splitSpeaker(line: string): { who: string; body: string } {
+  const m = /^([^:.!?…]{1,16}):\s+([\s\S]*)$/.exec(line);
+  return m ? { who: m[1], body: m[2] } : { who: "", body: line };
+}
+
+/** The words of a line; a word written "*hai" is stressed. */
+export const tapeWords = (body: string): { text: string; stress: boolean }[] =>
+  body.split(/\s+/).filter(Boolean).map((w) => (w.startsWith("*") && w.length > 1 ? { text: w.slice(1), stress: true } : { text: w, stress: false }));
+
+/** The line as plain text, stress marks taken out. */
+export const plainLine = (line: string): string => line.replace(/(^|\s)\*(?=\S)/g, "$1");
 
 // ---- sequence / assemble ----
 

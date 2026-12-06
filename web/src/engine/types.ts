@@ -445,6 +445,61 @@ export interface CounterPuzzle extends PuzzleBase {
   solution: number;
   coverKey?: TextKey; // what is written on the tape cover
   stops: { value: number; lineKeys: TextKey[] }[]; // other positions that play something
+  /** Drawn as the radio itself: the deck's picture fills the stage, its piano keys
+   *  play, wind and stop the tape, and what plays runs as subtitles. */
+  deck?: TapeDeck;
+}
+
+/** One line on a tape. A word starting with "*" is stressed (drawn larger and lit);
+ *  a text of the form "Bà: …" names its speaker before the colon. */
+export interface TapeLine {
+  text: TextKey;
+  speaker?: TextKey;
+  /** Pinned as a slip from Minh's notebook once the line has played. */
+  noteKey?: TextKey;
+  /** The lamp dips and the words shake while it plays (off with softer scares). */
+  scary?: boolean;
+}
+
+/** The full-stage tape deck. Coordinates are stage px (1280×720) over `art`. */
+export interface TapeDeck {
+  art: string;
+  placeKey?: TextKey;
+  /** Grandma's handwriting on the cassette label: who it is for, and the marks. */
+  labelKey: TextKey;
+  marksKey: TextKey;
+  /** Minh's line on opening, and on pressing record or eject (before / after the end). */
+  introKey?: TextKey;
+  recKey?: TextKey;
+  ejectKey?: TextKey;
+  ejectDoneKey?: TextKey;
+  /** Shown under the subtitles while blank tape plays. */
+  hissKey?: TextKey;
+  /** What plays at the solution; when it ends the puzzle is solved. */
+  solveLines: TapeLine[];
+  /** A stop's line that pins a slip from Minh's notebook once it has played. */
+  notes?: { lineKey: TextKey; noteKey: TextKey }[];
+  /** Highest counter reading (the tape's end). */
+  end: number;
+  /** A stop plays when PLAY reaches it within this many counts. */
+  catchWithin: number;
+  /** Scanning hears garbled words this far before and after a recorded stretch. */
+  garbleBefore: number;
+  garbleAfter: number;
+  /** Pacing, ms: one count while winding, one count while playing, one subtitle
+   *  word, the pause after a line, how long a line of Minh's stays. */
+  scanMs: number;
+  playMs: number;
+  wordMs: number;
+  linePauseMs: number;
+  sayMs: number;
+  /** Where the pieces sit on the art. */
+  keys: { x: number; y: number };
+  keyGap: number[];
+  counter: { x: number; y: number };
+  reels: { x: number; y: number }[];
+  label: { x: number; y: number; w: number };
+  speakers: { x: number; y: number; d: number }[];
 }
 
 export interface WheelsPuzzle extends PuzzleBase {

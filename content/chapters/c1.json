@@ -3885,8 +3885,7 @@
       {
        "value": 0,
        "lineKeys": [
-        "c1.tape.s1.1",
-        "c1.tape.s1.2"
+        "c1.tape.s1.sing"
        ]
       },
       {
@@ -3910,36 +3909,8 @@
        "item": "cassette"
       },
       {
-       "op": "sound",
-       "sound": "tape"
-      },
-      {
        "op": "dialogue",
        "lines": [
-        {
-         "text": "c1.radio_done.01",
-         "speaker": "sp.ba"
-        },
-        {
-         "text": "c1.radio_done.02",
-         "speaker": "sp.ba"
-        },
-        {
-         "text": "c1.radio_done.03"
-        },
-        {
-         "text": "c1.radio_done.04",
-         "speaker": "sp.ba"
-        },
-        {
-         "text": "c1.radio_done.05",
-         "speaker": "sp.ba",
-         "fx": "flicker"
-        },
-        {
-         "text": "c1.radio_done.06",
-         "speaker": "sp.minh"
-        },
         {
          "text": "c1.comb.01"
         },
@@ -3965,7 +3936,101 @@
        "op": "note",
        "text": "c1.note.tape"
       }
-     ]
+     ],
+     "deck": {
+      "art": "bg/room_tape_deck.jpg",
+      "placeKey": "c1.tape.place",
+      "labelKey": "c1.tape.label",
+      "marksKey": "c1.tape.marks",
+      "introKey": "c1.tape.intro",
+      "recKey": "c1.tape.rec",
+      "ejectKey": "c1.tape.eject",
+      "ejectDoneKey": "c1.tape.eject_done",
+      "hissKey": "c1.tape.hiss",
+      "notes": [
+       {
+        "lineKey": "c1.tape.s2.2",
+        "noteKey": "c1.tape.note214"
+       }
+      ],
+      "solveLines": [
+       {
+        "text": "c1.radio_done.01",
+        "speaker": "sp.ba"
+       },
+       {
+        "text": "c1.radio_done.02",
+        "speaker": "sp.ba"
+       },
+       {
+        "text": "c1.radio_done.03"
+       },
+       {
+        "text": "c1.radio_done.04",
+        "speaker": "sp.ba"
+       },
+       {
+        "text": "c1.radio_done.05",
+        "speaker": "sp.ba",
+        "scary": true
+       },
+       {
+        "text": "c1.radio_done.06",
+        "speaker": "sp.minh"
+       }
+      ],
+      "end": 299,
+      "catchWithin": 4,
+      "garbleBefore": 6,
+      "garbleAfter": 30,
+      "scanMs": 55,
+      "playMs": 850,
+      "wordMs": 150,
+      "linePauseMs": 1500,
+      "sayMs": 4200,
+      "keys": {
+       "x": 474,
+       "y": 131
+      },
+      "keyGap": [
+       49,
+       50,
+       49,
+       50,
+       48
+      ],
+      "counter": {
+       "x": 576,
+       "y": 395
+      },
+      "reels": [
+       {
+        "x": 545,
+        "y": 275
+       },
+       {
+        "x": 665,
+        "y": 275
+       }
+      ],
+      "label": {
+       "x": 519,
+       "y": 240,
+       "w": 204
+      },
+      "speakers": [
+       {
+        "x": 232,
+        "y": 210,
+        "d": 216
+       },
+       {
+        "x": 792,
+        "y": 210,
+        "d": 216
+       }
+      ]
+     }
     },
     "cabinet": {
      "id": "cabinet",
@@ -7287,11 +7352,14 @@
      "visuals": [
       {
        "img": "cc/jar.jpg",
-       "w": 340,
-       "h": 330
+       "w": 460,
+       "h": 448
       }
      ],
-     "sayKey": "c1.jar.01"
+     "sayKey": "c1.jar.01",
+     "notesKeys": [
+      "c1.cc.jar.n1"
+     ]
     }
    ]
   },
