@@ -16,6 +16,8 @@ export interface PuzzleDeps {
   wrongNote?: () => string | undefined;
   /** Incense left and the cap, for the puzzle's own "Hỏi bà" pill. */
   incense?: () => [number, number];
+  /** Master × effects volume, 0..1, for sounds a puzzle makes itself. */
+  volume?: () => number;
   /** Settings → softer scares: puzzles skip their own stings. */
   reduceScare?: boolean;
   /** The tunable settings: pause before a solved puzzle closes, wheels pacing. */

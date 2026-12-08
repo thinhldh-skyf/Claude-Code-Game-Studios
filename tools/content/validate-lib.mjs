@@ -121,6 +121,7 @@ export function checkPuzzle(p, where) {
       if (!(p.solution >= 0 && p.solution < 10 ** p.digits)) bad(`solution ${p.solution} does not fit ${p.digits} digits`);
       if (p.deck) {
         if (!(p.deck.end >= p.solution && p.deck.end < 10 ** p.digits)) bad(`deck end ${p.deck.end} is not between the solution and ${10 ** p.digits - 1}`);
+        if (!(p.deck.start >= 0 && p.deck.start <= p.deck.end)) bad(`deck start ${p.deck.start} is not on the tape (0..${p.deck.end})`);
         for (const s of p.stops ?? []) if (s.value > p.deck.end) bad(`stop ${s.value} is past the deck's end ${p.deck.end}`);
         if (p.deck.keyGap?.length !== 5) bad("deck needs 5 gaps between its 6 keys");
         if (!p.deck.solveLines?.length) bad("deck plays nothing at the solution");
@@ -236,6 +237,11 @@ export function checkContent({ game, tables, chapters, exists, engine = { keys: 
         if (n.backdrop && !asset(n.backdrop)) problems.push(`${at}: backdrop missing ${n.backdrop}`);
         if (n.kind === "search" && !asset(n.img)) problems.push(`${at}: search picture missing ${n.img}`);
         if (n.kind === "counter" && n.deck && !asset(n.deck.art)) problems.push(`${at}: tape deck picture missing ${n.deck.art}`);
+        if (n.kind === "incense" && n.altar) {
+          if (!asset(n.altar.stickImg)) problems.push(`${at}: altar incense picture missing ${n.altar.stickImg}`);
+          for (const b of n.bowls ?? []) if (!b.zone || !b.tag) problems.push(`${at}: altar bowl ${b.id} has no zone or tag on the stage`);
+          if (!(n.bowls ?? []).some((b) => b.id === n.answer?.bowl)) problems.push(`${at}: incense answer bowl ${n.answer?.bowl} is not one of its bowls`);
+        }
         if (n.kind === "reveal" && n.stage) for (const f of [n.stage.bg, n.stage.lamp]) if (!asset(f)) problems.push(`${at}: well stage picture missing ${f}`);
         if (n.img && n.labelKey && !asset(n.img)) problems.push(`${at}: tile img missing ${n.img}`);
         // A choice ends the dialogue (the chosen actions run instead), so any line

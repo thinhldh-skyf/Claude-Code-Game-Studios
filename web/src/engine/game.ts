@@ -657,6 +657,7 @@ export class Game implements Runtime {
       onHint: () => { this.currentPuzzleId = def.id; this.showHint(); },
       incense: () => [this.state.incense, this.tuning.hints.cap],
       reduceScare: this.settings.value.reduceScare,
+      volume: () => this.settings.value.volMaster * this.settings.value.volSfx,
       tuning: this.tuning,
       sound: (s) => this.sound(s),
       asset: (r) => content.asset(r),
@@ -765,7 +766,7 @@ export class Game implements Runtime {
     let logged: TextKey | undefined;
     if (fresh && !logOnTake) {
       this.state.setFlag(`note:${def.logKey}`, `cc:${id}`);
-      logged = def.logKey;
+      logged = def.logLabelKey ?? def.logKey;
     }
     this.ui.querySelector(":scope > .tip")?.remove();
     const r = await this.modal(() => showCloseup(this.ui, def, {
@@ -782,7 +783,7 @@ export class Game implements Runtime {
     if (r === "action" && def.action) {
       if (fresh && logOnTake && def.logKey) {
         this.state.setFlag(`note:${def.logKey}`, `cc:${id}`);
-        this.toast(`${t("cc.logged")} · ${t(def.logKey)}`);
+        this.toast(`${t("cc.logged")} · ${t(def.logLabelKey ?? def.logKey)}`);
       }
       await runActions(def.action.actions, this);
     }

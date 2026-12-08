@@ -11,7 +11,7 @@ export const C1 = {
   tablets: ["lua", "gai", "khang", "loc", "duc"],
   tabletsMirror: ["duc", "loc", "khang", "gai", "lua"],
   /** Incense: the bowl before Grandpa's photo, three sticks. */
-  incense: { bowlKey: "c1.incense.right", sticks: 3 },
+  incense: { bowl: "right", bowlKey: "c1.incense.right", sticks: 3 },
   /** Frame: quarter turns each piece needs from its start (arms, legs, head, body). */
   frameClicks: [1, 2, 2, 3],
   /** Paper colours for Minh (Quý Sửu, Tang Đố Mộc). */

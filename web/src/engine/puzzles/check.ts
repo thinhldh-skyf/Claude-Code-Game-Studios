@@ -34,11 +34,17 @@ export function tapeSegments(def: CounterPuzzle): TapeSegment[] {
 export const segmentAt = (segs: TapeSegment[], pos: number, within: number): number =>
   segs.findIndex((s) => pos >= s.start && pos <= s.start + within);
 
-/** The stretch winding passes through, so garbled words leak out (-1: blank tape). */
-export const garbleAt = (segs: TapeSegment[], pos: number, before: number, after: number): number =>
+/** The stretch winding passes through, so a voice chirps out (-1: blank tape). */
+export const zoneAt = (segs: TapeSegment[], pos: number, before: number, after: number): number =>
   segs.findIndex((s) => pos >= s.start - before && pos <= s.start + after);
 
-/** The counter one step on, held between 0 and the tape's end. */
+/** What the counter reads at an absolute position, reset at `offset`. */
+export const counterShows = (pos: number, offset: number, digits: number): number => {
+  const m = 10 ** digits;
+  return (((pos - offset) % m) + m) % m;
+};
+
+/** The tape one step on, held between the head (0) and the tail. */
 export const windTape = (pos: number, by: number, end: number): number => Math.max(0, Math.min(end, pos + by));
 
 /** "Bà: Minh à…" → the speaker and the words; a line without a short name before a
@@ -85,6 +91,16 @@ export const matchSolved = (def: MatchPuzzle, assign: Record<string, string>): b
   def.left.every((l) => assign[l.id] === def.solution[l.id]);
 export const incenseSolved = (def: IncensePuzzle, bowl: string | null, count: number): boolean =>
   bowl === def.answer.bowl && count === def.answer.count;
+/** Sticks planted across the bowls: right only when every one is in the answer's bowl
+ *  and there are as many as it asks. */
+export const incensePlantedSolved = (def: IncensePuzzle, planted: Record<string, number>): boolean =>
+  Object.entries(planted).every(([b, n]) => !n || b === def.answer.bowl) && (planted[def.answer.bowl] ?? 0) === def.answer.count;
+/** Whether a point (stage px) falls inside a bowl's ellipse. */
+export const inEllipse = (z: { x: number; y: number; w: number; h: number }, px: number, py: number): boolean => {
+  const rx = z.w / 2, ry = z.h / 2;
+  const dx = (px - z.x - rx) / rx, dy = (py - z.y - ry) / ry;
+  return dx * dx + dy * dy <= 1;
+};
 /** Quarter turns per piece; a solution of 4 or more is the same as its remainder. */
 export const pieceTurnedRight = (def: RotatePuzzle, i: number, turns: number): boolean => turns === def.solution[i] % 4;
 export const rotateSolved = (def: RotatePuzzle, rot: number[]): boolean => rot.every((r, i) => pieceTurnedRight(def, i, r));

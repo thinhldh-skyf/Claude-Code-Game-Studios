@@ -209,6 +209,8 @@ export interface CloseupDef {
   };
   /** Written to the journal the first time the close-up is opened ("✎ Đã ghi vào sổ · …"). */
   logKey?: TextKey;
+  /** What the "✎ Đã ghi vào sổ · …" line calls it, when the journal entry is too long. */
+  logLabelKey?: TextKey;
 }
 
 export interface DocumentDef {
@@ -434,9 +436,22 @@ export interface RevealStage {
 
 export interface IncensePuzzle extends PuzzleBase {
   kind: "incense";
-  bowls: { id: string; labelKey: TextKey }[];
+  /** `zone` (stage px, an ellipse) and `tag` (where its name sits) place the bowl on
+   *  the altar when the puzzle is drawn as the altar itself (`altar`). */
+  bowls: { id: string; labelKey: TextKey; subKey?: TextKey; zone?: { x: number; y: number; w: number; h: number }; tag?: { x: number; y: number } }[];
   maxSticks: number;
   answer: { bowl: string; count: number };
+  /** Drawn as the altar: the sticks are dragged (or, by keyboard, pressed) into the
+   *  bowls, then lit. The card on the side quotes what grandma wrote. */
+  altar?: {
+    placeKey?: TextKey;
+    quoteLabelKey: TextKey;
+    quoteKey: TextKey;
+    ruleKey: TextKey;
+    trayKey: TextKey;
+    /** The picture dragged from the tray. */
+    stickImg: string;
+  };
 }
 
 export interface CounterPuzzle extends PuzzleBase {
@@ -461,7 +476,11 @@ export interface TapeLine {
   scary?: boolean;
 }
 
-/** The full-stage tape deck. Coordinates are stage px (1280×720) over `art`. */
+/** The full-stage tape deck. Coordinates are stage px (1280×720) over `art`.
+ *  Tape positions are absolute (0 = the head of the tape); the counter shows the
+ *  position less the reading it was last reset at, so the stops and the solution
+ *  (Grandma's numbers, written with the counter zeroed at the head) only match the
+ *  counter once it has been reset there. */
 export interface TapeDeck {
   art: string;
   placeKey?: TextKey;
@@ -473,33 +492,48 @@ export interface TapeDeck {
   recKey?: TextKey;
   ejectKey?: TextKey;
   ejectDoneKey?: TextKey;
-  /** Shown under the subtitles while blank tape plays. */
-  hissKey?: TextKey;
+  /** Minh at the head of the tape: plain, and the first time while the counter is off. */
+  headKey?: TextKey;
+  headHintKey?: TextKey;
+  tailKey?: TextKey;
+  /** Minh on resetting the counter. */
+  resetKey?: TextKey;
+  /** After a stop plays while the counter is off: {n} is what the counter read at
+   *  its start, {at} the number Grandma wrote. */
+  mismatchKey?: TextKey;
   /** What plays at the solution; when it ends the puzzle is solved. */
   solveLines: TapeLine[];
   /** A stop's line that pins a slip from Minh's notebook once it has played. */
   notes?: { lineKey: TextKey; noteKey: TextKey }[];
-  /** Highest counter reading (the tape's end). */
+  /** Where the tape sits when the deck opens; the counter reads 000 there. */
+  start: number;
+  /** The tape's tail (absolute). */
   end: number;
   /** A stop plays when PLAY reaches it within this many counts. */
   catchWithin: number;
-  /** Scanning hears garbled words this far before and after a recorded stretch. */
-  garbleBefore: number;
-  garbleAfter: number;
-  /** Pacing, ms: one count while winding, one count while playing, one subtitle
-   *  word, the pause after a line, how long a line of Minh's stays. */
+  /** Winding chirps with a voice this far before and after a recorded stretch. */
+  zoneBefore: number;
+  zoneAfter: number;
+  /** Pacing, ms: one count while winding, one count while playing, one word on the
+   *  tape (and on the line that should not be there), the pause after a line, one
+   *  word of Minh's, how long a line of Minh's stays, how long the lamp stays dipped. */
   scanMs: number;
   playMs: number;
   wordMs: number;
+  scaryWordMs: number;
   linePauseMs: number;
+  sayWordMs: number;
   sayMs: number;
-  /** Where the pieces sit on the art. */
+  scareMs: number;
+  /** Where the pieces sit on the art: the first key and the gaps to the next five,
+   *  the counter drums and its reset button, the reel hubs, the label, the cones. */
   keys: { x: number; y: number };
   keyGap: number[];
   counter: { x: number; y: number };
+  reset: { x: number; y: number; w: number; h: number };
   reels: { x: number; y: number }[];
   label: { x: number; y: number; w: number };
-  speakers: { x: number; y: number; d: number }[];
+  cones: { x: number; y: number; d: number }[];
 }
 
 export interface WheelsPuzzle extends PuzzleBase {

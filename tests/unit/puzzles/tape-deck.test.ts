@@ -1,11 +1,12 @@
 // Run: node --test --experimental-strip-types tests/unit/puzzles/tape-deck.test.ts
-// The tape deck (Ch.I "Băng của bà"): which stretch of tape plays at a reading, where
-// winding leaks garbled words, and how a line is split into speaker and words.
+// The tape deck (Ch.I "Băng của bà"): which stretch of tape plays at a position, where
+// winding chirps with a voice, what the counter reads once it is off, and how a line is
+// split into speaker and words.
 // Checked against the real cassette puzzle, so a moved stop shows up here.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { garbleAt, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape } from "../../../web/src/engine/puzzles/check.ts";
+import { counterShows, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape, zoneAt } from "../../../web/src/engine/puzzles/check.ts";
 import type { ChapterData, CounterPuzzle } from "../../../web/src/engine/types.ts";
 
 const c1 = JSON.parse(readFileSync(new URL("../../../content/chapters/c1.json", import.meta.url), "utf8")) as ChapterData;
@@ -28,14 +29,27 @@ test("play catches a stretch only from its start to a few counts after it", () =
   assert.equal(segmentAt(segs, 150, deck.catchWithin), -1);
 });
 
-test("winding leaks garbled words just before and well after a stretch, and nothing on blank tape", () => {
+test("winding chirps just before and well after a stretch, and stays quiet on blank tape", () => {
   const segs = tapeSegments(tape);
-  assert.equal(garbleAt(segs, 107 - deck.garbleBefore, deck.garbleBefore, deck.garbleAfter), 1);
-  assert.equal(garbleAt(segs, 107 + deck.garbleAfter, deck.garbleBefore, deck.garbleAfter), 1);
-  assert.equal(garbleAt(segs, 107 + deck.garbleAfter + 1, deck.garbleBefore, deck.garbleAfter), -1);
+  assert.equal(zoneAt(segs, 107 - deck.zoneBefore, deck.zoneBefore, deck.zoneAfter), 1);
+  assert.equal(zoneAt(segs, 107 + deck.zoneAfter, deck.zoneBefore, deck.zoneAfter), 1);
+  assert.equal(zoneAt(segs, 107 + deck.zoneAfter + 1, deck.zoneBefore, deck.zoneAfter), -1);
+  assert.equal(zoneAt(segs, 107 - deck.zoneBefore - 1, deck.zoneBefore, deck.zoneAfter), -1);
 });
 
-test("the counter stops at the start and at the tape's end", () => {
+test("the tape opens mid-way with the counter reading 000, so grandma's numbers are off until it is reset at the head", () => {
+  assert.ok(deck.start > 0 && deck.start < 107, "the deck opens between part 1 and part 2");
+  assert.equal(counterShows(deck.start, deck.start, tape.digits), 0);
+  // part 2 then sits at a number grandma did not write
+  assert.equal(counterShows(107, deck.start, tape.digits), 107 - deck.start);
+  // the head reads below zero, wrapping round like a real counter
+  assert.equal(counterShows(0, deck.start, tape.digits), 1000 - deck.start);
+  // reset at the head: the counter and grandma's numbers agree
+  assert.equal(counterShows(107, 0, tape.digits), 107);
+  assert.equal(counterShows(tape.solution, 0, tape.digits), tape.solution);
+});
+
+test("the tape stops at its head and at its tail", () => {
   assert.equal(windTape(0, -1, deck.end), 0);
   assert.equal(windTape(deck.end, 1, deck.end), deck.end);
   assert.equal(windTape(213, 1, deck.end), 214);

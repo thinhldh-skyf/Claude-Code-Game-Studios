@@ -80,16 +80,31 @@ async function solved(page: Page, id: string, timeout = 5000): Promise<void> {
   await expect.poll(() => page.evaluate((p) => (window as unknown as { __hn: { state: { solved: Set<string> } } }).__hn.state.solved.has(p), id), { timeout }).toBe(true);
   await settle(page);
 }
-/** Grandma's tape deck: fast-forward to just short of the reading, stop, press play and
- *  let the tape run into the message; it is solved once the message has played out. */
+/** Grandma's tape deck: rewind to the head and reset the counter (it opens mid-tape),
+ *  wind to just short of the reading, press play and let the tape run into the message;
+ *  it is solved once the message has played out. */
 async function playTape(page: Page, at: number): Promise<void> {
   const deck = page.locator("#ui-layer > .deckstage");
   const key = (k: string) => deck.locator(`.dk-key[data-key="${k}"]`);
-  const counter = async () => Number(await deck.getAttribute("data-counter"));
-  await key("ff").click();
-  await expect.poll(counter, { timeout: 30_000, intervals: [20] }).toBeGreaterThanOrEqual(at - 6);
-  await key("stop").click();
-  expect(await counter()).toBeLessThanOrEqual(at + 4); // past that, play would miss the message
+  const read = async (attr: string) => Number(await deck.getAttribute(attr));
+  // Hold REWIND to the head, reset the counter there, then hold FAST-FORWARD to the message.
+  const hold = async (k: string, done: () => Promise<boolean>) => {
+    await key(k).hover();
+    await page.mouse.down();
+    await expect.poll(done, { timeout: 30_000, intervals: [20] }).toBe(true);
+    await page.mouse.up();
+  };
+  await hold("rew", async () => (await read("data-pos")) === 0);
+  await deck.locator(".dk-reset").click();
+  await expect(deck).toHaveAttribute("data-counter", "0");
+  // Hold to well short of it (a busy machine lets go late), then tap a count at a time.
+  await hold("ff", async () => (await read("data-counter")) >= at - 20);
+  while ((await read("data-counter")) < at - 4) {
+    const n = await read("data-counter");
+    await key("ff").click();
+    await expect.poll(() => read("data-counter")).toBe(n + 1);
+  }
+  expect(await read("data-counter")).toBeLessThanOrEqual(at); // past that, play would miss the message
   await key("play").click();
   await expect.poll(() => deck.count(), { timeout: 60_000 }).toBe(0);
 }
@@ -163,9 +178,9 @@ test("chapter 1 can be played from a new game to the ending", async ({ page }) =
 
     await takeFrom(page, "drawer");
     await use(page, "incense", "bowls");
-    await puzzle(page).locator(".pz-body button", { hasText: t(C1.incense.bowlKey) }).click();
-    await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.incense.sticks", { n: C1.incense.sticks }) }).click();
-    await confirm(page);
+    // the altar: press the bowl once per stick (the keyboard's way in), then light
+    for (let i = 0; i < C1.incense.sticks; i++) await puzzle(page).locator(`.al-ring[data-bowl="${C1.incense.bowl}"]`).click();
+    await puzzle(page).getByRole("button", { exact: true, name: t("puzzle.incense.light") }).click();
     await solved(page, "incense");
     await goTo(page, "to_room", "room");
   });

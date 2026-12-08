@@ -1696,15 +1696,48 @@
      "bowls": [
       {
        "id": "left",
-       "labelKey": "c1.incense.left"
+       "labelKey": "c1.incense.left",
+       "subKey": "c1.incense.left_sub",
+       "zone": {
+        "x": 285,
+        "y": 415,
+        "w": 130,
+        "h": 90
+       },
+       "tag": {
+        "x": 240,
+        "y": 520
+       }
       },
       {
        "id": "middle",
-       "labelKey": "c1.incense.middle"
+       "labelKey": "c1.incense.middle",
+       "subKey": "c1.incense.middle_sub",
+       "zone": {
+        "x": 430,
+        "y": 330,
+        "w": 240,
+        "h": 170
+       },
+       "tag": {
+        "x": 470,
+        "y": 520
+       }
       },
       {
        "id": "right",
-       "labelKey": "c1.incense.right"
+       "labelKey": "c1.incense.right",
+       "subKey": "c1.incense.right_sub",
+       "zone": {
+        "x": 762,
+        "y": 410,
+        "w": 130,
+        "h": 100
+       },
+       "tag": {
+        "x": 740,
+        "y": 520
+       }
       }
      ],
      "maxSticks": 6,
@@ -1759,7 +1792,15 @@
        "op": "give",
        "item": "key"
       }
-     ]
+     ],
+     "altar": {
+      "placeKey": "c1.incense.place",
+      "quoteLabelKey": "c1.incense.quote_label",
+      "quoteKey": "c1.incense.quote",
+      "ruleKey": "c1.incense.rule",
+      "trayKey": "puzzle.incense.tray",
+      "stickImg": "items/incense.png"
+     }
     }
    },
    "hintPlan": [
@@ -3946,7 +3987,11 @@
       "recKey": "c1.tape.rec",
       "ejectKey": "c1.tape.eject",
       "ejectDoneKey": "c1.tape.eject_done",
-      "hissKey": "c1.tape.hiss",
+      "headKey": "c1.tape.head",
+      "headHintKey": "c1.tape.head_hint",
+      "tailKey": "c1.tape.tail",
+      "resetKey": "c1.tape.reset",
+      "mismatchKey": "c1.tape.mismatch",
       "notes": [
        {
         "lineKey": "c1.tape.s2.2",
@@ -3979,15 +4024,19 @@
         "speaker": "sp.minh"
        }
       ],
-      "end": 299,
-      "catchWithin": 4,
-      "garbleBefore": 6,
-      "garbleAfter": 30,
-      "scanMs": 55,
+      "end": 330,
+      "catchWithin": 3,
+      "scanMs": 50,
       "playMs": 850,
-      "wordMs": 150,
+      "wordMs": 165,
       "linePauseMs": 1500,
-      "sayMs": 4200,
+      "sayMs": 6000,
+      "start": 88,
+      "zoneBefore": 4,
+      "zoneAfter": 26,
+      "scaryWordMs": 260,
+      "sayWordMs": 120,
+      "scareMs": 6000,
       "keys": {
        "x": 474,
        "y": 131
@@ -4000,34 +4049,40 @@
        48
       ],
       "counter": {
-       "x": 576,
+       "x": 577,
        "y": 395
+      },
+      "reset": {
+       "x": 651,
+       "y": 394,
+       "w": 22,
+       "h": 23
       },
       "reels": [
        {
-        "x": 545,
-        "y": 275
+        "x": 546,
+        "y": 276
        },
        {
-        "x": 665,
-        "y": 275
+        "x": 666,
+        "y": 276
        }
       ],
       "label": {
-       "x": 519,
-       "y": 240,
-       "w": 204
+       "x": 521,
+       "y": 241,
+       "w": 200
       },
-      "speakers": [
+      "cones": [
        {
-        "x": 232,
-        "y": 210,
-        "d": 216
+        "x": 238,
+        "y": 216,
+        "d": 204
        },
        {
-        "x": 792,
-        "y": 210,
-        "d": 216
+        "x": 798,
+        "y": 216,
+        "d": 204
        }
       ]
      }
@@ -6154,18 +6209,14 @@
    "placeKey": "c1.cc.letter.place",
    "faces": [
     {
-     "paper": {
-      "style": "letter",
-      "lineKeys": [
-       "c1.letter.p1",
-       "c1.letter.p2",
-       "c1.letter.p3",
-       "c1.letter.p4",
-       "c1.letter.p5",
-       "c1.letter.p6"
-      ],
-      "signatureKey": "c1.letter.sig"
-     },
+     "visuals": [
+      {
+       "img": "cc/letter.jpg",
+       "w": 640,
+       "h": 478,
+       "altKey": "c1.cc.letter.alt"
+      }
+     ],
      "notesKeys": [
       "c1.cc.letter.n1",
       "c1.cc.letter.n2",
@@ -6188,7 +6239,8 @@
      "flipKey": "c1.cc.letter.flipBack"
     }
    ],
-   "logKey": "c1.note.letter"
+   "logKey": "c1.note.letter",
+   "logLabelKey": "c1.cc.letter.logged"
   },
   "ferry_lantern": {
    "kind": "take",
