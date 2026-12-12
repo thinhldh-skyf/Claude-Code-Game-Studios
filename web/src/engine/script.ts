@@ -24,7 +24,7 @@ export interface Runtime {
   unlockEnding(id: string): Promise<void>;
   ending(id: string): void;
   save(): Promise<void>;
-  vision(img: string | undefined, text: TextKey | undefined, speaker: TextKey | undefined, soft: boolean, ghost?: "face"): Promise<void>;
+  vision(img: string | undefined, text: TextKey | undefined, speaker: TextKey | undefined, soft: boolean, ghost?: "face", calm?: boolean, veil?: boolean): Promise<void>;
   document(doc: DocumentDef): Promise<void>;
   inspect(item: string): Promise<void>;
   setIncense(n: number): void;
@@ -142,7 +142,7 @@ export async function runActions(actions: Action[] | undefined, rt: Runtime): Pr
         await rt.save();
         break;
       case "vision":
-        await rt.vision(a.img, a.text, a.speaker, !!a.soft, a.ghost);
+        await rt.vision(a.img, a.text, a.speaker, !!a.soft, a.ghost, !!a.calm, !!a.veil);
         break;
       case "document":
         await rt.document(a.doc);

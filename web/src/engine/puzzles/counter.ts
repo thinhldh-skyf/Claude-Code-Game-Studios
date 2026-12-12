@@ -3,7 +3,7 @@ import type { CounterPuzzle, TapeLine } from "../types";
 import { t } from "../i18n";
 import { el, clear, onAbort } from "../dom";
 import { hintPill, isTop, shell, setStatus, solvedFlash, type PuzzleDeps } from "./shell";
-import { counterAt, counterShows, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape, zoneAt } from "./check";
+import { blankStepMs, counterAt, counterShows, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape, zoneAt } from "./check";
 import { tapeSound } from "../tapesound";
 
 // ---- counter (tape counter: wind to a position, press play) ----
@@ -67,8 +67,10 @@ const KEYS: { id: KeyId; icon: string }[] = [
 ];
 const REEL = '<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><g stroke="#e9e2d2" stroke-width="2.2" stroke-linecap="round"><path d="M14 3 V7 M14 21 V25 M3 14 H7 M21 14 H25 M6.2 6.2 L9 9 M19 19 L21.8 21.8 M21.8 6.2 L19 9 M9 19 L6.2 21.8"/></g></svg>';
 const SPEAKER_ON = '<path d="M12 5 Q14 8 12 11 M14.5 3 Q18 8 14.5 13" stroke-linecap="round"/>';
-/** How far a cone swells at full sound (an effect, not a rule). */
+/** How far a cone swells at full sound (an effect, not a rule). Winding past a voice
+ *  shakes them harder, so the place shows without sound too (never as words). */
 const CONE_SWELL = 0.022;
+const WIND_VOICE_AMP = 1.4;
 
 /** The tape deck drawn as the radio. PLAY plays, STOP stops, REWIND and FAST-FORWARD
  *  wind while held, and the painted keys go down under the finger. The tape is not
@@ -165,6 +167,8 @@ function deckPlayer(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Pr
     let mode: Mode = "stop";
     let pos = d.start, offset = d.start;
     let seg = -1, line = 0, shown = 0, lastSeg = -1;
+    /** Where PLAY is winding back to: the start of the stretch it was pressed inside. */
+    let seekTo = -1;
     let done = false, noted = false, hinted = false;
     let say: { text: string; at: number; shown: number } | null = null;
     let tStep = 0, tWord = 0, tLineDone = 0, tSayWord = 0, tChirp = 0, scaredAt = 0;
@@ -195,6 +199,7 @@ function deckPlayer(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Pr
       mode = m;
       lastSeg = -1;
       if (m === "play") say = null;
+      seekTo = -1;
       if (m !== "play") { seg = -1; line = 0; shown = 0; snd.dread(false); }
       if (m === "stop") announce(t("puzzle.deck.at", { n: pad(reading()) }));
       snd.bed(m);
@@ -301,15 +306,29 @@ function deckPlayer(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Pr
         if (n > 0) { tStep += n * d.scanMs; for (let i = 0; i < n && (mode === "ff" || mode === "rew"); i++) wind(mode === "ff" ? 1 : -1); }
         const z = zoneAt(segs, pos, d.zoneBefore, d.zoneAfter);
         if (z >= 0 && now - tChirp > 55) { tChirp = now; snd.chirp(); }
-        amp = z >= 0 ? 0.25 + Math.random() * 0.6 : Math.random() * 0.12;
+        amp = z >= 0 ? WIND_VOICE_AMP + Math.random() * WIND_VOICE_AMP : Math.random() * 0.12;
+      } else if (mode === "play" && seekTo >= 0) {
+        // Pressed inside a stretch: wind back to its start at winding pace, then play it.
+        const n = Math.floor((now - tStep) / d.scanMs);
+        if (n > 0) { tStep += n * d.scanMs; pos = Math.max(seekTo, pos - n); }
+        if (pos === seekTo) {
+          const s = segmentAt(segs, pos, 0);
+          seekTo = -1; tStep = now; snd.bed("play");
+          if (s >= 0) startSeg(s, now);
+        }
+        amp = Math.random() * 0.12;
       } else if (mode === "play") {
-        if (now - tStep >= d.playMs) {
+        const step = seg >= 0 ? d.playMs : blankStepMs(segs, pos, d.leadIn, d.playMs, d.blankMs);
+        if (now - tStep >= step) {
           tStep = now; pos = windTape(pos, 1, d.end);
           if (pos === d.end && seg < 0) { snd.clunk(true); mode = "stop"; snd.bed("stop"); }
         }
         if (seg < 0) {
           const n = segmentAt(segs, pos, d.catchWithin);
-          if (n >= 0 && n !== lastSeg && mode === "play") startSeg(n, now);
+          if (n >= 0 && n !== lastSeg && mode === "play") {
+            if (pos === segs[n].start) startSeg(n, now);
+            else { seekTo = segs[n].start; tStep = now; snd.bed("rew"); }
+          }
           amp = Math.random() * 0.1;
         }
         if (seg >= 0) {
@@ -341,11 +360,12 @@ function deckPlayer(host: HTMLElement, def: CounterPuzzle, deps: PuzzleDeps): Pr
       scrim.dataset.counter = String(reading());
       scrim.dataset.pos = String(pos);
       scrim.dataset.mode = mode;
-      const scan = mode === "ff" || mode === "rew";
+      scrim.dataset.seek = String(seekTo);
+      const scan = mode === "ff" || mode === "rew" || seekTo >= 0;
       reels.forEach((r) => {
         r.classList.toggle("on", scan || mode === "play");
         r.classList.toggle("fast", scan);
-        r.classList.toggle("rev", mode === "rew");
+        r.classList.toggle("rev", mode === "rew" || seekTo >= 0);
       });
       for (const [id, b] of keyEls) {
         const on = mode === id && id !== "stop"; // STOP springs back up, as on the canvas

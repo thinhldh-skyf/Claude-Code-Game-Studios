@@ -137,7 +137,7 @@ export type Action =
   | { op: "refresh" } // repaint the scene mid-chain (a layer follows a flag just set)
   | { op: "wait"; ms: number }
   | { op: "save" }
-  | { op: "vision"; img?: string; text?: TextKey; speaker?: TextKey; soft?: boolean; ghost?: "face" }
+  | { op: "vision"; img?: string; text?: TextKey; speaker?: TextKey; soft?: boolean; ghost?: "face"; /** No white flash: a picture that creeps in, not a jump scare. */ calm?: boolean; /** When softened (reduce scares), hide what the picture shows: only a dark, blurred shape is left. */ veil?: boolean }
   | { op: "document"; doc: DocumentDef }
   | { op: "inspect"; item: string }
   | { op: "incense"; set?: number; add?: number } // set the hint-incense count, or add to it
@@ -509,8 +509,13 @@ export interface TapeDeck {
   start: number;
   /** The tape's tail (absolute). */
   end: number;
-  /** A stop plays when PLAY reaches it within this many counts. */
+  /** PLAY anywhere from a stretch's start to this many counts past it plays the
+   *  stretch: the deck winds back to its start first. */
   catchWithin: number;
+  /** Blank tape plays through fast (ms a count), except the last `leadIn` counts
+   *  before a stretch, which play at `playMs`: a breath of hiss before the voice. */
+  blankMs: number;
+  leadIn: number;
   /** Winding chirps with a voice this far before and after a recorded stretch. */
   zoneBefore: number;
   zoneAfter: number;

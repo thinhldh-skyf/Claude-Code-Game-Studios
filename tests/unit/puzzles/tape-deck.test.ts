@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { counterShows, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape, zoneAt } from "../../../web/src/engine/puzzles/check.ts";
+import { blankStepMs, counterShows, plainLine, segmentAt, splitSpeaker, tapeSegments, tapeWords, windTape, zoneAt } from "../../../web/src/engine/puzzles/check.ts";
 import type { ChapterData, CounterPuzzle } from "../../../web/src/engine/types.ts";
 
 const c1 = JSON.parse(readFileSync(new URL("../../../content/chapters/c1.json", import.meta.url), "utf8")) as ChapterData;
@@ -20,13 +20,31 @@ test("the tape holds part 1 at 000, part 2 at 107 and grandma's message at the s
   assert.equal(segs[2].lines.length, deck.solveLines.length);
 });
 
-test("play catches a stretch only from its start to a few counts after it", () => {
+test("play pressed anywhere inside a stretch catches it, and nothing past its end or before its start does", () => {
   const segs = tapeSegments(tape);
   assert.equal(segmentAt(segs, tape.solution, deck.catchWithin), 2);
   assert.equal(segmentAt(segs, tape.solution + deck.catchWithin, deck.catchWithin), 2);
   assert.equal(segmentAt(segs, tape.solution + deck.catchWithin + 1, deck.catchWithin), -1); // wound past it
   assert.equal(segmentAt(segs, tape.solution - 1, deck.catchWithin), -1); // still blank: play runs on into it
   assert.equal(segmentAt(segs, 150, deck.catchWithin), -1);
+  // the window is wide enough that a held wind let go a little late still lands in it
+  assert.ok(deck.catchWithin >= 20, "a late release (≈ 0.15 s at winding pace) must not miss the stretch");
+  assert.equal(segmentAt(segs, 107 + 12, deck.catchWithin), 1);
+  // the stretches never overlap, so a press inside one cannot start another
+  assert.ok(107 + deck.catchWithin < tape.solution && deck.catchWithin < 107);
+});
+
+test("blank tape plays fast, but the last few counts before a voice play at speaking pace", () => {
+  const segs = tapeSegments(tape);
+  const step = (p: number) => blankStepMs(segs, p, deck.leadIn, deck.playMs, deck.blankMs);
+  assert.ok(deck.blankMs < deck.playMs / 4, "blank tape runs at least four times faster");
+  assert.equal(step(150), deck.blankMs);
+  assert.equal(step(tape.solution - deck.leadIn - 1), deck.blankMs);
+  assert.equal(step(tape.solution - deck.leadIn), deck.playMs);
+  assert.equal(step(tape.solution - 1), deck.playMs);
+  // waiting from the counter-off spot (192) to the message is a few seconds, not ~19
+  const wait = Array.from({ length: tape.solution - 192 }, (_, i) => step(192 + i)).reduce((a, b) => a + b, 0);
+  assert.ok(wait < 6000, `waited ${wait} ms`);
 });
 
 test("winding chirps just before and well after a stretch, and stays quiet on blank tape", () => {

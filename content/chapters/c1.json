@@ -3797,13 +3797,37 @@
           "then": [
            {
             "op": "vision",
-            "img": "bg/mirror_b.jpg",
+            "img": "cc/mirror_a_suong.jpg",
+            "soft": true,
+            "text": "c1.mirror.steam"
+           },
+           {
+            "op": "vision",
+            "img": "cc/mirror_b_chu_tu.jpg",
+            "soft": true,
+            "text": "c1.mirror.01"
+           },
+           {
+            "op": "vision",
+            "img": "cc/mirror_c_hien_hinh.jpg",
             "soft": true,
             "text": "c1.mirror.soft",
-            "ghost": "face"
+            "veil": true
            }
           ],
           "else": [
+           {
+            "op": "vision",
+            "img": "cc/mirror_a_suong.jpg",
+            "text": "c1.mirror.steam",
+            "calm": true
+           },
+           {
+            "op": "vision",
+            "img": "cc/mirror_b_chu_tu.jpg",
+            "text": "c1.mirror.01",
+            "calm": true
+           },
            {
             "op": "sound",
             "sound": "sting"
@@ -3813,9 +3837,9 @@
            },
            {
             "op": "vision",
-            "img": "bg/mirror_b.jpg",
+            "img": "cc/mirror_c_hien_hinh.jpg",
             "text": "c1.mirror.hard",
-            "ghost": "face"
+            "veil": true
            }
           ]
          },
@@ -3823,7 +3847,7 @@
           "op": "dialogue",
           "lines": [
            {
-            "text": "c1.mirror.01"
+            "text": "c1.mirror.hair"
            },
            {
             "text": "c1.mirror.02",
@@ -4025,7 +4049,9 @@
        }
       ],
       "end": 330,
-      "catchWithin": 3,
+      "catchWithin": 26,
+      "blankMs": 110,
+      "leadIn": 4,
       "scanMs": 50,
       "playMs": 850,
       "wordMs": 165,

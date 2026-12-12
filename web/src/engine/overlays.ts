@@ -30,7 +30,7 @@ function dismissable(layer: HTMLElement, resolve: () => void, keys = ["Enter", "
 
 export function showVision(
   host: HTMLElement, img: string | undefined, text: TextKey | undefined, speaker: TextKey | undefined,
-  opts: { soft: boolean; reduceMotion: boolean; ghost?: "face" }
+  opts: { soft: boolean; reduceMotion: boolean; ghost?: "face"; calm?: boolean; veil?: boolean }
 ): Promise<void> {
   return new Promise((resolve) => {
     const layer = el("div", {
@@ -43,7 +43,7 @@ export function showVision(
     if (img) {
       layer.append(el("div", {
         style: `position:absolute;inset:0;background:url('${img}') center/cover;` +
-          (opts.soft ? "filter:brightness(.45) blur(2px)" : "filter:brightness(.85) contrast(1.1)"),
+          (opts.soft ? (opts.veil ? "filter:brightness(.3) blur(10px) saturate(.6)" : "filter:brightness(.45) blur(2px)") : "filter:brightness(.85) contrast(1.1)"),
       }));
     }
     if (opts.ghost === "face") {
@@ -55,7 +55,7 @@ export function showVision(
         opts.soft ? [{ opacity: 0 }, { opacity: 0.35 }] : [{ opacity: 0, transform: "translateY(40px) scale(.9)" }, { opacity: 0.95, transform: "translateY(0) scale(1)" }],
         { duration: opts.soft ? 1800 : 380, easing: "ease-out", fill: "forwards" });
     }
-    if (!opts.soft && !opts.reduceMotion) {
+    if (!opts.soft && !opts.calm && !opts.reduceMotion) {
       const flash = el("div", { style: "position:absolute;inset:0;background:#fff;pointer-events:none" });
       layer.append(flash);
       flash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 280, fill: "forwards" });

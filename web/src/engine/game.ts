@@ -736,10 +736,10 @@ export class Game implements Runtime {
     this.state.inventory.delete(item);
     if (this.state.held === item) this.state.held = null;
   }
-  vision(img: string | undefined, text: TextKey | undefined, speaker: TextKey | undefined, soft: boolean, ghost?: "face"): Promise<void> {
+  vision(img: string | undefined, text: TextKey | undefined, speaker: TextKey | undefined, soft: boolean, ghost?: "face", calm = false, veil = false): Promise<void> {
     const reduce = this.settings.value.reduceScare;
     this.ui.querySelector(":scope > .tip")?.remove();
-    return this.modal(() => showVision(this.ui, content.asset(img), text, speaker, { soft: soft || reduce, reduceMotion: this.settings.value.reduceMotion, ghost }));
+    return this.modal(() => showVision(this.ui, content.asset(img), text, speaker, { soft: soft || reduce, reduceMotion: this.settings.value.reduceMotion, ghost, calm, veil }));
   }
   document(doc: DocumentDef): Promise<void> { return this.modal(() => showDocument(this.ui, doc)); }
   inspect(item: string): Promise<void> {

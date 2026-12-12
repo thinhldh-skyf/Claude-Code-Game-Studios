@@ -34,6 +34,11 @@ export function tapeSegments(def: CounterPuzzle): TapeSegment[] {
 export const segmentAt = (segs: TapeSegment[], pos: number, within: number): number =>
   segs.findIndex((s) => pos >= s.start && pos <= s.start + within);
 
+/** How long one count takes while playing blank tape: fast, but slow for the last
+ *  `leadIn` counts before a stretch so its voice comes out of a little hiss. */
+export const blankStepMs = (segs: TapeSegment[], pos: number, leadIn: number, slowMs: number, fastMs: number): number =>
+  segs.some((s) => pos >= s.start - leadIn && pos < s.start) ? slowMs : fastMs;
+
 /** The stretch winding passes through, so a voice chirps out (-1: blank tape). */
 export const zoneAt = (segs: TapeSegment[], pos: number, before: number, after: number): number =>
   segs.findIndex((s) => pos >= s.start - before && pos <= s.start + after);

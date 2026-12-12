@@ -184,6 +184,47 @@ test("with the counter reset at the head, 214 plays the message, the lamp dips o
   await expect(deck(page)).toHaveCount(0);
 });
 
+const coneScale = (page: Page) => deck(page).locator(".dk-cone").first().evaluate((c) => Number(/scale\(([\d.]+)\)/.exec((c as HTMLElement).style.transform)?.[1] ?? 1));
+
+test("play pressed partway into part 2 winds back to its start and plays it from there", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openDeck(page);
+  await hold(page, "ff", async () => (await pos(page)) >= 118);
+  await key(page, "play").click();
+  await expect(deck(page)).toHaveAttribute("data-seek", "107");
+  await expect(deck(page).locator(".dk-reel.on.fast.rev")).toHaveCount(2); // the reels wind back
+  await shot(page, "12-play-inside-winds-back");
+  await expect.poll(() => pos(page), { timeout: 5_000 }).toBe(107);
+  await expect(box(page)).toHaveAttribute("data-tag", "voice", { timeout: 5_000 });
+  await expect(box(page).locator(".dk-line")).toContainText(words("c1.tape.s2.1", 2), { timeout: 5_000 });
+});
+
+test("blank tape plays through fast, then slows to a breath of hiss before the voice", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openDeck(page);
+  await hold(page, "ff", async () => (await pos(page)) >= 140);
+  const from = await pos(page);
+  await key(page, "play").click();
+  await page.waitForTimeout(2_000);
+  expect(await pos(page) - from).toBeGreaterThanOrEqual(12); // at speaking pace it would be ~2
+  // it reaches the message without minutes of silence
+  await expect(box(page)).toHaveAttribute("data-tag", "voice", { timeout: 15_000 });
+  expect(await pos(page)).toBeGreaterThanOrEqual(214);
+});
+
+test("winding past a voice shakes the speaker cones, and blank tape barely moves them", async ({ page }) => {
+  await openDeck(page);
+  await key(page, "ff").hover();
+  await page.mouse.down();
+  let blank = 1;
+  await expect.poll(async () => { const p = await pos(page); if (p < 100) blank = Math.max(blank, await coneScale(page)); return p >= 100; }, { timeout: 10_000, intervals: [20] }).toBe(true);
+  let seen = 1;
+  await expect.poll(async () => { seen = Math.max(seen, await coneScale(page)); return seen; }, { timeout: 3_000, intervals: [20] }).toBeGreaterThan(1.03);
+  await shot(page, "13-cones-shake-near-voice");
+  await page.mouse.up();
+  expect(blank).toBeLessThan(1.01);
+});
+
 test("at phone size the deck fits and its dialogue box stays on screen", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await openDeck(page);
